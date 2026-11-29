@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { colors } from '@my-people/design-tokens/mobile';
 import { AppText } from '@my-people/mobile-ui';
 
 import { fundColors, fundStyles } from './fundStyle';
@@ -38,7 +39,7 @@ export function MethodTile({ icon, label, selected, onPress, accessibilityRole =
 const styles = StyleSheet.create({
   wrap: { flex: 1, alignItems: 'center', gap: 8 },
   tile: { width: '100%', height: 64, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'transparent' },
-  selected: { borderColor: fundColors.ink },
+  selected: { borderColor: fundColors.action, backgroundColor: colors.primaryContainer },
   pressed: { opacity: 0.8 },
   label: { color: fundColors.muted, textAlign: 'center' },
   labelSelected: { color: fundColors.ink },

@@ -1,11 +1,10 @@
 // Design tokens for the Expo app, members and the Staff section (import '@my-people/design-tokens/mobile').
 //
-// On 18 November 2026 the owner chose the sage design from the 174-screen design package for the
-// app: a soft sage-and-white page, frosted white cards, deep sage for primary actions and the chosen
-// state, and one outlined icon set at fixed sizes. It replaces Puvi's red, yellow and gold theme of
-// 12 November in the app only; the PWA and the dashboard keep the root entry's colours, and so do
-// the party's official marks (the TMK logo, flag and the membership card, which import the root
-// entry directly). Spacing, control heights and type sizes still come from the root entry.
+// On 29 November 2026 the owner chose a dark glass theme for the whole app (it replaces the sage
+// design of 18 November): a near-black page, charcoal cards, frosted charcoal for the header, tab bar
+// and photo captions, and ice cyan for the main action and the current selection. The PWA and the
+// dashboard keep the root entry's colours, and so do the party's official marks (the TMK logo, flag
+// and the membership card artwork). Spacing, control heights and type sizes still come from the root.
 //
 // Fonts are locked (CLAUDE.md): on 11 November 2026 the owner asked for Outfit for English and UI
 // text in the Expo app, so it differs from the root entry's Inter. Tamil stays Noto Sans Tamil, which
@@ -13,71 +12,96 @@
 // surfaces they sit on (test/mobile.test.ts).
 import * as brand from '@my-people/design-tokens';
 
-const sage = {
-  deep: '#365548',
-  mid: '#426a54',
-  light: '#7c9a88',
-  ink: '#1d2925',
-  pale: '#e5efe6',
-  chosen: '#dce9df',
+/**
+ * The dark glass theme (owner's brief, 29 November 2026): a near-black page, solid charcoal cards and
+ * inputs, frosted charcoal for the layers things scroll behind (header, tab bar, photo captions), and
+ * ice cyan for the one main action and the current selection. Text and icons stay fully opaque.
+ */
+const glass = {
+  page: '#080D11',
+  surface: '#151D23',
+  raised: '#202B32',
+  frosted: 'rgba(21, 29, 35, 0.88)',
+  edge: 'rgba(209, 239, 247, 0.16)',
+  text: '#F4F8FA',
+  textSecondary: '#B8C7CE',
+  cyan: '#78DFF2',
+  onCyan: '#08232B',
+  selected: '#17343D',
 } as const;
 
 export const colors = {
   ...brand.colors,
-  // Deep sage carries primary actions, links, switches and the chosen tab; white reads at 8:1 on it.
-  primary: sage.deep,
-  primaryDark: '#273e32',
-  primaryMid: sage.mid,
-  primaryLight: sage.light,
-  primaryContainer: sage.pale,
-  onPrimary: '#ffffff',
-  // The chosen state of chips, toggles and answer scales: a pale sage fill with a sage edge.
-  brandYellow: sage.chosen,
-  brandGold: sage.light,
-  onBrandAccent: sage.ink,
-  page: '#f6f8f5',
-  card: '#ffffff',
-  surfaceVariant: '#eef3ee',
-  text: sage.ink,
-  textSecondary: '#46524b',
-  textMuted: '#5c6861',
-  border: '#dfe7de',
-  inputBorder: '#b7c4b9',
-  divider: '#ebf0ea',
-  controlBorder: '#6b7a70',
-  focusRing: sage.deep,
-  link: sage.deep,
-  switchOn: sage.deep,
-  warningBorder: '#f6e4bb',
-  warningPill: '#ffe0a0',
-  errorBorder: '#f3c9cf',
-  /** Frosted card over the soft photographic background of Home, Events and Gallery. */
-  glass: 'rgba(255, 255, 255, 0.8)',
-  glassBorder: 'rgba(255, 255, 255, 0.92)',
-  /** Shadow colour for the few raised surfaces (tab bar, frosted cards); kept very light. */
-  shadow: '#203c30',
+  // Ice cyan carries the main action, links, switches and the chosen tab; its dark label reads at 11:1.
+  primary: glass.cyan,
+  primaryDark: glass.selected,
+  primaryMid: '#5FCBE0',
+  primaryLight: '#A9ECF7',
+  primaryContainer: glass.selected,
+  onPrimary: glass.onCyan,
+  /** Light text and icons over photographs and the dark brand artwork (card, hero, captions). */
+  onPhoto: glass.text,
+  // The chosen state of chips, toggles and answer scales: a deep cyan-tinted fill with a cyan edge.
+  brandYellow: glass.selected,
+  brandGold: glass.cyan,
+  onBrandAccent: glass.text,
+  page: glass.page,
+  card: glass.surface,
+  surfaceVariant: glass.raised,
+  text: glass.text,
+  textSecondary: glass.textSecondary,
+  textMuted: '#9DAEB6',
+  border: glass.edge,
+  inputBorder: 'rgba(209, 239, 247, 0.30)',
+  divider: 'rgba(209, 239, 247, 0.10)',
+  controlBorder: '#8FA3AC',
+  focusRing: glass.cyan,
+  link: glass.cyan,
+  switchOn: glass.cyan,
+  // Status on dark surfaces: light coloured text on a deep tint of the same colour.
+  success: '#70D6A2',
+  successText: '#70D6A2',
+  successBackground: '#163027',
+  warning: '#F4C655',
+  warningText: '#F4C655',
+  warningBackground: '#2C2818',
+  warningBorder: '#5A4A1E',
+  warningPill: '#3A3320',
+  error: '#FF9296',
+  errorBackground: '#35191C',
+  errorBorder: '#6B2F36',
+  /** Frosted charcoal for layers content moves behind: the header, the tab bar and photo captions. */
+  glass: glass.frosted,
+  glassBorder: glass.edge,
+  /** Shadow colour for the few raised surfaces. */
+  shadow: '#000000',
   /** The Staff workspace card's sparkle (owner's request, 26 November 2026). */
   highlightGold: '#f2c94c',
+} as const;
+
+/** Home's Quick actions on the dark glass theme: a dark fade along a photo's lower edge under a frosted caption. */
+export const photoCaption = {
+  fade: ['rgba(8, 13, 17, 0)', 'rgba(8, 13, 17, 0.72)'],
+  bar: 'rgba(15, 21, 26, 0.86)',
 } as const;
 
 /** The Staff workspace card's moving neon edge and glow, in order round the gradient (owner's reference video). */
 export const staffGlow = ['#ec4899', '#8b5cf6', '#3b82f6', '#22d3ee', '#a8e6c9', '#f2c94c', '#ec4899'] as const;
 
 /**
- * Pale tile behind an icon, with the icon's colour (quick actions, list rows, notices). The design
- * uses one calm sage tile for every function, so the old colour names all draw it; only rose
- * (sign-out, danger) and amber (warnings) keep a meaning of their own.
+ * The tile behind an icon (quick actions, list rows, notices): one deep cyan-tinted tile with a cyan
+ * icon for every function; only rose (sign-out, danger) and amber (warnings) keep a meaning of their own.
  */
-const sageTile = { background: '#e8efe9', icon: sage.deep } as const;
+const glassTile = { background: glass.selected, icon: glass.cyan } as const;
 export const tints = {
-  blue: sageTile,
-  green: sageTile,
-  sand: sageTile,
-  teal: sageTile,
-  purple: sageTile,
-  rose: { background: '#fbe9e9', icon: '#b42318' },
-  amber: { background: '#fdf1dc', icon: '#9a5b00' },
-  brand: sageTile,
+  blue: glassTile,
+  green: glassTile,
+  sand: glassTile,
+  teal: glassTile,
+  purple: glassTile,
+  rose: { background: '#35191C', icon: '#FF9296' },
+  amber: { background: '#2C2818', icon: '#F4C655' },
+  brand: glassTile,
 } as const;
 
 export type Tint = keyof typeof tints;

@@ -48,7 +48,7 @@ export function Scanner({ onScan, paused, deniedMessage }: Props) {
           <Ionicons
             name="checkmark-circle"
             size={iconSize.state}
-            color={colors.onPrimary}
+            color={colors.onPhoto}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           />

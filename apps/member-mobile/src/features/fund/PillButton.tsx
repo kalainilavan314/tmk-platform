@@ -20,7 +20,7 @@ export function PillButton({ label, onPress, busy = false, disabled = false }: {
       accessibilityLabel={label}
       accessibilityState={{ disabled: inactive, busy }}
       style={({ pressed }) => [styles.pill, pressed && styles.pressed, disabled && styles.disabled]}>
-      {busy ? <ActivityIndicator color={fundColors.onInk} /> : null}
+      {busy ? <ActivityIndicator color={fundColors.onAction} /> : null}
       <AppText step="card" style={styles.label}>
         {label}
       </AppText>
@@ -32,14 +32,14 @@ const styles = StyleSheet.create({
   pill: {
     minHeight: 54,
     borderRadius: 27,
-    backgroundColor: fundColors.ink,
+    backgroundColor: fundColors.action,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
     paddingHorizontal: 24,
   },
-  pressed: { backgroundColor: fundColors.inkSoft },
+  pressed: { backgroundColor: fundColors.actionPressed },
   disabled: { opacity: 0.45 },
-  label: { color: fundColors.onInk, textAlign: 'center' },
+  label: { color: fundColors.onAction, textAlign: 'center' },
 });

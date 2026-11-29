@@ -1,7 +1,8 @@
 import type { HomeView } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
 import { useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -24,7 +25,7 @@ import { PhotoBackdrop } from '@/components/PhotoBackdrop';
 import { QueryView } from '@/components/QueryView';
 import { ElectionBanner } from '@/features/election/ElectionBanner';
 import { EventRow } from '@/features/events/EventRow';
-import { FeatureTile } from '@/features/home/FeatureTile';
+import { QuickActionCard } from '@/features/home/QuickActionCard';
 import { MemberWelcomeCard } from '@/features/home/MemberWelcomeCard';
 import { PromiseTrackerCard } from '@/features/home/PromiseTrackerCard';
 import { StaffWorkspaceCard } from '@/features/staff/StaffWorkspaceCard';
@@ -102,25 +103,35 @@ function HomeBody({ data }: { data: HomeView }) {
         </Notice>
       ) : null}
 
+      {/* The next step as one small warning row (owner's request, 29 November 2026): the whole row opens it. */}
       {next ? (
-        <SurfaceCard accent variant="glass" style={styles.nextAction}>
-          <AppText step="caption" tone="primary">
-            {t('m.home.nextStep')}
-          </AppText>
-          <AppText step="section">{t(`m.home.next_${next.kind}`)}</AppText>
-          {next.kind === 'event_soon' && next.eventTitleEn ? (
-            <AppText step="secondary" tone="secondary">
-              {localized(next.eventTitleEn, next.eventTitleTa ?? '')}
-              {next.startsAt ? ` · ${formatDateTime(next.startsAt, language)}` : ''}
+        <Pressable
+          onPress={() => router.push(nextStepRoute(next))}
+          accessibilityRole="link"
+          accessibilityLabel={`${t('m.home.nextStep')}: ${t(`m.home.next_${next.kind}`)}`}
+          style={({ pressed }) => [styles.nextStep, pressed && styles.nextStepPressed]}>
+          <Ionicons name="alert-circle-outline" size={22} color={colors.warning} accessibilityElementsHidden importantForAccessibility="no" />
+          <View style={styles.nextStepText}>
+            <AppText step="caption" tone="warning">
+              {t('m.home.nextStep')}
             </AppText>
-          ) : null}
-          {next.reviewRef ? (
-            <AppText step="secondary" tone="muted" mono>
-              {next.reviewRef}
+            <AppText step="card" numberOfLines={2}>
+              {t(`m.home.next_${next.kind}`)}
             </AppText>
-          ) : null}
-          <Button label={t('m.home.openStep')} onPress={() => router.push(nextStepRoute(next))} />
-        </SurfaceCard>
+            {next.kind === 'event_soon' && next.eventTitleEn ? (
+              <AppText step="caption" tone="secondary" numberOfLines={1}>
+                {localized(next.eventTitleEn, next.eventTitleTa ?? '')}
+                {next.startsAt ? ` · ${formatDateTime(next.startsAt, language)}` : ''}
+              </AppText>
+            ) : null}
+            {next.reviewRef ? (
+              <AppText step="caption" tone="muted" mono>
+                {next.reviewRef}
+              </AppText>
+            ) : null}
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={colors.warning} accessibilityElementsHidden importantForAccessibility="no" />
+        </Pressable>
       ) : null}
 
       {/* Only for people with a staff role: their tier, and the way into the Staff section, which
@@ -131,8 +142,10 @@ function HomeBody({ data }: { data: HomeView }) {
         {t('m.home.quickActions')}
       </AppText>
       <View style={styles.actionGrid}>
-        {data.quickActions.map((feature) => (
-          <FeatureTile key={feature.key} feature={feature} />
+        {/* The owner's layout (29 November 2026): the first action wide, the next two side by side,
+            any others as horizontal cards. */}
+        {data.quickActions.map((feature, index) => (
+          <QuickActionCard key={feature.key} feature={feature} shape={index === 0 ? 'hero' : index <= 2 ? 'half' : 'row'} />
         ))}
       </View>
 
@@ -186,7 +199,20 @@ function HomeBody({ data }: { data: HomeView }) {
 }
 
 const styles = StyleSheet.create({
-  nextAction: { backgroundColor: colors.primaryContainer, borderColor: colors.primaryContainer },
+  nextStep: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[3],
+    minHeight: 56,
+    paddingVertical: spacing[2],
+    paddingHorizontal: spacing[3],
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.warningBorder,
+    backgroundColor: colors.warningBackground,
+  },
+  nextStepPressed: { opacity: 0.85 },
+  nextStepText: { flex: 1, minWidth: 0, gap: 1 },
   sectionTitle: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
   responsiveSectionTitle: { fontSize: 18, lineHeight: 27 },
   actionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[3] },

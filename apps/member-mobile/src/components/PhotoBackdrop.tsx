@@ -2,8 +2,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Image, StyleSheet, View } from 'react-native';
 
 /**
- * The sage design's soft photographic page: a blurred lake-and-palmyra photo under a pale veil, so
- * frosted cards and text stay easy to read. Only Home, Events and Gallery use it; forms, identity,
+ * The soft photographic page: a blurred lake-and-palmyra photo under a dark veil (the dark glass
+ * theme, 29 November 2026), so charcoal cards and light text stay easy to read. Only Home, Events and Gallery use it; forms, identity,
  * staff and settings screens keep the plain page (owner's choice of the design, 18 November 2026).
  */
 export function PhotoBackdrop() {
@@ -17,7 +17,7 @@ export function PhotoBackdrop() {
         importantForAccessibility="no"
       />
       <LinearGradient
-        colors={['rgba(238, 247, 240, 0.49)', 'rgba(250, 251, 249, 0.45)', 'rgba(250, 251, 249, 0.85)']}
+        colors={['rgba(8, 13, 17, 0.78)', 'rgba(8, 13, 17, 0.84)', 'rgba(8, 13, 17, 0.96)']}
         locations={[0, 0.35, 1]}
         style={styles.fill}
       />

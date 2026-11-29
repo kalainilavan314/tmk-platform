@@ -15,7 +15,10 @@ const TONES = {
   primary: colors.primary,
   link: colors.link,
   brandAccent: colors.onBrandAccent,
+  /** Text on a primary (cyan) fill. */
   inverse: colors.onPrimary,
+  /** Light text over photographs and the dark brand artwork. */
+  onPhoto: colors.onPhoto,
   error: colors.error,
   success: colors.successText,
   warning: colors.warningText,

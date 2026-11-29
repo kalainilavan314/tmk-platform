@@ -75,7 +75,7 @@ function AlbumCard({ album }: { album: AlbumSummary }) {
           <GalleryImage photoId={album.coverPhotoId} size="thumb" alt={title} style={StyleSheet.absoluteFill} />
         ) : null}
         <View style={styles.count}>
-          <AppText step="caption" tone="inverse">
+          <AppText step="caption" tone="onPhoto">
             {t('m.gallery.photos', { count: album.photoCount })}
           </AppText>
         </View>
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[2],
     paddingVertical: 2,
     borderRadius: radius.pill,
-    backgroundColor: 'rgba(29, 41, 37, 0.78)', // a dark chip, so the white count stays readable over any photo
+    backgroundColor: 'rgba(8, 13, 17, 0.78)', // a dark chip, so the light count stays readable over any photo
   },
   caption: { padding: spacing[3], gap: 2 },
 });

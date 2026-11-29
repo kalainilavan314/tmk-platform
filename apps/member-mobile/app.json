@@ -6,7 +6,8 @@
     "orientation": "portrait",
     "icon": "./assets/brand/app-icon.png",
     "scheme": "mypeople",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#080D11",
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",
@@ -30,10 +31,10 @@
           "image": "./assets/brand/splash-icon.png",
           "imageWidth": 288,
           "resizeMode": "contain",
-          "backgroundColor": "#f6f8f5",
+          "backgroundColor": "#080D11",
           "dark": {
             "image": "./assets/brand/splash-icon.png",
-            "backgroundColor": "#f6f8f5"
+            "backgroundColor": "#080D11"
           }
         }
       ],

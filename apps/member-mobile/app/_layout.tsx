@@ -48,7 +48,7 @@ export default function RootLayout() {
     <AppTypographyProvider scale="comfortable">
       <DisplayPreferencesProvider initial={display}>
         <SessionProvider baseUrl={API_URL}>
-          <StatusBar style="dark" />
+          <StatusBar style="light" />
           <AppContent />
         </SessionProvider>
       </DisplayPreferencesProvider>

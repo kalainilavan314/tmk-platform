@@ -45,7 +45,7 @@ export function MemberCardPreview({ name, memberCode, place, active }: Props) {
         </View>
       </View>
       <View style={styles.middle}>
-        <AppText step="display" tone="inverse" numberOfLines={1}>
+        <AppText step="display" tone="onPhoto" numberOfLines={1}>
           {name}
         </AppText>
         {memberCode ? (
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     gap: spacing[4],
     padding: spacing[5],
     borderRadius: radius.sheet,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryDark,
   },
   pressed: { backgroundColor: colors.primaryDark },
   // The logo, faint, in the lower right, as on the printed card.

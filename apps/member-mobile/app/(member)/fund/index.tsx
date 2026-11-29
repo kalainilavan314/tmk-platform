@@ -280,7 +280,7 @@ function FundFlow({ config }: { config: FundConfig }) {
                   accessibilityLabel={t('m.fund.moreAmount', { step: STEP_LKR })}
                   style={styles.stepTarget}>
                   <View style={[styles.stepButton, styles.stepPlus]}>
-                    <Ionicons name="add" size={16} color={fundColors.onInk} />
+                    <Ionicons name="add" size={16} color={fundColors.onAction} />
                   </View>
                 </Pressable>
               </View>
@@ -483,11 +483,11 @@ const styles = StyleSheet.create({
   content: { padding: 20, paddingTop: 8, gap: 16, width: '100%', maxWidth: 560, alignSelf: 'center' },
   flex: { flex: 1 },
   ink: { color: fundColors.ink },
-  onInk: { color: fundColors.onInk },
+  onInk: { color: fundColors.onAction },
   muted: { color: fundColors.muted },
   center: { textAlign: 'center' },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  thumb: { width: 64, height: 64, borderRadius: 14, backgroundColor: '#f4f4f5', alignItems: 'center', justifyContent: 'center' },
+  thumb: { width: 64, height: 64, borderRadius: 14, backgroundColor: fundColors.raised, alignItems: 'center', justifyContent: 'center' },
   thumbImage: { width: 50, height: 50 },
   itemText: { flex: 1, gap: 2 },
   // 32 px circles as designed, each inside a 44 px touch target.
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
   stepTarget: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   stepButton: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   stepMinus: { borderWidth: 1.5, borderColor: fundColors.ink },
-  stepPlus: { backgroundColor: fundColors.ink },
+  stepPlus: { backgroundColor: fundColors.action },
   stepDisabled: { opacity: 0.3 },
   presets: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   preset: {
@@ -507,12 +507,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  presetChosen: { backgroundColor: fundColors.ink },
+  presetChosen: { backgroundColor: fundColors.action },
   applyRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   // The field gives way so the Apply button always fits, whatever the language.
   otherAmountInput: { flex: 1, minWidth: 0 },
-  applyButton: { flexShrink: 0, minHeight: 50, paddingHorizontal: 22, borderRadius: 25, backgroundColor: fundColors.ink, alignItems: 'center', justifyContent: 'center' },
-  applyPressed: { backgroundColor: fundColors.inkSoft },
+  applyButton: { flexShrink: 0, minHeight: 50, paddingHorizontal: 22, borderRadius: 25, backgroundColor: fundColors.action, alignItems: 'center', justifyContent: 'center' },
+  applyPressed: { backgroundColor: fundColors.actionPressed },
   summary: { marginTop: 4 },
   summaryRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   summaryDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: fundColors.line },

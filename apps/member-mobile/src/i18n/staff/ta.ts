@@ -3,7 +3,7 @@ import type { StaffStrings } from './en';
 // Tamil text for the Staff section's screens. New wording: a Tamil speaker must
 // review it before release.
 export const ta: StaffStrings = {
-  tabs: { home: 'முகப்பு', checkIn: 'வருகைப் பதிவு', approvals: 'அனுமதிகள்', alerts: 'எச்சரிக்கைகள்', profile: 'பொறுப்பு' },
+  tabs: { home: 'முகப்பு', checkIn: 'வருகைப் பதிவு', approvals: 'அனுமதி', alerts: 'எச்சரிக்கை', profile: 'பொறுப்பு' },
   common: {
     backToApp: 'தாயக மக்கள் கழகம் பக்கத்துக்குத் திரும்பு',
     continue: 'தொடரவும்',
