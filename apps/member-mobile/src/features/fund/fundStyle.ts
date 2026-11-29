@@ -1,18 +1,27 @@
 import { StyleSheet } from 'react-native';
 
+import { colors } from '@my-people/design-tokens/mobile';
+
 /**
- * The look of the party fund screens, from the payment design the owner chose on 18 November 2026:
- * a soft grey page, white rounded boxes with a faint shadow, near-black pill buttons and a dark
- * account card. It belongs to these screens only; the rest of the app keeps its own theme.
+ * The look of the party fund screens: the payment design the owner chose on 18 November 2026
+ * (rounded boxes, pill buttons, a dark account card) in the app's dark glass theme of 29 November:
+ * charcoal boxes on the near-black page, light text, and cyan for the main action and the choice.
  */
 export const fundColors = {
-  page: '#efeff1',
-  box: '#ffffff',
-  ink: '#1c1c1e',
-  inkSoft: '#3a3a3c',
-  muted: '#6e6e73',
-  line: '#e3e3e6',
-  onInk: '#ffffff',
+  page: colors.page,
+  box: colors.card,
+  raised: colors.surfaceVariant,
+  /** Text and outline icons. */
+  ink: colors.text,
+  inkSoft: colors.textSecondary,
+  muted: colors.textMuted,
+  line: colors.border,
+  /** Light text on the dark account card. */
+  onInk: colors.onPhoto,
+  /** The main action and the chosen option: cyan with a dark label. */
+  action: colors.primary,
+  actionPressed: colors.primaryMid,
+  onAction: colors.onPrimary,
 } as const;
 
 export const fundStyles = StyleSheet.create({
@@ -20,8 +29,10 @@ export const fundStyles = StyleSheet.create({
     backgroundColor: fundColors.box,
     borderRadius: 14,
     padding: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
     shadowColor: '#000000',
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.25,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 3 },
     elevation: 1,

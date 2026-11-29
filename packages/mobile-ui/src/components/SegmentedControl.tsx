@@ -43,7 +43,15 @@ export function SegmentedControl<K extends string>({ options, selected, onSelect
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', backgroundColor: colors.primaryContainer, borderRadius: radius.control, padding: spacing[1], gap: spacing[1] },
+  track: {
+    flexDirection: 'row',
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.control,
+    padding: spacing[1],
+    gap: spacing[1],
+  },
   segment: {
     flex: 1,
     minWidth: 0,
@@ -55,12 +63,6 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   label: { textAlign: 'center' },
-  active: {
-    backgroundColor: colors.card,
-    shadowColor: colors.primary,
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
-  },
+  // The current choice: the deep cyan-tinted surface with a cyan edge.
+  active: { backgroundColor: colors.primaryContainer, borderWidth: 1, borderColor: colors.primary },
 });

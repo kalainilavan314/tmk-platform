@@ -75,21 +75,21 @@ export function MemberWelcomeCard({ membershipState }: { membershipState: HomeVi
         ))}
       </View>
       <LinearGradient
-        colors={['rgba(23, 41, 32, 0.58)', 'rgba(29, 48, 38, 0.26)', 'rgba(29, 48, 38, 0.04)']}
+        colors={['rgba(8, 13, 17, 0.62)', 'rgba(8, 13, 17, 0.28)', 'rgba(8, 13, 17, 0.04)']}
         locations={[0, 0.5, 1]}
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
         style={styles.fill}
       />
       <LinearGradient
-        colors={['rgba(23, 41, 32, 0)', 'rgba(23, 41, 32, 0.55)']}
+        colors={['rgba(8, 13, 17, 0)', 'rgba(8, 13, 17, 0.6)']}
         locations={[0.35, 1]}
         style={styles.fill}
       />
       <View style={[styles.content, stackHero && styles.stackedContent]}>
         <AppText
           step="page"
-          tone="inverse"
+          tone="onPhoto"
           accessibilityRole="header"
           style={[styles.title, styles.shadow, largeText && styles.largeTextTitle]}>
           {t('m.home.welcomeTitle')}
@@ -98,8 +98,8 @@ export function MemberWelcomeCard({ membershipState }: { membershipState: HomeVi
         <View style={styles.divider} />
         <View style={[styles.membershipRow, stackHero && styles.stackedMembershipRow]}>
           <View style={styles.membershipLabel}>
-            <Ionicons name="id-card-outline" size={iconSize.row} color={colors.onPrimary} />
-            <AppText step="label" tone="inverse" style={styles.shadow}>
+            <Ionicons name="id-card-outline" size={iconSize.row} color={colors.onPhoto} />
+            <AppText step="label" tone="onPhoto" style={styles.shadow}>
               {t('m.profile.membership')}
             </AppText>
           </View>

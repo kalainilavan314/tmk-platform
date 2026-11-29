@@ -78,8 +78,8 @@ export default function CardCodeScreen() {
     <SafeAreaView style={styles.page}>
       <Button label={t('m.card.closeCode')} variant="secondary" onPress={() => router.back()} />
       <View style={styles.content}>
-        <AppText step="section" tone="inverse" accessibilityRole="header">{t('m.card.showCode')}</AppText>
-        <AppText step="body" tone="inverse" style={styles.center}>{t('m.card.antiScreenshot')}</AppText>
+        <AppText step="section" tone="onPhoto" accessibilityRole="header">{t('m.card.showCode')}</AppText>
+        <AppText step="body" tone="onPhoto" style={styles.center}>{t('m.card.antiScreenshot')}</AppText>
         <View style={styles.qr}>
           {activeCode ? <QrCode value={activeCode} size={260} label={t('m.card.showCode')} />
             : <AppText step="body">{t('m.events.passRefreshing')}</AppText>}
@@ -87,13 +87,13 @@ export default function CardCodeScreen() {
         <View accessible accessibilityRole="timer" accessibilityLabel={t('m.card.codeSeconds', { seconds })} style={styles.timer}>
           <Svg width={88} height={88} style={styles.ring}>
             <Circle cx={44} cy={44} r={RADIUS} stroke={colors.inputBorder} strokeWidth={5} fill="none" />
-            <Circle cx={44} cy={44} r={RADIUS} stroke={colors.onPrimary} strokeWidth={5} fill="none"
+            <Circle cx={44} cy={44} r={RADIUS} stroke={colors.onPhoto} strokeWidth={5} fill="none"
               strokeDasharray={CIRCUMFERENCE} strokeDashoffset={CIRCUMFERENCE * (1 - remaining)}
               rotation={-90} origin="44, 44" />
           </Svg>
-          <AppText step="page" tone="inverse">{seconds}</AppText>
+          <AppText step="page" tone="onPhoto">{seconds}</AppText>
         </View>
-        <AppText step="secondary" tone="inverse" style={styles.center}>{t('m.card.codeHint')}</AppText>
+        <AppText step="secondary" tone="onPhoto" style={styles.center}>{t('m.card.codeHint')}</AppText>
         {brightnessManual ? <Notice tone="info">{t('m.card.brightnessManual')}</Notice> : null}
         {code.error ? <Notice tone="error">{errorMessage(t, code.error)}</Notice> : null}
       </View>
@@ -102,7 +102,7 @@ export default function CardCodeScreen() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.primary, padding: spacing.gutter, gap: spacing[4] },
+  page: { flex: 1, backgroundColor: colors.primaryDark, padding: spacing.gutter, gap: spacing[4] },
   content: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing[4] },
   qr: { backgroundColor: colors.card, padding: spacing[3], borderRadius: radius.card },
   timer: { width: 88, height: 88, alignItems: 'center', justifyContent: 'center' },

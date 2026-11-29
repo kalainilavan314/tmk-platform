@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { HomeView } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, radius, spacing } from '@my-people/design-tokens/mobile';
+import { colors, photoCaption, radius, spacing } from '@my-people/design-tokens/mobile';
 import { AppText } from '@my-people/mobile-ui';
 
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
@@ -107,7 +107,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[2],
     borderRadius: radius.card,
-    backgroundColor: colors.card,
+    // A frosted charcoal caption over the photo (dark glass theme); nearly solid where blur is unavailable.
+    backgroundColor: photoCaption.bar,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(12px)' } as object) : null),
     shadowColor: colors.shadow,
     shadowOpacity: 0.12,
     shadowRadius: 10,

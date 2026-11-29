@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Image, Pressable, StyleSheet, useWindowDimensions, View, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -104,10 +104,12 @@ export function MemberTopBar() {
 }
 
 const styles = StyleSheet.create({
+  // The sticky header is frosted charcoal (a 12 px blur on the web; nearly solid elsewhere) with a fine edge.
   safeArea: {
-    backgroundColor: colors.page,
+    backgroundColor: colors.glass,
     borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
+    borderBottomColor: colors.glassBorder,
+    ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(12px)' } as object) : null),
   },
   bar: {
     height: 60,

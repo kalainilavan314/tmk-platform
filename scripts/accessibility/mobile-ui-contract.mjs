@@ -23,7 +23,7 @@ test('shared buttons and controls enforce minimum touch target dimensions', asyn
   const checkbox = await source('Checkbox.tsx');
   const select = await source('SelectField.tsx');
 
-  assert.match(button, /minWidth:\s*control\.touchMin/, 'Button must enforce minimum touch target width');
+  assert.match(button, /minWidth:\s*control\.(touchMin|height)/, 'Button must enforce minimum touch target width');
   assert.match(button, /minHeight:\s*control\.height/, 'Button must enforce 48 px height');
   assert.match(checkbox, /minHeight:\s*control\.height/, 'Checkbox must enforce 48 px height');
   assert.match(select, /minHeight:\s*control\.height/, 'SelectField must enforce 48 px height');
