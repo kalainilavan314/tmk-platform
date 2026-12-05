@@ -1,20 +1,16 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { NotificationItem } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Fragment, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, spacing } from '@my-people/design-tokens/mobile';
-
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
 import {
-  AppText,
-  Button,
-  ChipRow,
+  formatDate,
   formatDateTime,
   Notice,
-  Screen,
-  StatusTag,
-  SurfaceCard,
+  SegmentedControl,
   useApiAction,
   useApiQuery,
   useLanguage,
@@ -22,6 +18,9 @@ import {
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
+import { StepScreen } from '@/components/StepScreen';
+import { SectionTitle } from '@/features/home/SectionTitle';
+import { Card, Divider, Label } from '@/features/identity/parts';
 import { api } from '@/lib/api';
 
 type View_ = 'all' | 'action_needed';
@@ -103,17 +102,33 @@ function targetRoute(item: NotificationItem): Href | null {
   }
 }
 
-/** H03: All or Action needed. Reading never clears Action needed; doing the task does (FR-HOME-010). */
-export default function NotificationsScreen() {
+/** "Just now", "10 min ago", "2 hours ago" for today's notices; the date and time for older ones. */
+function useWhen() {
   const { t } = useTranslation();
   const language = useLanguage();
-  const localized = useLocalized();
+  return (iso: string, today: boolean): string => {
+    if (!today) return formatDateTime(iso, language);
+    const minutes = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+    if (minutes < 1) return t('m.inbox.justNow');
+    if (minutes < 60) return t('m.inbox.minutesAgo', { count: minutes });
+    return t('m.inbox.hoursAgo', { count: Math.floor(minutes / 60) });
+  };
+}
+
+/**
+ * H03: All or Action needed (with its count), then Today and Earlier in Figma's lined cards.
+ * Reading never clears Action needed; doing the task does (FR-HOME-010).
+ */
+export default function NotificationsScreen() {
+  const { t } = useTranslation();
   const [view, setView] = useState<View_>('all');
   const inbox = useApiQuery(() => api().getNotifications({ view, limit: 50 }), [view]);
   const readAll = useApiAction(async () => {
     await api().markAllNotificationsRead();
     inbox.reload();
   });
+  const actionCount = inbox.data?.actionNeeded ?? 0;
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const open = async (item: NotificationItem) => {
     if (!item.read) {
@@ -125,74 +140,115 @@ export default function NotificationsScreen() {
   };
 
   return (
-    <Screen
-      edges={['bottom']}
-      maxContentWidth={720}
-      onRefresh={inbox.reload}
-      refreshing={inbox.loading && inbox.data !== undefined}>
-      <ChipRow
+    <StepScreen title={t('m.inbox.title')} steps={0} current={0} panelTop={30} gap={20} onBack={back}>
+      <SegmentedControl
         label={t('m.inbox.title')}
         selected={view}
         onSelect={setView}
         options={[
           { key: 'all', label: t('m.inbox.all') },
-          { key: 'action_needed', label: t('m.inbox.actionNeeded') },
+          { key: 'action_needed', label: actionCount > 0 ? t('m.inbox.actionNeededCount', { count: actionCount }) : t('m.inbox.actionNeeded') },
         ]}
       />
+      {readAll.error ? <Notice tone="error">{t('m.inbox.markAllReadFailed')}</Notice> : null}
       <QueryView query={inbox}>
-        {(data) => (
-          <View style={styles.list}>
-            {data.unread > 0 ? (
-              <Button label={t('m.inbox.markAllRead')} variant="quiet" busy={readAll.busy} onPress={() => void readAll.run()} />
-            ) : null}
-            {readAll.error ? <Notice tone="error">{t('m.inbox.markAllReadFailed')}</Notice> : null}
-            {data.items.length === 0 ? (
-              <AppText step="secondary" tone="muted">
-                {view === 'all' ? t('m.inbox.empty') : t('m.inbox.emptyAction')}
-              </AppText>
-            ) : null}
-            {data.items.length > 0 ? <SurfaceCard style={styles.inboxList}>
-              {data.items.map((item, index) => {
-                const route = targetRoute(item);
-                const title = localized(item.titleEn, item.titleTa);
-                return <SurfaceCard
-                key={item.id}
-                onPress={() => void open(item)}
-                accessibilityLabel={`${!item.read ? `${t('m.inbox.unread')}. ` : ''}${title}${route ? `. ${t('m.inbox.opensDetail')}` : ''}`}
-                style={[styles.item, index > 0 && styles.itemDivider, !item.read && styles.unread]}>
-                <View style={styles.titleRow}>
-                  {!item.read ? <View style={styles.dot} accessibilityElementsHidden /> : null}
-                  <AppText step="card" style={styles.flex}>
-                    {title}
-                  </AppText>
+        {(data) => {
+          if (data.items.length === 0) {
+            return (
+              <Card style={styles.empty}>
+                <Label size={13} color={colors.textMuted}>
+                  {view === 'all' ? t('m.inbox.empty') : t('m.inbox.emptyAction')}
+                </Label>
+              </Card>
+            );
+          }
+          const todayKey = formatDate(new Date().toISOString(), 'en');
+          const today = data.items.filter((item) => formatDate(item.createdAt, 'en') === todayKey);
+          const earlier = data.items.filter((item) => formatDate(item.createdAt, 'en') !== todayKey);
+          const groups = [
+            { key: 'today', items: today },
+            { key: 'earlier', items: earlier },
+          ].filter((group) => group.items.length > 0);
+          return (
+            <View style={styles.groups}>
+              {groups.map((group, index) => (
+                <View key={group.key} style={styles.group}>
+                  <SectionTitle
+                    title={t(`m.inbox.${group.key}`)}
+                    action={index === 0 && data.unread > 0 ? t('m.inbox.markAllRead') : undefined}
+                    onAction={() => {
+                      if (!readAll.busy) void readAll.run();
+                    }}
+                  />
+                  <NoticeList items={group.items} today={group.key === 'today'} onOpen={(item) => void open(item)} />
                 </View>
-                <AppText step="secondary" tone="secondary">
-                  {localized(item.bodyEn, item.bodyTa)}
-                </AppText>
-                <View style={styles.meta}>
-                  <AppText step="caption" tone="muted" style={styles.flex}>
-                    {formatDateTime(item.createdAt, language)}
-                  </AppText>
-                  {item.actionNeeded ? <StatusTag tone="pending" label={t('m.inbox.actionTag')} /> : null}
-                </View>
-              </SurfaceCard>;
-              })}
-            </SurfaceCard> : null}
-          </View>
-        )}
+              ))}
+            </View>
+          );
+        }}
       </QueryView>
-    </Screen>
+    </StepScreen>
+  );
+}
+
+function NoticeList({ items, today, onOpen }: { items: NotificationItem[]; today: boolean; onOpen: (item: NotificationItem) => void }) {
+  const { t } = useTranslation();
+  const localized = useLocalized();
+  const when = useWhen();
+  return (
+    <Card style={styles.list}>
+      {items.map((item, index) => {
+        const route = targetRoute(item);
+        const title = localized(item.titleEn, item.titleTa);
+        const detail = localized(item.bodyEn, item.bodyTa);
+        const time = when(item.createdAt, today);
+        const spoken = [
+          !item.read ? t('m.inbox.unread') : null,
+          title,
+          detail,
+          time,
+          item.actionNeeded ? t('m.inbox.actionTag') : null,
+          route ? t('m.inbox.opensDetail') : null,
+        ].filter(Boolean);
+        return (
+          <Fragment key={item.id}>
+            {index > 0 ? <Divider /> : null}
+            <Pressable
+              onPress={() => onOpen(item)}
+              accessibilityRole="button"
+              accessibilityLabel={spoken.join('. ')}
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+              <View style={styles.tile} accessible={false}>
+                <Ionicons name="checkmark" size={20} color={colors.successText} />
+              </View>
+              <View style={styles.text}>
+                {/* Figma's titles are medium; an unread one is bold so it stands out. */}
+                <Label size={15} weight={item.read ? 500 : 700} color={colors.text}>
+                  {title}
+                </Label>
+                <Label size={13} color={colors.textMuted}>
+                  {detail}
+                </Label>
+                <Label size={13} color={colors.textMuted}>
+                  {time}
+                </Label>
+              </View>
+              {route ? <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} accessible={false} /> : null}
+            </Pressable>
+          </Fragment>
+        );
+      })}
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { gap: spacing[3] },
-  inboxList: { padding: 0, gap: 0, overflow: 'hidden' },
-  item: { borderWidth: 0, borderRadius: 0, padding: spacing[3] },
-  itemDivider: { borderTopWidth: 1, borderTopColor: colors.divider },
-  unread: { backgroundColor: colors.primaryContainer },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
-  flex: { flex: 1 },
+  groups: { gap: 20 },
+  group: { gap: 16 },
+  empty: { minHeight: 64, justifyContent: 'center', padding: 14 },
+  list: { paddingTop: 19, paddingBottom: 10, paddingHorizontal: 10, gap: 13 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  pressed: { opacity: 0.7 },
+  tile: { width: 39, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: identityColors.acceptedTile },
+  text: { flex: 1, minWidth: 0 },
 });

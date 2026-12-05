@@ -9,8 +9,8 @@ import { fontFamilyFor, useLanguage } from '@my-people/mobile-ui';
 
 type Props = {
   title: string;
-  /** "Step 1 of 4 · Account", "Profile 1 of 2": the grey line under the title. */
-  subtitle: string;
+  /** "Step 1 of 4 · Account", "Profile 1 of 2": the grey line under the title; H03 has none. */
+  subtitle?: string;
   /** How many segments the progress bar has, and how many of them are red; 0 hides the bar (A11). */
   steps: number;
   current: number;
@@ -47,13 +47,15 @@ export function StepScreen({ title, subtitle, steps, current, onBack, footer, pr
           style={({ pressed }) => [styles.back, pressed && styles.backPressed]}>
           <Ionicons name="chevron-back" size={22} color={colors.text} />
         </Pressable>
-        <View style={styles.titles}>
+        <View style={[styles.titles, !subtitle && styles.titleOnly]}>
           <Text style={[styles.title, font(700)]} accessibilityRole="header">
             {title}
           </Text>
-          <Text style={[styles.subtitle, font(400)]} accessibilityLiveRegion="polite">
-            {subtitle}
-          </Text>
+          {subtitle ? (
+            <Text style={[styles.subtitle, font(400)]} accessibilityLiveRegion="polite">
+              {subtitle}
+            </Text>
+          ) : null}
         </View>
       </SafeAreaView>
 
@@ -103,6 +105,8 @@ const styles = StyleSheet.create({
   },
   backPressed: { backgroundColor: colors.track },
   titles: { flex: 1 },
+  // A title alone sits centred on the 41 px back tile (H03).
+  titleOnly: { minHeight: 41, justifyContent: 'center' },
   title: { color: colors.text, fontSize: 22, lineHeight: 28 },
   subtitle: { color: colors.textMuted, fontSize: 13, lineHeight: 17 },
   panel: {

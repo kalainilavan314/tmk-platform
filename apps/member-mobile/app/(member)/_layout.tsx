@@ -42,7 +42,7 @@ export default function MemberLayout() {
       <Stack.Screen name="setup/survey" options={{ title: t('m.setup.surveyTitle'), headerShown: false }} />
       {/* H01's search button: a Figma-style header of its own. */}
       <Stack.Screen name="search" options={{ title: t('m.search.title'), headerShown: false }} />
-      <Stack.Screen name="notifications" options={{ title: t('m.inbox.title') }} />
+      <Stack.Screen name="notifications" options={{ title: t('m.inbox.title'), headerShown: false }} />
       <Stack.Screen name="assistant/index" options={{ title: t('m.assistant.title') }} />
       <Stack.Screen name="assistant/help" options={{ title: t('m.assistant.helpTitle') }} />
       <Stack.Screen name="hub" options={{ title: t('m.home.hub') }} />
