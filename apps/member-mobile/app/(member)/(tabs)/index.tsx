@@ -1,224 +1,120 @@
 import type { HomeView } from '@my-people/api-client';
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { useCallback } from 'react';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, spacing } from '@my-people/design-tokens/mobile';
+import { colors } from '@my-people/design-tokens/mobile';
+import { AppText, Button, Notice, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
 
-import {
-  AppText,
-  Button,
-  formatDateTime,
-  IconTile,
-  Notice,
-  Screen,
-  SurfaceCard,
-  useApiQuery,
-  useLanguage,
-  useLocalized,
-  useReloadOnFocus,
-} from '@my-people/mobile-ui';
-
-import { PhotoBackdrop } from '@/components/PhotoBackdrop';
 import { QueryView } from '@/components/QueryView';
 import { ElectionBanner } from '@/features/election/ElectionBanner';
-import { EventRow } from '@/features/events/EventRow';
-import { QuickActionCard } from '@/features/home/QuickActionCard';
-import { MemberWelcomeCard } from '@/features/home/MemberWelcomeCard';
+import { AwaitingHome } from '@/features/home/AwaitingHome';
+import { HomeHero } from '@/features/home/HomeHero';
+import { HomeShortcuts } from '@/features/home/HomeShortcuts';
+import { NearYouEvent } from '@/features/home/NearYouEvent';
+import { NextStepCard } from '@/features/home/NextStepCard';
+import { OfficialUpdatesSection } from '@/features/home/OfficialUpdatesSection';
 import { PromiseTrackerCard } from '@/features/home/PromiseTrackerCard';
+import { SectionTitle } from '@/features/home/SectionTitle';
+import { Label } from '@/features/identity/parts';
 import { StaffWorkspaceCard } from '@/features/staff/StaffWorkspaceCard';
 import { useMyStaffRoles } from '@/features/staff/useMyStaffRoles';
 import { api } from '@/lib/api';
-import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 
-type NextStep = NonNullable<HomeView['nextStep']>;
-
-function nextStepRoute(step: NextStep): Href {
-  switch (step.kind) {
-    case 'correct_identity':
-    case 'submit_identity':
-      return '/verify';
-    case 'event_soon':
-      return step.eventId ? { pathname: '/events/[id]', params: { id: step.eventId } } : '/events';
-    case 'confirm_recovery_number':
-      return { pathname: '/profile/recovery-number', params: { from: 'home' } };
-    case 'complete_profile':
-      return '/profile/edit';
-  }
-}
-
-/** H01 for Verified and Active members, H02 while identity or membership is pending; the server decides which. */
+/**
+ * Home as the owner's Figma draws it: H01 for Verified and Active members, H02 while identity or
+ * membership is pending; the server decides which (FR-HOME-001). Safety alerts, an election notice
+ * and the Staff section's entry appear only when they apply.
+ */
 export default function HomeScreen() {
   const home = useApiQuery(() => api().getHome());
-
-  const reload = useCallback(() => {
-    home.reload();
-  }, [home.reload]);
+  const reload = useCallback(() => home.reload(), [home.reload]);
   useReloadOnFocus(reload);
 
   return (
-    <Screen
-      edges={[]}
-      maxContentWidth={720}
-      backdrop={<PhotoBackdrop />}
-      onRefresh={reload}
-      refreshing={home.loading && home.data !== undefined}>
-      <QueryView query={home}>{(data) => <HomeBody data={data} />}</QueryView>
-    </Screen>
+    <View style={styles.page}>
+      <QueryView query={home}>
+        {(data) => <HomeBody data={data} refreshing={home.loading} onRefresh={reload} />}
+      </QueryView>
+    </View>
   );
 }
 
-function HomeBody({ data }: { data: HomeView }) {
+function HomeBody({ data, refreshing, onRefresh }: { data: HomeView; refreshing: boolean; onRefresh: () => void }) {
   const { t } = useTranslation();
-  const language = useLanguage();
-  const localized = useLocalized();
-  const next = data.nextStep;
-  const showComingUp = next?.kind !== 'event_soon';
   const roles = useMyStaffRoles();
-  const staff = roles.assignments.length > 0;
-  const { largeText } = useResponsiveLayout();
+  const active = data.layout === 'active';
+  const area = data.gnName ?? data.districtName;
+  const line = active ? [t('m.home.activeMember'), area].filter(Boolean).join(' · ') : null;
 
   return (
     <>
-      <MemberWelcomeCard membershipState={data.membershipState} />
-      <ElectionBanner />
-
-      {data.safetyAlerts > 0 ? (
-        <Notice tone="warning" title={t('m.home.safetyBannerTitle', { count: data.safetyAlerts })}>
-          <AppText step="secondary" tone="warning">
-            {t('m.home.safetyBannerBody')}
-          </AppText>
-          <Button label={t('m.home.safetyBannerOpen')} variant="secondary" icon="warning-outline" onPress={() => router.push('/alerts')} />
-        </Notice>
-      ) : null}
-
-      {data.layout === 'awaiting_review' && !next ? (
-        <Notice tone="warning" title={t('m.home.awaitingTitle')}>
-          <AppText step="secondary" tone="warning">
-            {t('m.home.awaitingBody')}
-          </AppText>
-          <Button label={t('m.home.viewVerification')} variant="secondary" onPress={() => router.push('/verify')} />
-        </Notice>
-      ) : null}
-
-      {/* The next step as one small warning row (owner's request, 29 November 2026): the whole row opens it. */}
-      {next ? (
-        <Pressable
-          onPress={() => router.push(nextStepRoute(next))}
-          accessibilityRole="link"
-          accessibilityLabel={`${t('m.home.nextStep')}: ${t(`m.home.next_${next.kind}`)}`}
-          style={({ pressed }) => [styles.nextStep, pressed && styles.nextStepPressed]}>
-          <Ionicons name="alert-circle-outline" size={22} color={colors.warning} accessibilityElementsHidden importantForAccessibility="no" />
-          <View style={styles.nextStepText}>
-            <AppText step="caption" tone="warning">
-              {t('m.home.nextStep')}
-            </AppText>
-            <AppText step="card" numberOfLines={2}>
-              {t(`m.home.next_${next.kind}`)}
-            </AppText>
-            {next.kind === 'event_soon' && next.eventTitleEn ? (
-              <AppText step="caption" tone="secondary" numberOfLines={1}>
-                {localized(next.eventTitleEn, next.eventTitleTa ?? '')}
-                {next.startsAt ? ` · ${formatDateTime(next.startsAt, language)}` : ''}
+      <HomeHero name={data.displayName} line={line} search={active} />
+      <ScrollView
+        style={styles.body}
+        contentContainerStyle={[styles.content, !active && styles.contentAwaiting]}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}>
+        <View style={[styles.column, !active && styles.columnAwaiting]}>
+          {data.safetyAlerts > 0 ? (
+            <Notice tone="warning" title={t('m.home.safetyBannerTitle', { count: data.safetyAlerts })}>
+              <AppText step="secondary" tone="warning">
+                {t('m.home.safetyBannerBody')}
               </AppText>
-            ) : null}
-            {next.reviewRef ? (
-              <AppText step="caption" tone="muted" mono>
-                {next.reviewRef}
-              </AppText>
-            ) : null}
+              <Button label={t('m.home.safetyBannerOpen')} variant="secondary" icon="warning-outline" onPress={() => router.push('/alerts')} />
+            </Notice>
+          ) : null}
+          <ElectionBanner />
+
+          {active ? <ActiveHome data={data} /> : <AwaitingHome home={data} />}
+
+          {/* Only for people with a staff role: the way into the Staff section (OD-26). */}
+          {roles.assignments.length > 0 ? <StaffWorkspaceCard roles={roles} /> : null}
+        </View>
+      </ScrollView>
+    </>
+  );
+}
+
+/** H01: the next step, the four shortcuts, the next event near the member, the newest official update. */
+function ActiveHome({ data }: { data: HomeView }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {data.nextStep ? <NextStepCard step={data.nextStep} /> : null}
+      <HomeShortcuts home={data} />
+      <View style={styles.section}>
+        <SectionTitle title={t('m.home.nearYou')} action={t('m.home.allEvents')} onAction={() => router.push('/events')} />
+        {data.comingUp ? (
+          <NearYouEvent event={data.comingUp} />
+        ) : (
+          <View style={styles.empty}>
+            <Label size={13} color={colors.textMuted}>
+              {t('m.home.noEvents')}
+            </Label>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={colors.warning} accessibilityElementsHidden importantForAccessibility="no" />
-        </Pressable>
-      ) : null}
-
-      {/* Only for people with a staff role: their tier, and the way into the Staff section, which
-          asks for the authenticator code (OD-26, one app for members and staff). */}
-      {staff ? <StaffWorkspaceCard roles={roles} /> : null}
-
-      <AppText step="section" accessibilityRole="header" style={[styles.sectionTitle, largeText && styles.responsiveSectionTitle]}>
-        {t('m.home.quickActions')}
-      </AppText>
-      <View style={styles.actionGrid}>
-        {/* The owner's layout (29 November 2026): the first action wide, the next two side by side,
-            any others as horizontal cards. */}
-        {data.quickActions.map((feature, index) => (
-          <QuickActionCard key={feature.key} feature={feature} shape={index === 0 ? 'hero' : index <= 2 ? 'half' : 'row'} />
-        ))}
+        )}
       </View>
-
-      {showComingUp ? (
-        <>
-          <View style={styles.sectionRow}>
-            <AppText
-              step="section"
-              accessibilityRole="header"
-              style={[styles.flex, styles.sectionTitle, largeText && styles.responsiveSectionTitle]}>
-              {t('m.home.comingUp')}
-            </AppText>
-            <Button label={t('m.common.seeAll')} variant="quiet" onPress={() => router.push('/events')} />
-          </View>
-          {data.comingUp ? (
-            <EventRow event={data.comingUp} />
-          ) : (
-            <SurfaceCard variant="glass" style={styles.emptyEvents}>
-              <View style={styles.emptyEventCopy}>
-                <IconTile icon="calendar-outline" tint="brand" />
-                <AppText step="body" tone="secondary" style={styles.flex}>
-                  {t('m.home.noEvents')}
-                </AppText>
-              </View>
-              <Button label={t('m.home.browseEvents')} variant="secondary" onPress={() => router.push('/events')} />
-            </SurfaceCard>
-          )}
-        </>
-      ) : null}
-
-      {/* M18: the Promise Tracker is on Home as well as in the Community Hub. An API from before
-          this addition sends no summary, so the section is left out rather than failing. */}
-      {data.promises ? (
-        <>
-          <View style={styles.sectionRow}>
-            <AppText
-              step="section"
-              accessibilityRole="header"
-              style={[styles.flex, styles.sectionTitle, largeText && styles.responsiveSectionTitle]}>
-              {t('m.home.feature_promises')}
-            </AppText>
-            {data.promises.feature.available ? (
-              <Button label={t('m.common.seeAll')} variant="quiet" onPress={() => router.push('/promises')} />
-            ) : null}
-          </View>
+      <OfficialUpdatesSection />
+      {/* M18: the Promise Tracker is on Home as well as in the Community Hub; left out while it is off. */}
+      {data.promises?.feature.available ? (
+        <View style={styles.section}>
+          <SectionTitle title={t('m.home.feature_promises')} action={t('m.common.seeAll')} onAction={() => router.push('/promises')} />
           <PromiseTrackerCard summary={data.promises} />
-        </>
+        </View>
       ) : null}
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  nextStep: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[3],
-    minHeight: 56,
-    paddingVertical: spacing[2],
-    paddingHorizontal: spacing[3],
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.warningBorder,
-    backgroundColor: colors.warningBackground,
-  },
-  nextStepPressed: { opacity: 0.85 },
-  nextStepText: { flex: 1, minWidth: 0, gap: 1 },
-  sectionTitle: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
-  responsiveSectionTitle: { fontSize: 18, lineHeight: 27 },
-  actionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[3] },
-  sectionRow: { flexDirection: 'row', alignItems: 'center' },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
-  emptyEvents: { gap: spacing[4] },
-  emptyEventCopy: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
-  flex: { flex: 1 },
+  page: { flex: 1, backgroundColor: colors.page },
+  body: { flex: 1 },
+  content: { paddingHorizontal: 28, paddingTop: 34, paddingBottom: 32 },
+  contentAwaiting: { paddingHorizontal: 30, paddingTop: 43 },
+  column: { width: '100%', maxWidth: 384, alignSelf: 'center', gap: 20 },
+  // Figma H02 spaces its blocks 16 apart; H01 uses 20.
+  columnAwaiting: { gap: 16 },
+  section: { gap: 8 },
+  empty: { minHeight: 64, justifyContent: 'center', padding: 14, borderRadius: 15, backgroundColor: colors.card },
 });

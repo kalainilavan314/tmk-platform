@@ -1,0 +1,30 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { colors } from '@my-people/design-tokens/mobile';
+
+import { Label } from '@/features/identity/parts';
+
+/** A Home section's bold 15 px title, with an optional red 13 px link on the right ("All events", "See all"). */
+export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  return (
+    <View style={styles.row}>
+      <Label size={15} weight={700} header style={styles.title}>
+        {title}
+      </Label>
+      {action && onAction ? (
+        <Pressable onPress={onAction} accessibilityRole="link" hitSlop={10} style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
+          <Label size={13} weight={700} color={colors.primary}>
+            {action}
+          </Label>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: 24 },
+  title: { flex: 1 },
+  action: { minHeight: 24, justifyContent: 'center' },
+  pressed: { opacity: 0.7 },
+});

@@ -116,6 +116,32 @@ export const identityColors = {
   heroLine: '#F1FEE9',
 } as const;
 
+/**
+ * Home (H01, H02) and the tab bar: the red header's gold "Welcome", pale name and see-through buttons,
+ * the gold-edged next-step and review cards, the shortcut tiles and the event and update tiles.
+ */
+export const homeColors = {
+  welcome: '#FFD452',
+  name: '#F1FEE9',
+  heroButton: 'rgba(255, 255, 255, 0.3)',
+  unreadDot: '#FFD452',
+  nextPanel: '#FEF6DE',
+  nextEdge: '#FFD452',
+  nextTile: '#FFECB0',
+  nextText: '#7A5500',
+  eventCover: '#FEE8E8',
+  updateTile: '#FFF0EF',
+  shortcutAmber: '#FFECB0',
+  shortcutGreen: '#EFF6E4',
+  shortcutBlue: '#EBF5FD',
+  shortcutAmberIcon: '#7A5500',
+  shortcutGreenIcon: '#38661C',
+  shortcutBlueIcon: '#155A87',
+  tabActive: '#B80F16',
+  tabInactive: '#212121',
+  cardRing: '#F7BC00',
+} as const;
+
 /** A dark fade along a photo's lower edge, under a white caption (Home's Quick actions). */
 export const photoCaption = {
   fade: ['rgba(33, 33, 33, 0)', 'rgba(33, 33, 33, 0.45)'],

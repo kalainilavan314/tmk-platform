@@ -40,6 +40,8 @@ export default function MemberLayout() {
       {/* Resume setup and the optional questions draw their own Figma headers (A18, A15). */}
       <Stack.Screen name="setup/index" options={{ title: t('m.setup.title'), headerShown: false }} />
       <Stack.Screen name="setup/survey" options={{ title: t('m.setup.surveyTitle'), headerShown: false }} />
+      {/* H01's search button: a Figma-style header of its own. */}
+      <Stack.Screen name="search" options={{ title: t('m.search.title'), headerShown: false }} />
       <Stack.Screen name="notifications" options={{ title: t('m.inbox.title') }} />
       <Stack.Screen name="assistant/index" options={{ title: t('m.assistant.title') }} />
       <Stack.Screen name="assistant/help" options={{ title: t('m.assistant.helpTitle') }} />
