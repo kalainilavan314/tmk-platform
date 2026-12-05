@@ -61,5 +61,5 @@ const styles = StyleSheet.create({
   option: { minHeight: 30, paddingHorizontal: 10, borderRadius: radius.pill, justifyContent: 'center' },
   active: { backgroundColor: colors.primary },
   // The Tamil name sits in Noto Sans Tamil even when the app is in English.
-  tamil: { fontFamily: 'NotoSansTamil_400Regular' },
+  tamil: { fontFamily: 'AnekTamil_400Regular' },
 });

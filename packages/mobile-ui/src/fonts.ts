@@ -1,27 +1,34 @@
-// The fonts of the native apps (CLAUDE.md): Outfit for English and UI text (the owner's choice on
-// 11 November 2026), Noto Sans Tamil for Tamil, JetBrains Mono for IDs and references. Each app's
-// root layout passes `appFonts` to expo-font's useFonts() before showing any text.
+// The fonts of the native apps (CLAUDE.md): Anek Latin for English and UI text and Anek Tamil for
+// Tamil, as in the owner's Figma design (the owner explicitly approved this font change on
+// 5 December 2026, replacing Outfit and Noto Sans Tamil); JetBrains Mono for IDs and references.
+// Each app's root layout passes `appFonts` to expo-font's useFonts() before showing any text.
 // One import per weight, so a build carries only the weights the apps load, not the whole family.
+import { AnekLatin_300Light } from '@expo-google-fonts/anek-latin/300Light';
+import { AnekLatin_400Regular } from '@expo-google-fonts/anek-latin/400Regular';
+import { AnekLatin_500Medium } from '@expo-google-fonts/anek-latin/500Medium';
+import { AnekLatin_600SemiBold } from '@expo-google-fonts/anek-latin/600SemiBold';
+import { AnekLatin_700Bold } from '@expo-google-fonts/anek-latin/700Bold';
+import { AnekLatin_800ExtraBold } from '@expo-google-fonts/anek-latin/800ExtraBold';
+import { AnekTamil_400Regular } from '@expo-google-fonts/anek-tamil/400Regular';
+import { AnekTamil_500Medium } from '@expo-google-fonts/anek-tamil/500Medium';
+import { AnekTamil_600SemiBold } from '@expo-google-fonts/anek-tamil/600SemiBold';
+import { AnekTamil_700Bold } from '@expo-google-fonts/anek-tamil/700Bold';
+import { AnekTamil_800ExtraBold } from '@expo-google-fonts/anek-tamil/800ExtraBold';
 import { JetBrainsMono_400Regular } from '@expo-google-fonts/jetbrains-mono/400Regular';
-import { NotoSansTamil_400Regular } from '@expo-google-fonts/noto-sans-tamil/400Regular';
-import { NotoSansTamil_600SemiBold } from '@expo-google-fonts/noto-sans-tamil/600SemiBold';
-import { NotoSansTamil_700Bold } from '@expo-google-fonts/noto-sans-tamil/700Bold';
-import { Outfit_300Light } from '@expo-google-fonts/outfit/300Light';
-import { Outfit_400Regular } from '@expo-google-fonts/outfit/400Regular';
-import { Outfit_500Medium } from '@expo-google-fonts/outfit/500Medium';
-import { Outfit_600SemiBold } from '@expo-google-fonts/outfit/600SemiBold';
-import { Outfit_700Bold } from '@expo-google-fonts/outfit/700Bold';
 import { comfortableTypeScale, lineHeightRatio, typeScale, type FontWeight } from '@my-people/design-tokens/mobile';
 
 export const appFonts = {
-  Outfit_300Light,
-  Outfit_400Regular,
-  Outfit_500Medium,
-  Outfit_600SemiBold,
-  Outfit_700Bold,
-  NotoSansTamil_400Regular,
-  NotoSansTamil_600SemiBold,
-  NotoSansTamil_700Bold,
+  AnekLatin_300Light,
+  AnekLatin_400Regular,
+  AnekLatin_500Medium,
+  AnekLatin_600SemiBold,
+  AnekLatin_700Bold,
+  AnekLatin_800ExtraBold,
+  AnekTamil_400Regular,
+  AnekTamil_500Medium,
+  AnekTamil_600SemiBold,
+  AnekTamil_700Bold,
+  AnekTamil_800ExtraBold,
   JetBrainsMono_400Regular,
 };
 
@@ -31,29 +38,30 @@ export type TypographyScale = 'default' | 'comfortable';
 /** The loaded monospace font, for member IDs and reference numbers. */
 export const monoFontFamily = 'JetBrainsMono_400Regular';
 
-const OUTFIT: Record<FontWeight, string> = {
-  300: 'Outfit_300Light',
-  400: 'Outfit_400Regular',
-  500: 'Outfit_500Medium',
-  600: 'Outfit_600SemiBold',
-  700: 'Outfit_700Bold',
+const LATIN: Record<FontWeight, string> = {
+  300: 'AnekLatin_300Light',
+  400: 'AnekLatin_400Regular',
+  500: 'AnekLatin_500Medium',
+  600: 'AnekLatin_600SemiBold',
+  700: 'AnekLatin_700Bold',
+  800: 'AnekLatin_800ExtraBold',
 };
 
-// Noto Sans Tamil is loaded in three weights; the lighter steps read as Regular, Medium as SemiBold.
+// Anek Tamil is loaded from Regular up; Light reads as Regular.
 const TAMIL: Record<FontWeight, string> = {
-  300: 'NotoSansTamil_400Regular',
-  400: 'NotoSansTamil_400Regular',
-  500: 'NotoSansTamil_600SemiBold',
-  600: 'NotoSansTamil_600SemiBold',
-  700: 'NotoSansTamil_700Bold',
+  300: 'AnekTamil_400Regular',
+  400: 'AnekTamil_400Regular',
+  500: 'AnekTamil_500Medium',
+  600: 'AnekTamil_600SemiBold',
+  700: 'AnekTamil_700Bold',
+  800: 'AnekTamil_800ExtraBold',
 };
 
 /**
- * Noto Sans Tamil draws noticeably larger than Outfit at the same pixel size, so Tamil text is set
- * about 10% smaller than the English step (the owner found it too big in the sage design, November
- * 2026). Small text is left alone, so nothing Tamil drops below 12 px.
+ * Anek Tamil is drawn to match Anek Latin, so Tamil text keeps the same size as the English step,
+ * as the Figma design does (the 10 % reduction was only for Noto Sans Tamil).
  */
-export const TAMIL_SIZE_RATIO = 0.9;
+export const TAMIL_SIZE_RATIO = 1;
 
 export function tamilSize(latinSize: number): number {
   if (latinSize <= 12) return latinSize;
@@ -62,7 +70,7 @@ export function tamilSize(latinSize: number): number {
 
 /** The loaded font for a language and weight. Native apps cannot fall back per glyph, so Tamil gets its own font. */
 export function fontFamilyFor(language: string, weight: FontWeight): string {
-  return language === 'ta' ? TAMIL[weight] : OUTFIT[weight];
+  return language === 'ta' ? TAMIL[weight] : LATIN[weight];
 }
 
 /** textStyle with the size and line height multiplied by the member's in-app text size (M44). */

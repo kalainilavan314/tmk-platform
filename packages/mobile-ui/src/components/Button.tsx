@@ -23,8 +23,8 @@ type Props = {
 };
 
 const FILL: Record<Variant, { background: string; pressed: string; text: 'inverse' | 'default' | 'primary' | 'error'; border: string }> = {
-  // The one main action: cyan fill, dark label; a press only lightens it slightly.
-  primary: { background: colors.primary, pressed: colors.primaryMid, text: 'inverse', border: colors.primary },
+  // The one main action: TMK red with a white label; a press darkens it slightly.
+  primary: { background: colors.primary, pressed: colors.primaryDark, text: 'inverse', border: colors.primary },
   secondary: { background: colors.card, pressed: colors.surfaceVariant, text: 'default', border: colors.border },
   quiet: { background: 'transparent', pressed: colors.surfaceVariant, text: 'primary', border: 'transparent' },
   danger: { background: colors.card, pressed: colors.errorBackground, text: 'error', border: colors.errorBorder },
@@ -40,8 +40,8 @@ function isFocusVisible(event: NativeSyntheticEvent<unknown>): boolean {
 }
 
 /**
- * A full-width button with a 48 px target and 14 px corners: primary (cyan, one per screen),
- * secondary (charcoal with a fine border), quiet (cyan text) and danger (red, labelled). It shows
+ * A full-width button, 50 px tall with 12 px corners and an 18 px bold label (Figma): primary (TMK red, one per screen),
+ * secondary (white with a fine border), quiet (red text) and danger (red, labelled). It shows
  * pressed, keyboard-focus, disabled and busy states; busy keeps the label, so the width never jumps.
  */
 export function Button({ label, onPress, variant = 'primary', busy = false, busyLabel, disabled = false, icon, iconAfter = false, accessibilityHint }: Props) {
@@ -74,7 +74,7 @@ export function Button({ label, onPress, variant = 'primary', busy = false, busy
       ]}>
       <View accessible={false} style={styles.inner}>
         {iconAfter ? null : glyph}
-        <AppText step="card" tone={fill.text} weight={fill.text === 'inverse' ? 500 : 400} style={styles.label}>
+        <AppText step="card" tone={fill.text} weight={700} style={styles.label}>
           {accessibleName}
         </AppText>
         {iconAfter ? glyph : null}
@@ -98,7 +98,8 @@ const styles = StyleSheet.create({
     ...(Platform.OS === 'web' ? ({ transitionProperty: 'background-color', transitionDuration: '150ms' } as object) : null),
   },
   inner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[3] },
-  label: { textAlign: 'center', flexShrink: 1 },
+  // Figma's buttons: 18 px bold labels.
+  label: { textAlign: 'center', flexShrink: 1, fontSize: 18, lineHeight: 24 },
   disabled: { opacity: 0.45 },
   focused: { outlineColor: colors.focusRing, outlineStyle: 'solid', outlineWidth: 2, outlineOffset: 2 },
 });

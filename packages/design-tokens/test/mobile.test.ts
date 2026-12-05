@@ -42,7 +42,8 @@ test('icons on their tinted tiles reach the 3:1 non-text contrast', () => {
   }
 });
 
-test('Tamil keeps Noto Sans Tamil and IDs keep JetBrains Mono', () => {
-  assert.equal(fontFamily.tamil, 'Noto Sans Tamil');
+test('the locked fonts: Anek Latin, Anek Tamil, and JetBrains Mono for IDs', () => {
+  assert.equal(fontFamily.ui, 'Anek Latin');
+  assert.equal(fontFamily.tamil, 'Anek Tamil');
   assert.equal(fontFamily.mono, 'JetBrains Mono');
 });

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
 
-import { ChipRow, TextField } from '@my-people/mobile-ui';
+import { SegmentedControl, TextField } from '@my-people/mobile-ui';
 
 export type IdRoute = 'nic' | 'passport';
 
@@ -16,7 +16,8 @@ export function IdRouteFields({ value, onChange, error }: Props) {
   const { t } = useTranslation();
   return (
     <View style={styles.group}>
-      <ChipRow
+      {/* Figma's NIC / Passport switch (A02, A03). */}
+      <SegmentedControl
         label={t('m.register.routeTitle')}
         options={[
           { key: 'nic', label: t('m.signIn.nic') },
@@ -71,4 +72,4 @@ export function accountNumber(value: IdNumber): AccountFields {
     : { passportNumber: value.number.trim(), passportCountry: value.country.trim() };
 }
 
-const styles = StyleSheet.create({ group: { gap: spacing[3] } });
+const styles = StyleSheet.create({ group: { gap: 26 } });

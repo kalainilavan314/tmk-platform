@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, control, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
+import { colors, control, radius, spacing } from '@my-people/design-tokens/mobile';
 import { useTextScale } from '../display/DisplayPreferences';
 import { scaledTextStyle } from '../fonts';
 
@@ -32,15 +32,10 @@ export function TextField({ label, hint, error, secret = false, optional = false
 
   return (
     <View style={styles.field}>
-      <AppText step="body" tone="secondary">
+      <AppText step="label" tone="secondary">
         {label}
         {optional ? <AppText step="secondary" tone="muted">{`  ${text.optional}`}</AppText> : null}
       </AppText>
-      {hint ? (
-        <AppText step="secondary" tone="muted">
-          {hint}
-        </AppText>
-      ) : null}
       <View
         style={[
           styles.box,
@@ -81,10 +76,16 @@ export function TextField({ label, hint, error, secret = false, optional = false
             aria-label={hidden ? text.showPassword : text.hidePassword}
             hitSlop={8}
             style={styles.reveal}>
-            <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={iconSize.row} color={colors.textMuted} />
+            <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={22} color={colors.text} />
           </Pressable>
         ) : null}
       </View>
+      {/* Figma puts the hint under the box (A02, A03). */}
+      {hint ? (
+        <AppText step="secondary" tone="muted">
+          {hint}
+        </AppText>
+      ) : null}
       {error ? (
         <AppText step="secondary" tone="error" accessibilityRole="alert" accessibilityLiveRegion="polite">
           {error}
@@ -95,7 +96,7 @@ export function TextField({ label, hint, error, secret = false, optional = false
 }
 
 const styles = StyleSheet.create({
-  field: { gap: spacing[1] },
+  field: { gap: 8 },
   box: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
   invalid: { borderColor: colors.error },
   input: {
     flex: 1,
-    paddingHorizontal: spacing[4],
+    paddingHorizontal: spacing[3],
     paddingVertical: spacing[2],
     color: colors.text,
     // The box around the input already shows focus (focusRing, 2 px). Without this the web build

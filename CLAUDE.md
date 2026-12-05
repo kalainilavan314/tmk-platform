@@ -12,12 +12,13 @@ This applies no matter what else the task is: a visual redesign, a "civic design
 
 | Use | Font |
 |---|---|
-| Tamil text | **Noto Sans Tamil** (weights 400/500/600/700, self-hosted via `@fontsource/noto-sans-tamil`) |
+| Tamil text in the PWA and the dashboard | **Noto Sans Tamil** (weights 400/500/600/700, self-hosted via `@fontsource/noto-sans-tamil`) |
 | English / UI text in the PWA and the dashboard | **Inter** (weights 400/500/600/700, self-hosted via `@fontsource/inter`) |
-| English / UI text in the Expo member and staff apps | **Outfit** (weights 300 to 700, `@expo-google-fonts/outfit`); the owner chose it on 11 November 2026 for the redesign from their reference recording. Tamil in those apps stays Noto Sans Tamil, which Outfit has no glyphs for |
+| English / UI text in the Expo member app and its Staff section | **Anek Latin** (weights 300 to 800, `@expo-google-fonts/anek-latin`) |
+| Tamil text in the Expo member app and its Staff section | **Anek Tamil** (weights 400 to 800, `@expo-google-fonts/anek-tamil`). The owner explicitly approved Anek Latin and Anek Tamil on 5 December 2026 to match the finished Figma design; they replaced Outfit (11 November) and Noto Sans Tamil in the Expo app |
 | IDs, coordinates, monospace data | **JetBrains Mono** |
 
-The PWA's fonts are loaded once in `app/src/main.tsx` and exposed as `--font-ta`, `--font-ui`, `--font-head`, `--font-mono` CSS variables. The Expo apps load theirs in `packages/mobile-ui/src/fonts.ts` (`appFonts`) and pick Outfit or Noto Sans Tamil by language in `fontFamilyFor`. Every stylesheet and every new component must reference these variables (or the equivalent `font.ta` / `font.ui` / `font.mono` entries in `app/src/core/theme/tokens.ts`) — never a literal font name, and never a new `@font-face`.
+The PWA's fonts are loaded once in `app/src/main.tsx` and exposed as `--font-ta`, `--font-ui`, `--font-head`, `--font-mono` CSS variables. The Expo apps load theirs in `packages/mobile-ui/src/fonts.ts` (`appFonts`) and pick Anek Latin or Anek Tamil by language in `fontFamilyFor`. Every stylesheet and every new component must reference these variables (or the equivalent `font.ta` / `font.ui` / `font.mono` entries in `app/src/core/theme/tokens.ts`) — never a literal font name, and never a new `@font-face`.
 
 ### Single source of truth — don't redeclare the font vars
 
@@ -39,7 +40,7 @@ Ask the developer directly: *"This task seems to want a different font for X —
 
 - Tamil label first, English sub-label under it where both are shown (per `PROJECT.md`).
 - Reuse the existing design tokens (`app/src/core/theme/tokens.ts`, `app/src/core/theme/tokens.css`) rather than hardcoding colors — but tokens for color/spacing are a separate concern from the font-family lock above, which is absolute.
-- New apps take colours, spacing and fonts from `packages/design-tokens`: the dashboard from its root entry (Inter, Noto Sans Tamil, JetBrains Mono; kept equal to the PWA by `test/matches-pwa.test.ts`), the Expo app from `@my-people/design-tokens/mobile`, which takes its sizes from the root entry but has its own colours (the sage design from the 174-screen package: sage and white with frosted cards, chosen by the owner on 18 November 2026 over Puvi's red, yellow and gold, which the PWA and dashboard keep), one set of icon sizes (`iconSize`), and its own fonts (Outfit, Noto Sans Tamil, JetBrains Mono). The TMK logo, flag and membership card keep the party's red and gold (they import the root entry).
+- New apps take colours, spacing and fonts from `packages/design-tokens`: the dashboard from its root entry (Inter, Noto Sans Tamil, JetBrains Mono; kept equal to the PWA by `test/matches-pwa.test.ts`), the Expo app from `@my-people/design-tokens/mobile`, which takes its sizes from the root entry but has its own colours (since 5 December 2026 the owner's finished Figma design, file VUGS0OsNZvFYcuoegHejDD: TMK red on a warm cream page; it replaced the sage design of 18 November and the dark theme of 29 November), one set of icon sizes (`iconSize`), and its own fonts (Anek Latin, Anek Tamil, JetBrains Mono). The TMK logo, flag and membership card keep the party's red and gold (they import the root entry).
 
 ---
 

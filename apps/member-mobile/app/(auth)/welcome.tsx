@@ -1,22 +1,45 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState, type ComponentProps } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, control, radius, spacing } from '@my-people/design-tokens/mobile';
+import { colors, spacing } from '@my-people/design-tokens/mobile';
+import {
+  AppText,
+  Button,
+  Notice,
+  fontFamilyFor,
+  readOfflineCard,
+  type OfflineCardPreview,
+  useLanguage,
+  useSession,
+} from '@my-people/mobile-ui';
 
-import { AppText, Button, Notice, Screen, readOfflineCard, type OfflineCardPreview, useLanguage, useSession } from '@my-people/mobile-ui';
-
+import { ZigzagEdge } from '@/components/ZigzagEdge';
 import { OfflineCard } from '@/features/membership/OfflineCard';
-import { WelcomeSlides } from '@/features/welcome/WelcomeSlides';
 import { chooseLanguage, type AppLanguage } from '@/lib/i18n';
 
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
 const LANGUAGES: { key: AppLanguage; label: string }[] = [
-  { key: 'ta', label: 'தமிழ்' },
   { key: 'en', label: 'English' },
+  { key: 'ta', label: 'தமிழ்' },
 ];
 
-/** A01: the app's name, the language choice, and the way in. */
+/** The three promises under the tagline, each on its own coloured tile (Figma A01). */
+const FEATURES: { key: 'featureVerified' | 'featureEvents' | 'featureHelp'; icon: IconName; tile: string; ink: string }[] = [
+  { key: 'featureVerified', icon: 'shield-checkmark-outline', tile: '#FDECEC', ink: colors.primary },
+  { key: 'featureEvents', icon: 'calendar-outline', tile: '#FFECB0', ink: '#7A5200' },
+  { key: 'featureHelp', icon: 'hand-left-outline', tile: '#EFF6E4', ink: '#3C6E1F' },
+];
+
+/**
+ * A01, as the owner's Figma design draws it (5 December 2026): the red top with the language switch,
+ * the TMK emblem and names, the gold zig-zag edge; then the tagline, three promises and the two
+ * buttons. Sizes, weights and colours are Figma's; "My People" is TMK.
+ */
 export default function WelcomeScreen() {
   const { t } = useTranslation();
   const language = useLanguage();
@@ -28,102 +51,134 @@ export default function WelcomeScreen() {
     void readOfflineCard().then((saved) => { if (active) setOfflineCard(saved); });
     return () => { active = false; };
   }, [state.status]);
+  const notConfigured = state.status === 'not_configured';
+  const font = (weight: 400 | 500 | 700 | 800, lang: string = language) => ({ fontFamily: fontFamilyFor(lang, weight) });
 
   return (
-    <Screen edges={['top', 'bottom']} maxContentWidth={560}>
-      <View style={styles.hero}>
-        <WelcomeSlides />
-        <View style={styles.heroCopy}>
-          <AppText step="page" accessibilityRole="header" style={styles.centred}>
-            {t('m.welcome.title')}
-          </AppText>
-          <AppText step="section" tone="secondary" style={styles.centred}>
-            {t('m.welcome.titleOther')}
-          </AppText>
-          <AppText step="secondary" tone="muted" style={styles.centred}>
-            {t('m.welcome.subtitle')}
-          </AppText>
+    <View style={styles.page}>
+      <ScrollView contentContainerStyle={styles.scroll} bounces={false}>
+        <View style={styles.red}>
+          <SafeAreaView edges={['top']}>
+            <View style={styles.switchRow}>
+              <View style={styles.switchTrack} accessibilityRole="radiogroup" accessibilityLabel={t('m.welcome.chooseLanguage')}>
+                {LANGUAGES.map((option) => {
+                  const active = option.key === language;
+                  return (
+                    <Pressable
+                      key={option.key}
+                      onPress={() => void chooseLanguage(option.key)}
+                      accessibilityRole="radio"
+                      aria-checked={active}
+                      hitSlop={6}
+                      style={[styles.switchOption, active && styles.switchActive]}>
+                      <Text style={[active ? styles.switchActiveText : styles.switchText, font(700, option.key)]}>{option.label}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+            <View style={styles.brand}>
+              <View style={styles.emblem} accessible={false}>
+                <View style={styles.emblemDisc} />
+                <Image source={require('../../assets/brand/logo.png')} style={styles.emblemImage} resizeMode="contain" accessible={false} />
+              </View>
+              <Text style={[styles.name, language === 'ta' && styles.nameTamil, font(800)]} accessibilityRole="header">
+                {t('m.welcome.title')}
+              </Text>
+              <Text style={[styles.nameOther, font(500, language === 'ta' ? 'en' : 'ta')]}>{t('m.welcome.titleOther')}</Text>
+            </View>
+          </SafeAreaView>
         </View>
-      </View>
+        <ZigzagEdge />
 
-      {state.status === 'signed_out' && state.expired ? <Notice tone="warning">{t('m.welcome.expired')}</Notice> : null}
-      {state.status === 'not_configured' ? <Notice tone="error">{t('m.welcome.notConfigured')}</Notice> : null}
-      {state.status === 'unreachable' ? (
-        <View style={styles.gap}>
-          <Notice tone="error">{t('m.welcome.unreachable')}</Notice>
-          {offlineCard ? <OfflineCard preview={offlineCard} /> : null}
-          <Button label={t('m.common.retry')} variant="secondary" icon="refresh" onPress={retry} />
+        <View style={styles.body}>
+          <Text style={[styles.tagline, font(700)]}>{`${t('m.welcome.taglineOne')}\n${t('m.welcome.taglineTwo')}`}</Text>
+          <Text style={[styles.intro, font(500)]}>{t('m.welcome.intro')}</Text>
+
+          <View style={styles.features}>
+            {FEATURES.map((feature) => (
+              <View key={feature.key} style={styles.feature}>
+                <View style={[styles.featureTile, { backgroundColor: feature.tile }]} accessible={false}>
+                  <Ionicons name={feature.icon} size={24} color={feature.ink} />
+                </View>
+                <Text style={[styles.featureLabel, font(700)]}>{t(`m.welcome.${feature.key}`)}</Text>
+              </View>
+            ))}
+          </View>
+
+          {state.status === 'signed_out' && state.expired ? <Notice tone="warning">{t('m.welcome.expired')}</Notice> : null}
+          {notConfigured ? <Notice tone="error">{t('m.welcome.notConfigured')}</Notice> : null}
+          {state.status === 'unreachable' ? (
+            <View style={styles.gap}>
+              <Notice tone="error">{t('m.welcome.unreachable')}</Notice>
+              {offlineCard ? <OfflineCard preview={offlineCard} /> : null}
+              <Button label={t('m.common.retry')} variant="secondary" icon="refresh" onPress={retry} />
+            </View>
+          ) : null}
+
+          <SafeAreaView edges={['bottom']} style={styles.actions}>
+            <Pressable
+              onPress={() => router.push('/register')}
+              disabled={notConfigured}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.primary, pressed && styles.primaryPressed, notConfigured && styles.disabled]}>
+              <Text style={[styles.primaryText, font(700)]}>{t('m.welcome.joinTmk')}</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push('/sign-in')}
+              disabled={notConfigured}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.secondary, pressed && styles.secondaryPressed, notConfigured && styles.disabled]}>
+              <Text style={[styles.secondaryText, font(700)]}>{t('m.welcome.signInLink')}</Text>
+            </Pressable>
+            {/* S11: Community Support needs no account; kept as a quiet link under the Figma buttons. */}
+            <Pressable onPress={() => router.push('/help/support')} disabled={notConfigured} accessibilityRole="link" style={styles.helpLink}>
+              <AppText step="secondary" tone="primary" style={styles.centred}>
+                {t('m.support.welcomeLink')}
+              </AppText>
+            </Pressable>
+          </SafeAreaView>
         </View>
-      ) : null}
-
-      <View style={styles.languageGroup}>
-        <AppText step="label">{t('m.welcome.chooseLanguage')}</AppText>
-        <View style={styles.languages} accessibilityRole="radiogroup">
-          {LANGUAGES.map((option) => {
-            const active = option.key === language;
-            return (
-              <Pressable
-                key={option.key}
-                onPress={() => void chooseLanguage(option.key)}
-                accessibilityRole="radio"
-                aria-checked={active}
-                style={[styles.language, active && styles.languageActive]}>
-                <AppText step="section" tone={active ? 'brandAccent' : 'primary'}>
-                  {option.label}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
-
-      <View style={styles.actions}>
-        <Button
-          label={t('m.welcome.signIn')}
-          disabled={state.status === 'not_configured'}
-          onPress={() => router.push('/sign-in')}
-        />
-        <Button
-          label={t('m.welcome.createAccount')}
-          variant="secondary"
-          disabled={state.status === 'not_configured'}
-          onPress={() => router.push('/register')}
-        />
-        {/* S11: Community Support needs no account; the public form is open to anyone. */}
-        <Button
-          label={t('m.support.welcomeLink')}
-          variant="quiet"
-          disabled={state.status === 'not_configured'}
-          onPress={() => router.push('/help/support')}
-        />
-      </View>
-    </Screen>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    marginTop: spacing[2],
-    borderRadius: radius.card,
-    backgroundColor: colors.primaryContainer,
-    overflow: 'hidden',
-  },
-  // The three names sit centred under the pictures, one above the other.
-  heroCopy: { gap: spacing[1], padding: spacing[4], alignItems: 'center' },
-  centred: { textAlign: 'center' },
+  page: { flex: 1, backgroundColor: colors.page },
+  scroll: { flexGrow: 1 },
+  // The red top: Figma's 440 × 497 frame, its content laid out in flow so it fits every phone.
+  red: { backgroundColor: colors.primary, paddingBottom: 34 },
+  switchRow: { alignItems: 'flex-end', paddingHorizontal: 30, paddingTop: 20 },
+  switchTrack: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.track, borderRadius: 10, padding: 4, height: 44, gap: 4 },
+  switchOption: { height: 36, minWidth: 74, paddingHorizontal: 12, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  switchActive: { backgroundColor: colors.card, minWidth: 112 },
+  switchActiveText: { color: colors.primary, fontSize: 13 },
+  switchText: { color: colors.textSecondary, fontSize: 11 },
+  brand: { alignItems: 'center', gap: 15, marginTop: 43 },
+  emblem: { width: 204, height: 204, alignItems: 'center', justifyContent: 'center' },
+  emblemDisc: { position: 'absolute', width: 198, height: 198, borderRadius: 99, backgroundColor: colors.card },
+  emblemImage: { width: 204, height: 204 },
+  name: { color: colors.onPhoto, fontSize: 38, lineHeight: 46, textAlign: 'center' },
+  // The Tamil name is long; one size down keeps it on one line on a 360 px phone.
+  nameTamil: { fontSize: 28, lineHeight: 40 },
+  nameOther: { color: colors.onPhoto, fontSize: 20, lineHeight: 30, textAlign: 'center', marginTop: -6 },
+  body: { flex: 1, paddingHorizontal: 27, paddingTop: 42, gap: 20 },
+  tagline: { color: '#000000', fontSize: 20, lineHeight: 26, textAlign: 'center' },
+  intro: { color: '#6B5D60', fontSize: 16, lineHeight: 22, textAlign: 'center', marginTop: -6, paddingHorizontal: 8 },
+  features: { flexDirection: 'row', justifyContent: 'center', gap: 28, marginTop: 14 },
+  feature: { width: 94, alignItems: 'center', gap: 10 },
+  featureTile: { width: 70, height: 65, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  featureLabel: { color: '#000000', fontSize: 12, lineHeight: 16, textAlign: 'center' },
   gap: { gap: spacing[3] },
-  languageGroup: { gap: spacing[2], marginTop: spacing[2] },
-  actions: { gap: spacing[3], marginTop: spacing[2] },
-  languages: { flexDirection: 'row', gap: spacing[3] },
-  language: {
-    flex: 1,
-    minHeight: control.height,
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderColor: colors.inputBorder,
-    backgroundColor: colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  languageActive: { backgroundColor: colors.brandYellow, borderColor: colors.brandGold },
+  actions: { marginTop: 'auto', paddingTop: 28, paddingBottom: 20, gap: 14 },
+  primary: { height: 50, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  primaryPressed: { backgroundColor: colors.primaryDark },
+  primaryText: { color: colors.onPrimary, fontSize: 16 },
+  secondary: { height: 50, borderRadius: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  secondaryPressed: { backgroundColor: colors.surfaceVariant },
+  secondaryText: { color: colors.text, fontSize: 16 },
+  disabled: { opacity: 0.45 },
+  helpLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  centred: { textAlign: 'center' },
 });

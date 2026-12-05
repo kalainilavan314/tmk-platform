@@ -202,6 +202,13 @@ export const ta: AppStrings = {
     not_decided: 'உண்மைச் சரிபார்ப்பாளர் இன்னும் முடிவெடுக்கவில்லை; எனவே மேன்முறையீடு செய்ய எதுவும் இல்லை.',
   },
   welcome: {
+    taglineOne: 'ஒரே சமூகம்.',
+    taglineTwo: 'ஒவ்வொரு குரலும் முக்கியம்.',
+    intro: 'இணையுங்கள், உங்களை உறுதிப்படுத்துங்கள், உங்கள் ஊரின் வாழ்வில் பங்கெடுங்கள்',
+    featureVerified: 'உறுதிப்படுத்திய உறுப்பினர்கள்',
+    featureEvents: 'உள்ளூர் நிகழ்வுகள்',
+    featureHelp: 'சமூக உதவி',
+    joinTmk: 'TMK இல் இணையுங்கள்',
     title: 'தாயக மக்கள் கழகம்',
     titleOther: 'TMK',
     subtitle: 'Thayaga Makkal Kazhagam',
@@ -241,6 +248,9 @@ export const ta: AppStrings = {
     forgot: 'கடவுச்சொல் மறந்துவிட்டதா?',
     noAccount: 'புதியவரா? கணக்கை உருவாக்குங்கள்',
     newAccountPrompt: 'தாயக மக்கள் கழகம் செயலிக்குப் புதியவரா?',
+    welcomeBack: 'மீண்டும் வருக',
+    lockNote: '5 தவறான முயற்சிகளுக்குப் பின், உங்கள் கணக்கைப் பாதுகாக்க உள்நுழைவு மெதுவாகும்.',
+    createAccountLink: 'கணக்கை உருவாக்கு',
   },
   register: {
     title: 'கணக்கை உருவாக்கு',

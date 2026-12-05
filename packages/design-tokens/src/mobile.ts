@@ -1,107 +1,107 @@
 // Design tokens for the Expo app, members and the Staff section (import '@my-people/design-tokens/mobile').
 //
-// On 29 November 2026 the owner chose a dark glass theme for the whole app (it replaces the sage
-// design of 18 November): a near-black page, charcoal cards, frosted charcoal for the header, tab bar
-// and photo captions, and ice cyan for the main action and the current selection. The PWA and the
-// dashboard keep the root entry's colours, and so do the party's official marks (the TMK logo, flag
-// and the membership card artwork). Spacing, control heights and type sizes still come from the root.
+// Since 5 December 2026 the app follows the owner's finished Figma design ("My People — Member App
+// Design System", file VUGS0OsNZvFYcuoegHejDD): TMK red #B80F16 on a warm cream page, white cards and
+// inputs with a #D6CCC9 edge, and the gold zig-zag header edge. It replaces the dark glass theme of
+// 29 November. The PWA and the dashboard keep the root entry's colours. Spacing, control heights and
+// type sizes come from the root entry and the Figma values below.
 //
-// Fonts are locked (CLAUDE.md): on 11 November 2026 the owner asked for Outfit for English and UI
-// text in the Expo app, so it differs from the root entry's Inter. Tamil stays Noto Sans Tamil, which
-// Outfit has no glyphs for, and IDs stay JetBrains Mono. Colours used for text pass WCAG AA on the
+// Fonts are locked (CLAUDE.md): on 5 December 2026 the owner explicitly approved the Figma design's
+// fonts for the Expo app, Anek Latin for English and UI text and Anek Tamil for Tamil (replacing
+// Outfit and Noto Sans Tamil); IDs stay JetBrains Mono. The dashboard and PWA keep the root fonts. Colours used for text pass WCAG AA on the
 // surfaces they sit on (test/mobile.test.ts).
 import * as brand from '@my-people/design-tokens';
 
-/**
- * The dark glass theme (owner's brief, 29 November 2026): a near-black page, solid charcoal cards and
- * inputs, frosted charcoal for the layers things scroll behind (header, tab bar, photo captions), and
- * ice cyan for the one main action and the current selection. Text and icons stay fully opaque.
- */
-const glass = {
-  page: '#080D11',
-  surface: '#151D23',
-  raised: '#202B32',
-  frosted: 'rgba(21, 29, 35, 0.88)',
-  edge: 'rgba(209, 239, 247, 0.16)',
-  text: '#F4F8FA',
-  textSecondary: '#B8C7CE',
-  cyan: '#78DFF2',
-  onCyan: '#08232B',
-  selected: '#17343D',
+/** The Figma design's palette, sampled from its frames (A01, A02, H01). */
+const figma = {
+  red: '#B80F16',
+  redPressed: '#8D0A12',
+  redSoft: '#FCE9EA',
+  page: '#F8F5F3',
+  card: '#FFFFFF',
+  sunken: '#F0EAE8',
+  track: '#EEE7E4',
+  edge: '#D6CCC9',
+  ink: '#212121',
+  inkSoft: '#55474A',
+  muted: '#716467',
+  gold: '#E8973F',
 } as const;
 
 export const colors = {
   ...brand.colors,
-  // Ice cyan carries the main action, links, switches and the chosen tab; its dark label reads at 11:1.
-  primary: glass.cyan,
-  primaryDark: glass.selected,
-  primaryMid: '#5FCBE0',
-  primaryLight: '#A9ECF7',
-  primaryContainer: glass.selected,
-  onPrimary: glass.onCyan,
-  /** Light text and icons over photographs and the dark brand artwork (card, hero, captions). */
-  onPhoto: glass.text,
-  // The chosen state of chips, toggles and answer scales: a deep cyan-tinted fill with a cyan edge.
-  brandYellow: glass.selected,
-  brandGold: glass.cyan,
-  onBrandAccent: glass.text,
-  page: glass.page,
-  card: glass.surface,
-  surfaceVariant: glass.raised,
-  text: glass.text,
-  textSecondary: glass.textSecondary,
-  textMuted: '#9DAEB6',
-  border: glass.edge,
-  inputBorder: 'rgba(209, 239, 247, 0.30)',
-  divider: 'rgba(209, 239, 247, 0.10)',
-  controlBorder: '#8FA3AC',
-  focusRing: glass.cyan,
-  link: glass.cyan,
-  switchOn: glass.cyan,
-  // Status on dark surfaces: light coloured text on a deep tint of the same colour.
-  success: '#70D6A2',
-  successText: '#70D6A2',
-  successBackground: '#163027',
-  warning: '#F4C655',
-  warningText: '#F4C655',
-  warningBackground: '#2C2818',
-  warningBorder: '#5A4A1E',
-  warningPill: '#3A3320',
-  error: '#FF9296',
-  errorBackground: '#35191C',
-  errorBorder: '#6B2F36',
-  /** Frosted charcoal for layers content moves behind: the header, the tab bar and photo captions. */
-  glass: glass.frosted,
-  glassBorder: glass.edge,
-  /** Shadow colour for the few raised surfaces. */
-  shadow: '#000000',
-  /** The Staff workspace card's sparkle (owner's request, 26 November 2026). */
-  highlightGold: '#f2c94c',
+  // TMK red carries the main action, links, switches and the current tab; white reads at 6.3:1 on it.
+  primary: figma.red,
+  primaryDark: figma.redPressed,
+  primaryMid: '#C51A23',
+  primaryLight: '#E4A5A8',
+  primaryContainer: figma.redSoft,
+  onPrimary: '#FFFFFF',
+  /** Light text and icons over photographs and the red header. */
+  onPhoto: '#FFFFFF',
+  // The chosen state of chips and answer scales: a soft red fill with a red edge.
+  brandYellow: figma.redSoft,
+  brandGold: figma.red,
+  onBrandAccent: figma.ink,
+  page: figma.page,
+  card: figma.card,
+  surfaceVariant: figma.sunken,
+  /** The track behind segmented choices (Figma's NIC / Passport switch). */
+  track: figma.track,
+  text: figma.ink,
+  textSecondary: figma.inkSoft,
+  textMuted: figma.muted,
+  border: figma.edge,
+  inputBorder: figma.edge,
+  divider: figma.track,
+  controlBorder: '#8A7C7F',
+  focusRing: figma.red,
+  link: figma.red,
+  switchOn: figma.red,
+  success: '#1F7A44',
+  successText: '#1F7A44',
+  successBackground: '#E8F5EC',
+  warning: '#B26A00',
+  warningText: '#7A4B00',
+  warningBackground: '#FEF6DE',
+  warningBorder: '#F2D27A',
+  warningPill: '#FFE7A3',
+  error: '#B91C1C',
+  errorBackground: '#FEF2F2',
+  errorBorder: '#F3C9CF',
+  /** The tab bar and sticky header: white over the cream page. */
+  glass: 'rgba(255, 255, 255, 0.97)',
+  glassBorder: figma.edge,
+  shadow: '#3A1E1E',
+  /** The gold of "Welcome" on the red header. */
+  highlightGold: figma.gold,
+  /** The zig-zag edge under red headers: gold strokes with brighter gold dots at the corners. */
+  zigzagLine: '#F7BC00',
+  zigzagDot: '#FFD452',
 } as const;
 
-/** Home's Quick actions on the dark glass theme: a dark fade along a photo's lower edge under a frosted caption. */
+/** A dark fade along a photo's lower edge, under a white caption (Home's Quick actions). */
 export const photoCaption = {
-  fade: ['rgba(8, 13, 17, 0)', 'rgba(8, 13, 17, 0.72)'],
-  bar: 'rgba(15, 21, 26, 0.86)',
+  fade: ['rgba(33, 33, 33, 0)', 'rgba(33, 33, 33, 0.45)'],
+  bar: 'rgba(255, 255, 255, 0.96)',
 } as const;
 
 /** The Staff workspace card's moving neon edge and glow, in order round the gradient (owner's reference video). */
 export const staffGlow = ['#ec4899', '#8b5cf6', '#3b82f6', '#22d3ee', '#a8e6c9', '#f2c94c', '#ec4899'] as const;
 
 /**
- * The tile behind an icon (quick actions, list rows, notices): one deep cyan-tinted tile with a cyan
- * icon for every function; only rose (sign-out, danger) and amber (warnings) keep a meaning of their own.
+ * The tile behind an icon (Figma's quick tiles and list rows): soft red, sand, green and blue squares,
+ * each with a darker icon of its own colour; rose (danger) and amber (warnings) keep their meaning.
  */
-const glassTile = { background: glass.selected, icon: glass.cyan } as const;
 export const tints = {
-  blue: glassTile,
-  green: glassTile,
-  sand: glassTile,
-  teal: glassTile,
-  purple: glassTile,
-  rose: { background: '#35191C', icon: '#FF9296' },
-  amber: { background: '#2C2818', icon: '#F4C655' },
-  brand: glassTile,
+  brand: { background: figma.redSoft, icon: figma.red },
+  sand: { background: '#FFF0C2', icon: '#7A5200' },
+  green: { background: '#EFF6E4', icon: '#3C6E1F' },
+  blue: { background: '#E6F0F7', icon: '#1F5F8B' },
+  teal: { background: '#E3F3F1', icon: '#1E6B63' },
+  purple: { background: '#F0EAF8', icon: '#5B3E8C' },
+  rose: { background: '#FDE8E8', icon: '#B42318' },
+  amber: { background: '#FEF6DE', icon: '#8A5A00' },
 } as const;
 
 export type Tint = keyof typeof tints;
@@ -134,19 +134,19 @@ export const iconTile = { action: 48, row: 40, header: 40 } as const;
 export const spacing = { ...brand.spacing, 5: 20 } as const;
 
 /** Corner radii: tags 4, icon tiles 12, inputs and buttons 14, cards 18, sheets 22 (the sage design's soft corners). */
-export const radius = { ...brand.radius, control: 14, card: 18, input: 14, tile: 12, sheet: 22 } as const;
+export const radius = { ...brand.radius, control: 12, card: 15, input: 10, tile: 12, sheet: 22 } as const;
 
 /** Heights in pixels. Every touch target is at least 44 × 44; main buttons and inputs are 48. */
-export const control = { ...brand.control, input: brand.control.height, tabBar: 56 } as const;
+export const control = { ...brand.control, height: 50, input: 50, tabBar: 56 } as const;
 
 /** Font family names; the app loads them with expo-font. */
 export const fontFamily = {
-  ui: 'Outfit',
-  tamil: 'Noto Sans Tamil',
+  ui: 'Anek Latin',
+  tamil: 'Anek Tamil',
   mono: 'JetBrains Mono',
 } as const;
 
-export type FontWeight = 300 | 400 | 500 | 600 | 700;
+export type FontWeight = 300 | 400 | 500 | 600 | 700 | 800;
 
 /**
  * Type scale: the PWA's sizes (root entry), plus "display" (a person's name on Home) and "title"

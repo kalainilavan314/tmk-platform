@@ -148,14 +148,16 @@ export const typeScale = {
  * denser staff application keep their existing scale.
  */
 export const comfortableTypeScale = {
-  page: { size: 24, lineHeight: 33, weight: 700 },
-  section: { size: 18, lineHeight: 27, weight: 700 },
-  card: { size: 15, lineHeight: 22, weight: 600 },
-  body: { size: 16, lineHeight: 24, weight: 400 },
-  label: { size: 15, lineHeight: 22, weight: 600 },
-  secondary: { size: 15, lineHeight: 22, weight: 400 },
-  caption: { size: 13, lineHeight: 19, weight: 600 },
-  nav: { size: 12, lineHeight: 18, weight: 600 },
+  // The Figma design's text sizes (5 December 2026): screen titles 22, big headings 30 are set per
+  // screen; section 18, card titles 15, body 15 medium, labels 15 bold, hints 13.
+  page: { size: 22, lineHeight: 30, weight: 700 },
+  section: { size: 18, lineHeight: 25, weight: 700 },
+  card: { size: 15, lineHeight: 21, weight: 700 },
+  body: { size: 15, lineHeight: 22, weight: 500 },
+  label: { size: 15, lineHeight: 21, weight: 700 },
+  secondary: { size: 13, lineHeight: 19, weight: 500 },
+  caption: { size: 13, lineHeight: 18, weight: 600 },
+  nav: { size: 12, lineHeight: 16, weight: 700 },
 } as const;
 
 /** Tamil script needs more line height than Latin text. */

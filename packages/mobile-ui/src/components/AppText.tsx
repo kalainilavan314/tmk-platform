@@ -36,7 +36,7 @@ type Props = Omit<TextProps, 'style'> & {
 };
 
 /**
- * Text in the app font for its script (Noto Sans Tamil for Tamil, Outfit for English), on the shared type scale,
+ * Text in the app font for its script (Anek Tamil for Tamil, Anek Latin for English), on the shared type scale,
  * enlarged by the member's in-app text size (M44). The phone's own font
  * setting still applies on top, capped so the two together stay within twice
  * the base size and layouts remain usable.

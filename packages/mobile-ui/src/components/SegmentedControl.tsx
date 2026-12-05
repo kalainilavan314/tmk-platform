@@ -32,7 +32,7 @@ export function SegmentedControl<K extends string>({ options, selected, onSelect
             accessibilityState={{ selected: active }}
             aria-selected={active}
             style={[styles.segment, active && styles.active]}>
-            <AppText step="body" tone={active ? 'default' : 'muted'} numberOfLines={2} style={styles.label}>
+            <AppText step="label" tone={active ? 'primary' : 'secondary'} numberOfLines={2} style={styles.label}>
               {option.label}
             </AppText>
           </Pressable>
@@ -43,26 +43,18 @@ export function SegmentedControl<K extends string>({ options, selected, onSelect
 }
 
 const styles = StyleSheet.create({
-  track: {
-    flexDirection: 'row',
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.control,
-    padding: spacing[1],
-    gap: spacing[1],
-  },
+  // Figma's NIC / Passport switch: a 50 px warm grey track, the choice on a white pill.
+  track: { flexDirection: 'row', backgroundColor: colors.track, borderRadius: 10, padding: 4, gap: 4, minHeight: 50 },
   segment: {
     flex: 1,
     minWidth: 0,
-    minHeight: 44,
-    borderRadius: radius.control - 3,
+    minHeight: 42,
+    borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing[1],
     paddingVertical: 2,
   },
   label: { textAlign: 'center' },
-  // The current choice: the deep cyan-tinted surface with a cyan edge.
-  active: { backgroundColor: colors.primaryContainer, borderWidth: 1, borderColor: colors.primary },
+  active: { backgroundColor: colors.card },
 });

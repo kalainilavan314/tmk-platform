@@ -9,6 +9,10 @@ const ALLOWED_FONTS = new Set([
   'NotoSansTamil_400Regular',
   'NotoSansTamil_600SemiBold',
   'NotoSansTamil_700Bold',
+  // The Expo apps' fonts since 5 December 2026 (owner's explicit approval): Anek Latin and Anek Tamil.
+  'Anek Latin',
+  'Anek Tamil',
+  'AnekTamil_400Regular',
 ]);
 
 async function getSourceFiles(dir) {
