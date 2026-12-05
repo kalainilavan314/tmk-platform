@@ -38,7 +38,7 @@ export function SelectField({ label, value, options, onChange, placeholder, disa
 
   return (
     <View style={styles.field}>
-      <AppText step="label">{label}</AppText>
+      <AppText step="label" tone="secondary">{label}</AppText>
       <Pressable
         onPress={() => setOpen(true)}
         disabled={disabled}
@@ -51,10 +51,11 @@ export function SelectField({ label, value, options, onChange, placeholder, disa
         aria-expanded={open}
         aria-haspopup="listbox"
         style={[styles.box, disabled && styles.disabled, isInvalid ? styles.invalid : null]}>
-        <AppText step="body" tone={chosen ? 'default' : 'muted'} style={styles.value}>
+        {/* Figma draws the prompt ("Select GN Division") and the choice in the same dark ink (A14). */}
+        <AppText step="body" style={styles.value}>
           {chosen?.label ?? placeholder}
         </AppText>
-        <Ionicons name="chevron-down" size={iconSize.row} color={colors.textMuted} />
+        <Ionicons name="chevron-down" size={20} color={colors.text} />
       </Pressable>
       {error ? (
         <AppText step="secondary" tone="error" accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -110,15 +111,15 @@ export function SelectField({ label, value, options, onChange, placeholder, disa
 }
 
 const styles = StyleSheet.create({
-  field: { gap: spacing[1] },
+  field: { gap: 8 },
   box: {
-    minHeight: control.height,
+    minHeight: control.input,
     minWidth: control.touchMin,
     borderWidth: 1,
     borderColor: colors.inputBorder,
-    borderRadius: radius.control,
+    borderRadius: radius.input,
     backgroundColor: colors.card,
-    paddingHorizontal: spacing[3],
+    paddingHorizontal: 10,
     paddingVertical: spacing[2],
     flexDirection: 'row',
     alignItems: 'center',

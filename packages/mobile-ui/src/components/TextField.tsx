@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { colors, control, radius, spacing } from '@my-people/design-tokens/mobile';
@@ -18,10 +18,14 @@ type Props = Omit<TextInputProps, 'style'> & {
   /** A password field, with a show/hide control. */
   secret?: boolean;
   optional?: boolean;
+  /** A green line with a tick under the box when the value passes the local check (Figma A03). */
+  success?: string | null;
+  /** Something drawn at the right end of the box, such as a calendar icon or a badge (A13). */
+  trailing?: ReactNode;
 };
 
 /** A labelled input; the error sits under it and is announced (spec §9). */
-export function TextField({ label, hint, error, secret = false, optional = false, multiline, ...input }: Props) {
+export function TextField({ label, hint, error, success, trailing, secret = false, optional = false, multiline, ...input }: Props) {
   const language = useLanguage();
   const body = scaledTextStyle(language, 'body', useTextScale());
   const text = stringsFor(language);
@@ -79,7 +83,16 @@ export function TextField({ label, hint, error, secret = false, optional = false
             <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={22} color={colors.text} />
           </Pressable>
         ) : null}
+        {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
       </View>
+      {success && !error ? (
+        <View style={styles.success} accessibilityLiveRegion="polite">
+          <Ionicons name="checkmark" size={14} color={colors.successText} accessibilityElementsHidden importantForAccessibility="no" />
+          <AppText step="secondary" style={styles.successText}>
+            {success}
+          </AppText>
+        </View>
+      ) : null}
       {/* Figma puts the hint under the box (A02, A03). */}
       {hint ? (
         <AppText step="secondary" tone="muted">
@@ -107,11 +120,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   multiline: { minHeight: 112, alignItems: 'flex-start' },
-  focused: { borderColor: colors.focusRing, borderWidth: 2 },
+  // Figma's focused field: a red line with a soft pink glow (A03 password).
+  focused: {
+    borderColor: colors.focusRing,
+    shadowColor: '#FAACAF',
+    shadowOffset: { width: 2, height: 1 },
+    shadowOpacity: 1,
+    shadowRadius: 6,
+    elevation: 3,
+  },
   invalid: { borderColor: colors.error },
   input: {
     flex: 1,
-    paddingHorizontal: spacing[3],
+    paddingHorizontal: 10,
     paddingVertical: spacing[2],
     color: colors.text,
     // The box around the input already shows focus (focusRing, 2 px). Without this the web build
@@ -120,5 +141,8 @@ const styles = StyleSheet.create({
     // native styles, hence the cast, which applies to the web build alone.
     ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null),
   },
+  trailing: { paddingRight: 10, alignItems: 'center', justifyContent: 'center' },
+  success: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  successText: { color: colors.successText },
   reveal: { width: control.input, height: control.input, alignItems: 'center', justifyContent: 'center' },
 });

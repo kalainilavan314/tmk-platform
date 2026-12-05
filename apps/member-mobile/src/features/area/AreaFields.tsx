@@ -36,7 +36,7 @@ export function AreaFields({ value, onChange, error }: Props) {
     <View style={styles.group}>
       <SelectField
         label={t('m.register.district')}
-        placeholder={t('m.register.choose')}
+        placeholder={t('m.register.districtPrompt')}
         value={value.district}
         options={placeOptions(districts.data, language)}
         onChange={(district) => onChange({ district, ds: null, gn: null })}
@@ -44,7 +44,7 @@ export function AreaFields({ value, onChange, error }: Props) {
       />
       <SelectField
         label={t('m.register.ds')}
-        placeholder={t('m.register.choose')}
+        placeholder={t('m.register.dsPrompt')}
         value={value.ds}
         options={placeOptions(dsDivisions.data, language)}
         disabled={!value.district}
@@ -52,7 +52,7 @@ export function AreaFields({ value, onChange, error }: Props) {
       />
       <SelectField
         label={t('m.register.gn')}
-        placeholder={t('m.register.choose')}
+        placeholder={t('m.register.gnPrompt')}
         value={value.gn}
         options={placeOptions(gnDivisions.data, language)}
         disabled={!value.ds}
@@ -63,4 +63,5 @@ export function AreaFields({ value, onChange, error }: Props) {
   );
 }
 
-const styles = StyleSheet.create({ group: { gap: spacing[3] } });
+// Figma keeps the three lists close together (A14).
+const styles = StyleSheet.create({ group: { gap: spacing[2] } });

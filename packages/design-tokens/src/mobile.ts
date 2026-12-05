@@ -58,9 +58,10 @@ export const colors = {
   focusRing: figma.red,
   link: figma.red,
   switchOn: figma.red,
-  success: '#1F7A44',
-  successText: '#1F7A44',
-  successBackground: '#E8F5EC',
+  // Figma's green: "Format looks great", met password rules, "Confirmed" (A03, A13).
+  success: '#38661C',
+  successText: '#38661C',
+  successBackground: '#EFF6E4',
   warning: '#B26A00',
   warningText: '#7A4B00',
   warningBackground: '#FEF6DE',
@@ -78,6 +79,9 @@ export const colors = {
   /** The zig-zag edge under red headers: gold strokes with brighter gold dots at the corners. */
   zigzagLine: '#F7BC00',
   zigzagDot: '#FFD452',
+  /** The password strength bars (A03): a full gold bar, softer gold bars, then the empty track. */
+  strengthStrong: '#F7BC00',
+  strengthSoft: '#FFD452',
 } as const;
 
 /** A dark fade along a photo's lower edge, under a white caption (Home's Quick actions). */

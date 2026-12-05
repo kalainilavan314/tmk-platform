@@ -9,10 +9,16 @@ export type IdRoute = 'nic' | 'passport';
 
 export type IdNumber = { route: IdRoute; number: string; country: string };
 
-type Props = { value: IdNumber; onChange: (value: IdNumber) => void; error?: string | null };
+type Props = {
+  value: IdNumber;
+  onChange: (value: IdNumber) => void;
+  error?: string | null;
+  /** Figma's sign-up switch says just "NIC / Passport" (A03); sign-in says "NIC Number" (A02). */
+  shortLabels?: boolean;
+};
 
 /** The NIC, or a passport number and its issuing country: how members sign in and recover. */
-export function IdRouteFields({ value, onChange, error }: Props) {
+export function IdRouteFields({ value, onChange, error, shortLabels = false }: Props) {
   const { t } = useTranslation();
   return (
     <View style={styles.group}>
@@ -20,8 +26,8 @@ export function IdRouteFields({ value, onChange, error }: Props) {
       <SegmentedControl
         label={t('m.register.routeTitle')}
         options={[
-          { key: 'nic', label: t('m.signIn.nic') },
-          { key: 'passport', label: t('m.signIn.passport') },
+          { key: 'nic', label: t(shortLabels ? 'm.signIn.nicShort' : 'm.signIn.nic') },
+          { key: 'passport', label: t(shortLabels ? 'm.signIn.passportShort' : 'm.signIn.passport') },
         ]}
         selected={value.route}
         onSelect={(route) => onChange({ ...value, route })}

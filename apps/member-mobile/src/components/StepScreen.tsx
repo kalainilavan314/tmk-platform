@@ -1,0 +1,114 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { colors } from '@my-people/design-tokens/mobile';
+import { fontFamilyFor, useLanguage } from '@my-people/mobile-ui';
+
+type Props = {
+  title: string;
+  /** "Step 1 of 4 · Account", "Profile 1 of 2": the grey line under the title. */
+  subtitle: string;
+  /** How many segments the progress bar has, and how many of them are red. */
+  steps: number;
+  current: number;
+  onBack: () => void;
+  /** The buttons in the white strip under the cream panel. */
+  footer: ReactNode;
+  /** Space between the form's blocks; Figma uses 23 to 37 px depending on the screen. */
+  gap?: number;
+  children: ReactNode;
+};
+
+/**
+ * The frame of the Figma sign-up screens (A03, A13, A14): a white header with the 45 × 41 back tile,
+ * the 22 px title and its step line; a cream panel between two fine lines holding the progress bar
+ * and the form in a 382 px column; the buttons fixed in a white strip at the bottom.
+ */
+export function StepScreen({ title, subtitle, steps, current, onBack, footer, gap = 28, children }: Props) {
+  const { t } = useTranslation();
+  const language = useLanguage();
+  const font = (weight: 400 | 700) => ({ fontFamily: fontFamilyFor(language, weight) });
+
+  return (
+    <View style={styles.page}>
+      <SafeAreaView edges={['top']} style={styles.header}>
+        <Pressable
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel={t('m.common.back')}
+          hitSlop={4}
+          style={({ pressed }) => [styles.back, pressed && styles.backPressed]}>
+          <Ionicons name="chevron-back" size={22} color={colors.text} />
+        </Pressable>
+        <View style={styles.titles}>
+          <Text style={[styles.title, font(700)]} accessibilityRole="header">
+            {title}
+          </Text>
+          <Text style={[styles.subtitle, font(400)]} accessibilityLiveRegion="polite">
+            {subtitle}
+          </Text>
+        </View>
+      </SafeAreaView>
+
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', android: undefined })}>
+        <ScrollView style={styles.panel} contentContainerStyle={styles.panelContent} keyboardShouldPersistTaps="handled">
+          <View style={[styles.column, { gap }]}>
+            <View style={styles.progress} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              {Array.from({ length: steps }, (_, index) => (
+                <View key={index} style={[styles.segment, index < current && styles.segmentDone]} />
+              ))}
+            </View>
+            {children}
+          </View>
+        </ScrollView>
+
+        <SafeAreaView edges={['bottom']} style={styles.footer}>
+          <View style={styles.footerColumn}>{footer}</View>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.card },
+  flex: { flex: 1 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 13,
+    paddingHorizontal: 30,
+    paddingTop: 22,
+    paddingBottom: 18,
+    backgroundColor: colors.card,
+  },
+  back: {
+    width: 45,
+    height: 41,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceVariant,
+  },
+  backPressed: { backgroundColor: colors.track },
+  titles: { flex: 1 },
+  title: { color: colors.text, fontSize: 22, lineHeight: 28 },
+  subtitle: { color: colors.textMuted, fontSize: 13, lineHeight: 17 },
+  panel: {
+    flex: 1,
+    backgroundColor: colors.page,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
+  },
+  panelContent: { flexGrow: 1, paddingTop: 50, paddingBottom: 32, paddingHorizontal: 29 },
+  column: { width: '100%', maxWidth: 382, alignSelf: 'center' },
+  progress: { flexDirection: 'row', gap: 9 },
+  segment: { flex: 1, height: 6, borderRadius: 20, backgroundColor: colors.border },
+  segmentDone: { backgroundColor: colors.primary },
+  footer: { backgroundColor: colors.card, paddingHorizontal: 29, paddingTop: 22, paddingBottom: 18 },
+  footerColumn: { width: '100%', maxWidth: 382, alignSelf: 'center', gap: 14 },
+});
