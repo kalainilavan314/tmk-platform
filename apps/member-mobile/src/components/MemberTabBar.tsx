@@ -18,6 +18,9 @@ const ICONS: Record<string, IconName> = {
   gallery: 'image-outline',
 };
 
+/** Tab routes that belong to Home and have no button of their own. */
+const HOME_SCREENS = new Set(['hub']);
+
 /** Android lifts the bar over the keyboard; hide it while typing, as the old bar did. */
 function useKeyboardOpen(): boolean {
   const [open, setOpen] = useState(false);
@@ -43,12 +46,16 @@ export function MemberTabBar({ state, descriptors, emitter, navigateToTab, inset
   const keyboardOpen = useKeyboardOpen();
   if (keyboardOpen) return null;
 
-  const items = state.routes.map((route, index) => {
-    const focused = state.index === index;
+  // A screen inside Home (H04 Community) keeps the bar with Home lit, as Figma draws it.
+  const current = state.routes[state.index]?.name ?? 'index';
+  const lit = HOME_SCREENS.has(current) ? 'index' : current;
+
+  const items = state.routes.filter((route) => !HOME_SCREENS.has(route.name)).map((route) => {
+    const focused = route.name === lit;
     const title = descriptors[route.key]?.options.title ?? route.name;
     const onPress = () => {
       const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-      if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+      if (route.name !== current && !event.defaultPrevented) navigateToTab(route.key);
     };
     if (route.name === 'card') {
       return (

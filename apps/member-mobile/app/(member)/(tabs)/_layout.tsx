@@ -26,6 +26,8 @@ export default function TabLayout() {
       <Tabs.Screen name="events" options={{ title: t('nav.events') }} />
       <Tabs.Screen name="card" options={{ title: t('nav.card') }} />
       <Tabs.Screen name="gallery" options={{ title: t('nav.gallery') }} />
+      {/* H04 sits inside Home: MemberTabBar gives it no button and keeps Home lit. */}
+      <Tabs.Screen name="hub" options={{ title: t('m.home.hub'), headerShown: false }} />
     </Tabs>
   );
 }
