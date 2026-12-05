@@ -28,7 +28,7 @@ export default function MemberLayout() {
   return (
     <Stack screenOptions={headerOptions(language, 'comfortable')}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="verify" options={{ title: t('m.verify.title') }} />
+      <Stack.Screen name="verify" options={{ title: t('m.verify.title'), headerShown: false }} />
       <Stack.Screen name="verify/appeal" options={{ title: t('m.verify.appealTitle') }} />
       <Stack.Screen name="verify/assisted" options={{ title: t('m.verify.assistedTitle') }} />
       <Stack.Screen name="card/code" options={{ presentation: 'fullScreenModal', headerShown: false }} />

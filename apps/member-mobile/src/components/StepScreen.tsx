@@ -11,9 +11,11 @@ type Props = {
   title: string;
   /** "Step 1 of 4 · Account", "Profile 1 of 2": the grey line under the title. */
   subtitle: string;
-  /** How many segments the progress bar has, and how many of them are red. */
+  /** How many segments the progress bar has, and how many of them are red; 0 hides the bar (A11). */
   steps: number;
   current: number;
+  /** Space above the panel's first block; 50 px under a progress bar, 23 px without one (A11). */
+  panelTop?: number;
   onBack: () => void;
   /** The buttons in the white strip under the cream panel. */
   footer: ReactNode;
@@ -23,11 +25,11 @@ type Props = {
 };
 
 /**
- * The frame of the Figma sign-up screens (A03, A13, A14): a white header with the 45 × 41 back tile,
+ * The frame of the Figma sign-up and identity screens (A03 to A09, A11, A13, A14): a white header with the 45 × 41 back tile,
  * the 22 px title and its step line; a cream panel between two fine lines holding the progress bar
  * and the form in a 382 px column; the buttons fixed in a white strip at the bottom.
  */
-export function StepScreen({ title, subtitle, steps, current, onBack, footer, gap = 28, children }: Props) {
+export function StepScreen({ title, subtitle, steps, current, onBack, footer, gap = 28, panelTop = 50, children }: Props) {
   const { t } = useTranslation();
   const language = useLanguage();
   const font = (weight: 400 | 700) => ({ fontFamily: fontFamilyFor(language, weight) });
@@ -54,13 +56,15 @@ export function StepScreen({ title, subtitle, steps, current, onBack, footer, ga
       </SafeAreaView>
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', android: undefined })}>
-        <ScrollView style={styles.panel} contentContainerStyle={styles.panelContent} keyboardShouldPersistTaps="handled">
+        <ScrollView style={styles.panel} contentContainerStyle={[styles.panelContent, { paddingTop: panelTop }]} keyboardShouldPersistTaps="handled">
           <View style={[styles.column, { gap }]}>
-            <View style={styles.progress} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              {Array.from({ length: steps }, (_, index) => (
-                <View key={index} style={[styles.segment, index < current && styles.segmentDone]} />
-              ))}
-            </View>
+            {steps > 0 ? (
+              <View style={styles.progress} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                {Array.from({ length: steps }, (_, index) => (
+                  <View key={index} style={[styles.segment, index < current && styles.segmentDone]} />
+                ))}
+              </View>
+            ) : null}
             {children}
           </View>
         </ScrollView>
@@ -104,7 +108,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderColor: colors.border,
   },
-  panelContent: { flexGrow: 1, paddingTop: 50, paddingBottom: 32, paddingHorizontal: 29 },
+  panelContent: { flexGrow: 1, paddingBottom: 32, paddingHorizontal: 29 },
   column: { width: '100%', maxWidth: 382, alignSelf: 'center' },
   progress: { flexDirection: 'row', gap: 9 },
   segment: { flex: 1, height: 6, borderRadius: 20, backgroundColor: colors.border },

@@ -37,11 +37,17 @@ export async function pickImage(source: 'camera' | 'library', front = false): Pr
         })
       : await ImagePicker.launchImageLibraryAsync(options);
   if (result.canceled || result.assets.length === 0) return { cancelled: true };
+  return { image: await prepareImage(result.assets[0].uri) };
+}
 
-  const asset = result.assets[0];
+/**
+ * Re-encodes a photo (from the picker or the live selfie camera, A08) as a JPEG of at most 2560 px
+ * and loads its bytes for the upload; the declared type then always matches what the API checks.
+ */
+export async function prepareImage(uri: string): Promise<PickedImage> {
   let normalizedUri: string | null = null;
   try {
-    const context = ImageManipulator.manipulate(asset.uri, { maxWidth: 2560, maxHeight: 2560 });
+    const context = ImageManipulator.manipulate(uri, { maxWidth: 2560, maxHeight: 2560 });
     const rendered = await context.renderAsync();
     const normalized = await rendered.saveAsync({ compress: 0.8, format: SaveFormat.JPEG });
     normalizedUri = normalized.uri;
@@ -59,7 +65,7 @@ export async function pickImage(source: 'camera' | 'library', front = false): Pr
       throw new Error('Image normalization did not produce a JPEG');
     }
 
-    return { image: { body, byteSize, contentType: 'image/jpeg', previewUri: asset.uri } };
+    return { body, byteSize, contentType: 'image/jpeg', previewUri: uri };
   } catch {
     throw new ImagePreparationError();
   } finally {
@@ -82,9 +88,14 @@ export async function pickImage(source: 'camera' | 'library', front = false): Pr
  * the gallery: only the picker's copy is ours to delete.
  */
 export function discardImage(image: PickedImage): void {
+  discardFile(image.previewUri);
+}
+
+/** Deletes one cached photo file, such as a live selfie the member chose to retake (A08). */
+export function discardFile(uri: string): void {
   if (Platform.OS === 'web') return; // the web preview holds the photo in memory only
   try {
-    const copy = new File(image.previewUri);
+    const copy = new File(uri);
     if (copy.exists) copy.delete();
   } catch {
     // Already gone, or the OS cleared its cache first; there is nothing left to remove.

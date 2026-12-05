@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState, type ComponentProps } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type NativeSyntheticEvent } from 'react-native';
 
-import { colors, control, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
+import { colors, control, iconSize, identityColors, radius, spacing } from '@my-people/design-tokens/mobile';
 
 import { AppText } from './AppText';
 
@@ -47,6 +47,8 @@ function isFocusVisible(event: NativeSyntheticEvent<unknown>): boolean {
 export function Button({ label, onPress, variant = 'primary', busy = false, busyLabel, disabled = false, icon, iconAfter = false, accessibilityHint }: Props) {
   const fill = FILL[variant];
   const inactive = disabled || busy;
+  // Figma's unavailable main button (A05, A11): a warm grey fill with a grey label, not a faded red.
+  const greyed = disabled && !busy && variant === 'primary';
   const iconColor = ICON_COLOR[fill.text];
   const accessibleName = busy && busyLabel ? busyLabel : label;
   const [focused, setFocused] = useState(false);
@@ -69,12 +71,13 @@ export function Button({ label, onPress, variant = 'primary', busy = false, busy
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: pressed ? fill.pressed : fill.background, borderColor: fill.border },
+        greyed && styles.greyed,
         focused && styles.focused,
-        disabled && styles.disabled,
+        disabled && !greyed && styles.disabled,
       ]}>
       <View accessible={false} style={styles.inner}>
         {iconAfter ? null : glyph}
-        <AppText step="card" tone={fill.text} weight={700} style={styles.label}>
+        <AppText step="card" tone={fill.text} weight={700} style={[styles.label, greyed && styles.greyedLabel]}>
           {accessibleName}
         </AppText>
         {iconAfter ? glyph : null}
@@ -101,5 +104,7 @@ const styles = StyleSheet.create({
   // Figma's buttons: 18 px bold labels.
   label: { textAlign: 'center', flexShrink: 1, fontSize: 18, lineHeight: 24 },
   disabled: { opacity: 0.45 },
+  greyed: { backgroundColor: identityColors.disabledFill, borderColor: identityColors.disabledFill },
+  greyedLabel: { color: identityColors.disabledText },
   focused: { outlineColor: colors.focusRing, outlineStyle: 'solid', outlineWidth: 2, outlineOffset: 2 },
 });

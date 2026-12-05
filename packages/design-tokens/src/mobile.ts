@@ -84,6 +84,32 @@ export const colors = {
   strengthSoft: '#FFD452',
 } as const;
 
+/**
+ * The identity screens (A04 to A12, A17): Figma's blue, amber and grey notice panels, the dashed photo
+ * boxes, the receipt box and the dark live-selfie camera. Text colours read at 4.5:1 or more on their panels.
+ */
+export const identityColors = {
+  infoPanel: '#EBF5FD',
+  infoText: '#155A87',
+  amberPanel: '#FFECB0',
+  amberText: '#7A5500',
+  receiptPanel: '#FEF2CF',
+  receiptEdge: '#FFD452',
+  dropZone: '#FFEEED',
+  dropZoneEdge: '#930B12',
+  dropZoneSoftEdge: '#FFDAD7',
+  failedRow: '#FEE9E7',
+  acceptedTile: '#F1FEE9',
+  passportTile: '#E6F0F7',
+  cardEdgeStrong: '#B6ACAF',
+  disabledFill: '#E6DEDB',
+  disabledText: '#6B5D60',
+  camera: '#150E10',
+  cameraTile: '#33262A',
+  cameraMuted: '#B6ACAF',
+  cameraGuide: '#F7BC00',
+} as const;
+
 /** A dark fade along a photo's lower edge, under a white caption (Home's Quick actions). */
 export const photoCaption = {
   fade: ['rgba(33, 33, 33, 0)', 'rgba(33, 33, 33, 0.45)'],

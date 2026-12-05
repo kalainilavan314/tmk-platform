@@ -1,293 +1,206 @@
-import type { IdentityDocumentKind, IdentityReview, RegistrationProgress } from '@my-people/api-client';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import type { IdentityDocument, IdentityReview, RegistrationProgress } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useTranslation } from 'react-i18next';
+import { useCallback, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
-import { colors, spacing } from '@my-people/design-tokens/mobile';
-
-import {
-  AppText,
-  Button,
-  Checkbox,
-  Notice,
-  Screen,
-  StatusTag,
-  SurfaceCard,
-  TextField,
-  type Tone,
-  useApiAction,
-  useApiQuery,
-  useLocalized,
-  useSession,
-} from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { useApiQuery, useSession } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
-import { DecisionHistory } from '@/features/identity/DecisionHistory';
-import { PhotoRow } from '@/features/identity/PhotoRow';
+import { DocumentChoice } from '@/features/identity/DocumentChoice';
+import { DocumentPhotos, type HelpCause } from '@/features/identity/DocumentPhotos';
+import { IdentityApproved } from '@/features/identity/IdentityApproved';
+import { NeedsUpdate } from '@/features/identity/NeedsUpdate';
+import { ReviewPending } from '@/features/identity/ReviewPending';
+import { ReviewSubmit } from '@/features/identity/ReviewSubmit';
+import { SelfieCamera } from '@/features/identity/SelfieCamera';
+import { SelfieTips } from '@/features/identity/SelfieTips';
+import { UnableToVerify } from '@/features/identity/UnableToVerify';
 import { api } from '@/lib/api';
-import { errorMessage } from '@/lib/errors';
 
 type State = IdentityReview['state'] | 'not_submitted';
-
-const TONE: Record<State, Tone> = {
-  not_submitted: 'neutral',
-  submitted: 'pending',
-  in_review: 'pending',
-  needs_update: 'pending',
-  verified: 'verified',
-  unable_to_verify: 'error',
-};
-
-const DOCUMENT_KINDS = new Set<string>(['nic_front', 'nic_back', 'passport_page', 'selfie']);
 
 type Loaded = {
   progress: RegistrationProgress;
   review: IdentityReview | null;
+  documents: IdentityDocument[];
   appealsOpen: boolean;
   assistedOpen: boolean;
 };
 
+/** The steps of sending photos for review, in order: A04, A05 or A06, A07, A08, A09. */
+type Stage = 'choose' | 'photos' | 'tips' | 'selfie' | 'review';
+
+const DOCUMENT_STEPS = new Set(['nic_front', 'nic_back', 'passport_page']);
+const STATES = new Set<string>(['submitted', 'in_review', 'needs_update', 'verified', 'unable_to_verify']);
+
 /** FR-IDV-014: after this many flagged photos the help offer is put first. */
 const FLAGGED_BEFORE_HELP = 3;
 
+/** Where to open: the step Resume setup (A18) asked for, else the first one still to do. */
+function firstStage(progress: RegistrationProgress, asked: string | undefined): Stage {
+  const done = (name: string) => progress.steps.find((step) => step.name === name)?.done ?? false;
+  if (!done('identity_consent')) return 'choose';
+  if (asked && DOCUMENT_STEPS.has(asked)) return 'photos';
+  if (asked === 'selfie') return 'tips';
+  if (progress.steps.some((step) => DOCUMENT_STEPS.has(step.name) && !step.done)) return 'photos';
+  if (!done('selfie')) return 'tips';
+  return 'review';
+}
+
 /**
- * A04 to A12: consent before any upload (BR-008), the route's photos, the
- * declaration and submission, then the review's state, what to correct, the
- * decision history and, after an adverse decision, one appeal (FR-IDV-013).
- * Identity is checked by a person; membership is a separate step.
+ * Identity verification as the owner's Figma design draws it (5 December 2026): A04 the document and
+ * consent (BR-008), A05 or A06 its photos, A07 and A08 the live selfie, A09 review and submit; then
+ * A10 while a person reviews, A11 when they ask for a new photo, A12 when the identity is verified,
+ * and the appeal route after "Unable to verify" (FR-IDV-013). Identity is checked by a person;
+ * membership is a separate step. Help (M05) is offered throughout and put first when needed.
  */
 export default function VerifyScreen() {
-  const { t } = useTranslation();
   const { step } = useLocalSearchParams<{ step?: string }>();
   const query = useApiQuery<Loaded>(async () => {
-    const [progress, review, features] = await Promise.all([
+    const [progress, review, documents, features] = await Promise.all([
       api().getMyRegistrationProgress(),
       api().getMyIdentityReview(),
+      api().getMyIdentityDocuments(),
       api().getEnabledFeatures(),
     ]);
     return {
       progress,
       review,
+      documents,
       appealsOpen: features.enabled.includes('identity_appeals'),
       assistedOpen: features.enabled.includes('assisted_verification'),
     };
   });
 
   return (
-    <Screen
-      edges={['bottom']}
-      maxContentWidth={720}
-      onRefresh={query.reload}
-      refreshing={query.loading && query.data !== undefined}>
-      <AppText step="secondary" tone="muted">
-        {t('m.verify.subtitle')}
-      </AppText>
-      <QueryView query={query}>{(data) => <VerifyBody data={data} reload={query.reload} targetStep={step === data.progress.nextStep ? step : data.progress.nextStep} />}</QueryView>
-    </Screen>
+    <View style={styles.page}>
+      <QueryView query={query}>{(data) => <VerifyFlow data={data} reload={query.reload} asked={step} />}</QueryView>
+    </View>
   );
 }
 
-function VerifyBody({ data, reload, targetStep }: { data: Loaded; reload: () => void; targetStep: string | null | undefined }) {
-  const { t } = useTranslation();
+function VerifyFlow({ data, reload, asked }: { data: Loaded; reload: () => void; asked: string | undefined }) {
   const { refresh } = useSession();
-  const { progress, review } = data;
-  // No review here but the identity was confirmed before /v1 (in the Express app): the API now
-  // reports that as "verified", so there is nothing to send and the member is shown as verified.
-  const progressState = progress.reviewState;
-  const state: State = review?.state ?? (progressState && progressState in TONE ? progressState as State : 'not_submitted');
-  const consented = progress.steps.find((step) => step.name === 'identity_consent')?.done ?? false;
-  // The API returns decisions newest first; use the current decision.
-  const latest = review?.history[0];
-  const requested = new Set(state === 'needs_update' ? (latest?.requestedItems ?? []) : []);
-  const photos = progress.steps.filter((step) => DOCUMENT_KINDS.has(step.name));
-  const canSend = state === 'not_submitted' || state === 'needs_update';
-  // M05 (FR-IDV-014): photos the checks flagged in this visit, and whether the camera was refused.
+  const { progress, review, documents } = data;
+  // No review but the identity was confirmed before /v1 (in the Express app): the API reports that
+  // as "verified", so there is nothing to send and the member is shown as verified.
+  const state: State = review?.state ?? (progress.reviewState && STATES.has(progress.reviewState) ? (progress.reviewState as State) : 'not_submitted');
+  const [stages, setStages] = useState<Stage[]>(() => [firstStage(progress, asked)]);
+  const stage = stages[stages.length - 1];
   const [flagged, setFlagged] = useState(0);
   const [cameraDenied, setCameraDenied] = useState(false);
+  const [updatingSelfie, setUpdatingSelfie] = useState(false);
+  const helpCause: HelpCause = cameraDenied ? 'no_camera' : flagged >= FLAGGED_BEFORE_HELP ? 'checks_failed' : null;
 
-  return (
-    <>
-      <SurfaceCard>
-        <StatusTag tone={TONE[state]} label={t(`m.verify.status_${state}`)} />
-        {review ? (
-          <AppText step="secondary" tone="muted" mono>
-            {t('m.verify.reference', { ref: review.reviewRef })}
-          </AppText>
-        ) : null}
-      </SurfaceCard>
+  const go = (next: Stage) => setStages((list) => [...list, next]);
+  const back = () => {
+    if (stages.length > 1) setStages((list) => list.slice(0, -1));
+    else if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
+  const openHelp = () => router.push({ pathname: '/verify/assisted', params: helpCause ? { reason: helpCause } : {} });
+  const onFlagged = useCallback(() => setFlagged((count) => count + 1), []);
+  const onCameraDenied = useCallback(() => setCameraDenied(true), []);
+  const sent = () => {
+    reload();
+    void refresh();
+  };
 
-      {state === 'submitted' || state === 'in_review' ? (
-        <>
-          <Notice tone="info">{t('m.verify.submitted')}</Notice>
-          <Button label={t('m.verify.goHome')} icon="home-outline" onPress={() => router.replace('/')} />
-        </>
-      ) : null}
-
-      {state === 'needs_update' && latest ? (
-        <Notice tone="warning" title={t('m.verify.requestedTitle')}>
-          {latest.requestedItems.map((item) => (
-            <AppText key={item} step="secondary" tone="warning">
-              {`• ${t(`m.verify.item_${item}`, { defaultValue: item })}`}
-            </AppText>
-          ))}
-          {latest.note ? (
-            <AppText step="secondary" tone="warning">
-              {`${t('m.verify.reviewerNote')}: ${latest.note}`}
-            </AppText>
-          ) : null}
-        </Notice>
-      ) : null}
-
-      {canSend && !consented ? <ConsentCard onConsented={reload} /> : null}
-
-      {canSend && consented ? (
-        <>
-          {targetStep && targetStep !== 'identity_consent' ? (
-            <Notice tone="info" title={t('m.setup.nextStep')}>
-              {t(`m.setup.step_${targetStep}`)}
-            </Notice>
-          ) : null}
-          <AppText step="section" accessibilityRole="header">
-            {t('m.verify.photosTitle')}
-          </AppText>
-          {photos.map((step) => (
-            <PhotoRow
-              key={step.name}
-              kind={step.name as IdentityDocumentKind}
-              received={step.done}
-              requested={requested.has(step.name)}
-              target={targetStep === step.name || requested.has(step.name)}
-              onUploaded={reload}
-              onFlagged={() => setFlagged((count) => count + 1)}
-              onCameraDenied={() => setCameraDenied(true)}
-            />
-          ))}
-          <SubmitCard
-            route={progress.route}
-            resubmit={state === 'needs_update'}
-            ready={photos.every((step) => step.done)}
-            onSent={() => {
-              reload();
-              void refresh();
-            }}
-          />
-        </>
-      ) : null}
-
-      {canSend && data.assistedOpen ? (
-        <HelpCard cause={cameraDenied ? 'no_camera' : flagged >= FLAGGED_BEFORE_HELP ? 'checks_failed' : null} />
-      ) : null}
-
-      {state === 'unable_to_verify' ? (
-        <Notice tone="error" title={t('m.verify.unableTitle')}>
-          {latest?.note ?? ''}
-        </Notice>
-      ) : null}
-      {state === 'unable_to_verify' && latest && !latest.appeal && data.appealsOpen ? (
-        <SurfaceCard accent>
-          <AppText step="section" accessibilityRole="header">{t('m.verify.appealTitle')}</AppText>
-          <AppText step="body" tone="secondary">{t('m.verify.appealHint')}</AppText>
-          <Button label={t('m.verify.appealTitle')} onPress={() => router.push('/verify/appeal')} />
-        </SurfaceCard>
-      ) : null}
-
-      {review ? <DecisionHistory review={review} /> : null}
-    </>
-  );
-}
-
-/**
- * M05 entry (FR-IDV-014, BR-144): help is always offered; it comes first, as a warning, when the
- * camera cannot be used or the checks flagged three photos.
- */
-function HelpCard({ cause }: { cause: 'no_camera' | 'checks_failed' | null }) {
-  const { t } = useTranslation();
-  const open = () => router.push({ pathname: '/verify/assisted', params: cause ? { reason: cause } : {} });
-  if (cause) {
+  if (state === 'submitted' || state === 'in_review') return review ? <ReviewPending review={review} /> : null;
+  if (state === 'verified') return <IdentityApproved review={review} />;
+  if (state === 'unable_to_verify' && review) return <UnableToVerify review={review} appealsOpen={data.appealsOpen} onBack={back} />;
+  if (state === 'needs_update' && review) {
+    if (updatingSelfie) {
+      return (
+        <SelfieCamera
+          onClose={() => setUpdatingSelfie(false)}
+          onTips={() => setUpdatingSelfie(false)}
+          onDone={() => {
+            setUpdatingSelfie(false);
+            reload();
+          }}
+          onFlagged={onFlagged}
+          onCameraDenied={onCameraDenied}
+        />
+      );
+    }
     return (
-      <Notice tone="warning" title={t('m.verify.helpTitle')}>
-        <AppText step="secondary" tone="warning">
-          {cause === 'no_camera' ? t('m.verify.helpNoCamera') : t('m.verify.helpChecksFailed')}
-        </AppText>
-        <Button label={t('m.verify.helpAction')} icon="people-outline" onPress={open} />
-      </Notice>
+      <NeedsUpdate
+        review={review}
+        route={progress.route}
+        documents={documents}
+        assistedOpen={data.assistedOpen}
+        onBack={back}
+        onUploaded={reload}
+        onFlagged={onFlagged}
+        onCameraDenied={onCameraDenied}
+        onSelfie={() => setUpdatingSelfie(true)}
+        onSent={sent}
+        onHelp={openHelp}
+      />
     );
   }
-  return (
-    <SurfaceCard>
-      <AppText step="card">{t('m.verify.helpTitle')}</AppText>
-      <AppText step="secondary" tone="secondary">
-        {t('m.verify.helpBody')}
-      </AppText>
-      <Button label={t('m.verify.helpAction')} variant="secondary" icon="people-outline" onPress={open} />
-    </SurfaceCard>
-  );
-}
 
-function ConsentCard({ onConsented }: { onConsented: () => void }) {
-  const { t } = useTranslation();
-  const localized = useLocalized();
-  const [showData, setShowData] = useState(false);
-  const notice = useApiQuery(() => api().getIdentityDataNotice());
-  const consent = useApiAction(async () => {
-    const versions = await api().getNotices();
-    await api().giveIdentityConsent(versions.identityReview);
-    onConsented();
-  });
-  return (
-    <SurfaceCard accent>
-      <AppText step="section" accessibilityRole="header">
-        {t('m.verify.consentTitle')}
-      </AppText>
-      <AppText step="body" tone="secondary">
-        {t('m.verify.consentBody')}
-      </AppText>
-      <Button label={t('m.verify.whatWeKeep')} variant="quiet" icon={showData ? 'chevron-up' : 'chevron-down'} onPress={() => setShowData(!showData)} />
-      {showData ? (
-        <QueryView query={notice}>
-          {(items) => items.map((item, index) => (
-            <View key={item.dataEn} style={[styles.dataItem, index > 0 && styles.dataDivider]}>
-              <AppText step="label">{localized(item.dataEn, item.dataTa)}</AppText>
-              <AppText step="secondary" tone="secondary">
-                {localized(item.purposeEn, item.purposeTa)}
-              </AppText>
-              <AppText step="secondary" tone="muted">
-                {localized(item.retentionEn, item.retentionTa)}
-              </AppText>
-            </View>
-          ))}
-        </QueryView>
-      ) : null}
-      {consent.error ? <Notice tone="error">{errorMessage(t, consent.error)}</Notice> : null}
-      <Button label={t('m.verify.consentAction')} busy={consent.busy} onPress={() => void consent.run()} />
-    </SurfaceCard>
-  );
-}
-
-function SubmitCard({ route, resubmit, ready, onSent }: { route: 'nic' | 'passport'; resubmit: boolean; ready: boolean; onSent: () => void }) {
-  const { t } = useTranslation();
-  const [declared, setDeclared] = useState(false);
-  const submit = useApiAction(async () => {
-    await api().submitIdentityReview(route, true);
-    onSent();
-  });
-  return (
-    <SurfaceCard>
-      <Checkbox label={t('m.verify.declaration')} checked={declared} onChange={setDeclared} />
-      {submit.error ? <Notice tone="error">{errorMessage(t, submit.error)}</Notice> : null}
-      <Button
-        label={resubmit ? t('m.verify.resubmit') : t('m.verify.submit')}
-        busy={submit.busy}
-        busyLabel={t('m.common.sending')}
-        disabled={!ready || !declared}
-        onPress={() => void submit.run()}
-      />
-    </SurfaceCard>
-  );
+  const consented = progress.steps.find((item) => item.name === 'identity_consent')?.done ?? false;
+  switch (stage) {
+    case 'choose':
+      return (
+        <DocumentChoice
+          route={progress.route}
+          consented={consented}
+          onBack={back}
+          onHelp={openHelp}
+          onContinue={() => {
+            reload();
+            go('photos');
+          }}
+        />
+      );
+    case 'photos':
+      return (
+        <DocumentPhotos
+          route={progress.route}
+          documents={documents}
+          onBack={back}
+          onUploaded={reload}
+          onFlagged={onFlagged}
+          onCameraDenied={onCameraDenied}
+          onContinue={() => go(documents.some((document) => document.kind === 'selfie') ? 'review' : 'tips')}
+          onHelp={openHelp}
+          helpCause={helpCause}
+        />
+      );
+    case 'tips':
+      return <SelfieTips onBack={back} onOpenCamera={() => go('selfie')} onHelp={openHelp} helpCause={helpCause} />;
+    case 'selfie':
+      return (
+        <SelfieCamera
+          onClose={back}
+          onTips={back}
+          onDone={() => {
+            reload();
+            setStages((list) => [...list.slice(0, -1), 'review']);
+          }}
+          onFlagged={onFlagged}
+          onCameraDenied={onCameraDenied}
+        />
+      );
+    case 'review':
+      return (
+        <ReviewSubmit
+          route={progress.route}
+          documents={documents}
+          onBack={back}
+          onEditDetails={() => router.push('/profile/edit')}
+          onViewDocuments={() => go('photos')}
+          onRetakeSelfie={() => go('tips')}
+          onSent={sent}
+        />
+      );
+  }
 }
 
 const styles = StyleSheet.create({
-  dataItem: { gap: 2, paddingVertical: spacing[2] },
-  dataDivider: { borderTopWidth: 1, borderTopColor: colors.divider },
+  page: { flex: 1, backgroundColor: colors.page },
 });
