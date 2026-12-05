@@ -19,9 +19,11 @@ import {
 
 import { StepScreen } from '@/components/StepScreen';
 import { AreaFields, NO_AREA, type AreaChoice } from '@/features/area/AreaFields';
+import { AreaMap } from '@/features/area/AreaMap';
 import { accountNumber, IdRouteFields, type IdNumber } from '@/features/auth/IdRouteFields';
 import { nicDetails } from '@/features/auth/nicDetails';
 import { PASSWORD_MIN, PasswordStrength } from '@/features/auth/PasswordStrength';
+import { SignUpPhone } from '@/features/auth/SignUpPhone';
 import { api } from '@/lib/api';
 import { errorMessage, problemsOf } from '@/lib/errors';
 
@@ -36,6 +38,8 @@ const DAY_MONTH_YEAR = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 // on the first screen so a mistyped number is caught there, not after the area.
 const NIC = /^(\d{9}[VX]|\d{12})$/;
 // Characters no name on an ID carries; anything else (Tamil, initials, hyphens) passes.
+// The API's check (registration/rules.py); it decides, this only flags a typo early.
+const EMAIL = /^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$/;
 const NOT_IN_NAMES = /[\d@#$%^&*_=+<>{}[\]|\\/:;"~!?]/;
 
 // Where each refused field lives, so a refusal opens the screen that needs fixing.
@@ -50,6 +54,9 @@ const STEP_OF_PROBLEM: Record<string, Step> = {
   dob_in_future: 2,
   dob_too_early: 2,
   under_minimum_age: 2,
+  phone_confirmation_expired: 2,
+  phone_unavailable: 2,
+  invalid_email: 2,
   area_incomplete: 3,
   unknown_area: 3,
 };
@@ -68,12 +75,10 @@ function dayMonthYear(iso: string): string {
 
 /**
  * Sign-up as the owner's Figma design draws it (5 December 2026): A03 "Create Account" (name, ID,
- * password with its strength meter, terms), A13 "Basic profile" (date of birth, pre-filled from a NIC,
- * and gender) and A14 "Your area" (district, DS and GN division, referral code). One registration
- * call at the end; the API checks everything again and names each problem (FR-AUTH-010 to 013,
- * BR-016, 017). Figma's mobile SMS code, email, map and "Suggest from my location" are not shown:
- * the phone is confirmed after sign-up (A16 recovery number), and the API has no email or
- * location-to-GN lookup yet.
+ * password with its strength meter, terms), A13 "Basic profile" (date of birth pre-filled from a NIC,
+ * gender, mobile number confirmed by SMS code, email) and A14 "Your area" (map, "Suggest from my
+ * location", district, DS and GN division, referral code). One registration call at the end; the API
+ * checks everything again and names each problem (FR-AUTH-010 to 013, BR-016, 017, FR-REG-028).
  */
 export default function RegisterScreen() {
   const { t } = useTranslation();
@@ -91,6 +96,9 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [referral, setReferral] = useState(typeof invited === 'string' ? invited : '');
+  const [phone, setPhone] = useState('');
+  const [phoneProof, setPhoneProof] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
   const [accepted, setAccepted] = useState(false);
   const [idFormatError, setIdFormatError] = useState(false);
   const font = (weight: 500 | 700) => ({ fontFamily: fontFamilyFor(language, weight) });
@@ -114,6 +122,8 @@ export default function RegisterScreen() {
         gsCode: area.gn,
         referralCode: referral.trim() || null,
         surveyAnswers: {}, // the optional survey is offered later, never required (BR-019)
+        phoneProof,
+        email: email.trim() || null,
       })
       .catch((error: unknown) => {
         const steps = problemsOf(error).map((code) => STEP_OF_PROBLEM[code] ?? 3);
@@ -129,6 +139,7 @@ export default function RegisterScreen() {
     return found ? t(`m.problems.${found}`) : null;
   };
   const dobInvalid = dobText.trim() !== '' && dob === null;
+  const emailInvalid = email.trim() !== '' && !EMAIL.test(email.trim());
   const nameLooksRight = fullName.trim().length >= 3 && !NOT_IN_NAMES.test(fullName);
   const canLeave = {
     1:
@@ -138,7 +149,7 @@ export default function RegisterScreen() {
       password.length >= PASSWORD_MIN &&
       password === confirm &&
       accepted,
-    2: !dobInvalid,
+    2: !dobInvalid && !emailInvalid,
     3: true,
   }[step];
 
@@ -263,7 +274,7 @@ export default function RegisterScreen() {
         current={1}
         onBack={back}
         footer={<Button label={t('m.register.saveContinue')} disabled={!canLeave} onPress={() => setStep(3)} />}>
-        <View style={styles.form}>
+        <View style={styles.profile}>
           <TextField
             label={t('m.register.dobLabel')}
             hint={dobFromNic ? t('m.register.dobFromNic') : t('m.register.dobHint')}
@@ -299,6 +310,23 @@ export default function RegisterScreen() {
               <Text style={[styles.skipText, gender === 'skip' && styles.skipTextActive, font(700)]}>{t('m.register.genderSkip')}</Text>
             </Pressable>
           </View>
+          <SignUpPhone phone={phone} onChangePhone={setPhone} proof={phoneProof} onProof={setPhoneProof} />
+          {problem('phone_confirmation_expired', 'phone_unavailable') ? (
+            <Notice tone="error">{problem('phone_confirmation_expired', 'phone_unavailable')}</Notice>
+          ) : null}
+          <TextField
+            label={t('m.register.emailLabel')}
+            optional
+            value={email}
+            onChangeText={setEmail}
+            placeholder={t('m.register.emailPlaceholder')}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            textContentType="emailAddress"
+            error={emailInvalid ? t('m.register.emailInvalid') : problem('invalid_email')}
+          />
           {errors}
         </View>
       </StepScreen>
@@ -322,6 +350,7 @@ export default function RegisterScreen() {
         />
       }>
       <View style={styles.area}>
+        <AreaMap area={area} onLocated={setArea} />
         <View style={styles.gnGroup}>
           <AreaFields value={area} onChange={setArea} error={problem('area_incomplete', 'unknown_area')} />
           <AppText step="secondary" tone="muted">
@@ -348,6 +377,7 @@ export default function RegisterScreen() {
 
 const styles = StyleSheet.create({
   form: { gap: 23 },
+  profile: { gap: 26 },
   password: { gap: 16 },
   terms: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   termsText: { flex: 1, color: colors.textMuted, fontSize: 15, lineHeight: 21 },

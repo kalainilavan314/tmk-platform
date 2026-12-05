@@ -8,9 +8,9 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.modules.geography import repository
+from app.modules.geography import boundaries, repository
 from app.modules.geography.repository import Place
-from app.modules.geography.schemas import AreaNameOut, PlaceOut
+from app.modules.geography.schemas import AreaNameOut, LocatedOut, LocateIn, OutlineOut, PlaceOut
 
 router = APIRouter(prefix="/v1/geography", tags=["geography"])
 
@@ -57,3 +57,33 @@ def name_areas(db: Db, key: Annotated[list[str], Query(description="Area keys su
         AreaNameOut(key=f"{level}:{code}", level=level, code=code, name_en=place.name_en, name_ta=place.name_ta)
         for (level, code), place in found.items()
     ]
+
+
+@router.post("/locate", responses={404: {"description": "not_in_area: the point is outside every GN division the app knows"}})
+def locate(body: LocateIn) -> LocatedOut:
+    """A14 "Suggest from my location": the GN division a point lies in, from the NSDI boundaries.
+
+    POST, so the point never appears in a URL or an access log; it is not stored, logged or audited.
+    The member still chooses: the app only fills in the three lists.
+    """
+    found = boundaries.locate(body.latitude, body.longitude)
+    if found is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="not_in_area")
+    return LocatedOut(district_code=found.district_code, ds_code=found.ds_code, gn_code=found.gn_code)
+
+
+@router.get("/gn-divisions/{gn_code}/outline", responses={404: {"description": "not_found"}})
+def gn_outline(gn_code: Code) -> OutlineOut:
+    """The chosen GN division's outline and its DS neighbours, drawn as A14's small map."""
+    found = boundaries.division(gn_code)
+    if found is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="not_found")
+    others = boundaries.neighbours(found)
+    xs = [p[0] for ring in found.rings for p in ring]
+    ys = [p[1] for ring in found.rings for p in ring]
+    return OutlineOut(
+        gn_code=found.gn_code,
+        rings=found.rings,
+        neighbours=[d.rings for d in others],
+        bounds=[min(xs), min(ys), max(xs), max(ys)],
+    )

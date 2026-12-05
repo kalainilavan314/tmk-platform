@@ -35,6 +35,8 @@ export type SignedInSession = Schemas['SessionOut'];
 export type MfaStatus = Schemas['MfaStatusOut'];
 export type TotpEnrolment = Schemas['TotpEnrolmentOut'];
 export type CodeSent = Schemas['CodeSentOut'];
+export type LocatedArea = Schemas['LocatedOut'];
+export type GnOutline = Schemas['OutlineOut'];
 export type EventSummary = Schemas['EventSummaryOut'];
 export type EventDetail = Schemas['EventDetailOut'];
 export type RsvpResponse = Schemas['RsvpInput']['response'];
@@ -842,6 +844,17 @@ export function createApiClient({
      * `problems`, or "already_registered" (409): offer sign-in and recovery instead.
      */
     register: (input: RegistrationInput) => request<Registration>('POST', '/v1/identity/register', input),
+    /**
+     * A13: sends a code to a Sri Lankan mobile number before the account exists. Throws ApiError
+     * "invalid_phone" (422), "too_many_requests" (429, retryAfter) or "sms_not_configured" (503).
+     */
+    sendSignUpCode: (phone: string) => request<CodeSent>('POST', '/v1/identity/register/phone', { phone }),
+    /**
+     * A13: a correct code returns a 30-minute proof to send as `phoneProof` with the registration.
+     * Throws ApiError "invalid_code" or "too_many_attempts" (401), or "phone_unavailable" (409).
+     */
+    confirmSignUpPhone: (phone: string, code: string) =>
+      request<{ phoneProof: string }>('POST', '/v1/identity/register/phone/confirm', { phone, code }),
     /** The notice versions to show; consent is given against them. */
     getNotices: () => request<Notices>('GET', '/v1/identity/notices'),
     /** A04: consent to identity review before any upload. Throws ApiError "notice_outdated" (409). */
@@ -884,6 +897,15 @@ export function createApiClient({
       request<Place[]>('GET', `/v1/geography/districts/${encodeURIComponent(districtCode)}/ds-divisions`),
     listGnDivisions: (dsCode: string) =>
       request<Place[]>('GET', `/v1/geography/ds-divisions/${encodeURIComponent(dsCode)}/gn-divisions`),
+    /**
+     * A14 "Suggest from my location": the district, DS and GN division a point lies in. The point is
+     * sent in the body and never stored. Throws ApiError "not_in_area" (404).
+     */
+    locateArea: (latitude: number, longitude: number) =>
+      request<LocatedArea>('POST', '/v1/geography/locate', { latitude, longitude }),
+    /** A14's small map: the GN division's outline and those of its DS neighbours. */
+    getGnOutline: (gnCode: string) =>
+      request<GnOutline>('GET', `/v1/geography/gn-divisions/${encodeURIComponent(gnCode)}/outline`),
     /**
      * Names for area keys such as "district:LK41", for showing names instead of codes. "platform" and
      * unknown keys are left out; at most 100 keys (ApiError "too_many_keys", 422).

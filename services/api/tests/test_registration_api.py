@@ -73,7 +73,7 @@ def test_registering_with_a_nic_creates_a_draft_account(client, db_session, area
     audit = db_session.execute(
         text("SELECT details FROM ops.audit_log WHERE action = 'identity.account.registered' ORDER BY id DESC LIMIT 1")
     ).one()
-    assert audit.details == {"memberId": member_id, "route": "nic"}
+    assert audit.details == {"memberId": member_id, "route": "nic", "phoneConfirmed": False, "emailGiven": False}
     assert nic not in str(audit.details)
 
     signed_in = client.post("/v1/auth/sign-in", json={"nic": nic.lower(), "password": PASSWORD})
@@ -263,3 +263,103 @@ def test_tamil_names_cut_by_the_geography_import_are_complete(client):
         "ds:LK4312": "வெங்கலச்செட்டிக்குளம்",
         "district:LK45": "கிளிநொச்சி",
     }
+
+
+# --- A13: mobile number by SMS code and an optional email --------------------------------------------
+
+
+@pytest.fixture
+def sms_client(identity_client) -> TestClient:
+    from app.integrations.sms import DevelopmentSms
+
+    identity_client.app.state.sms = DevelopmentSms()
+    return identity_client
+
+
+def sign_up_phone() -> str:
+    return f"077{random.randrange(10**6, 10**7)}"
+
+
+def phone_proof(client: TestClient, phone: str) -> str:
+    sent = client.post("/v1/identity/register/phone", json={"phone": phone})
+    assert sent.status_code == 202, sent.text
+    confirmed = client.post("/v1/identity/register/phone/confirm", json={"phone": phone, "code": sent.json()["devCode"]})
+    assert confirmed.status_code == 200, confirmed.text
+    return confirmed.json()["phoneProof"]
+
+
+def test_a_number_confirmed_during_sign_up_becomes_the_recovery_contact(sms_client, db_session):
+    phone = sign_up_phone()
+    response = register(sms_client, phoneProof=phone_proof(sms_client, phone), email="Mathu@Example.com ")
+
+    assert response.status_code == 201, response.text
+    member_id = response.json()["member"]["id"]
+    e164 = "+94" + phone[1:]
+    contact = db_session.scalar(text("SELECT phone FROM identity.recovery_contact WHERE member_id = :id"), {"id": member_id})
+    shown = db_session.scalar(text("SELECT phone FROM npm.member WHERE id = :id"), {"id": member_id})
+    email = db_session.scalar(text("SELECT email FROM identity.member_email WHERE member_id = :id"), {"id": member_id})
+    assert (contact, shown, email) == (e164, e164, "mathu@example.com")
+    assert sms_client.get("/v1/identity/me/phone", headers=bearer(response)).json() == {"phone": e164}
+    audit = db_session.execute(
+        text("SELECT details FROM ops.audit_log WHERE action = 'identity.account.registered' ORDER BY id DESC LIMIT 1")
+    ).one()
+    assert audit.details["phoneConfirmed"] is True and audit.details["emailGiven"] is True
+    assert phone[1:] not in str(audit.details) and "example" not in str(audit.details)
+
+
+def test_sign_up_codes_are_checked_and_limited(sms_client):
+    phone = sign_up_phone()
+    sent = sms_client.post("/v1/identity/register/phone", json={"phone": phone}).json()["devCode"]
+    wrong_code = "000000" if sent != "000000" else "111111"
+    bad = sms_client.post("/v1/identity/register/phone/confirm", json={"phone": phone, "code": wrong_code})
+    again = sms_client.post("/v1/identity/register/phone", json={"phone": phone})
+    abroad = sms_client.post("/v1/identity/register/phone", json={"phone": "+447700900123"})
+
+    assert (bad.status_code, bad.json()) == (401, {"detail": "invalid_code"})
+    assert again.status_code == 429 and again.headers["Retry-After"] == "60"  # one a minute per number
+    assert (abroad.status_code, abroad.json()) == (422, {"detail": "invalid_phone"})
+
+
+def test_a_number_another_account_has_is_refused_only_to_its_holder(sms_client, create_member, db_session):
+    member = create_member()
+    phone = sign_up_phone()
+    db_session.execute(
+        text("INSERT INTO identity.recovery_contact (member_id, phone) VALUES (:id, :phone)"),
+        {"id": member.id, "phone": "+94" + phone[1:]},
+    )
+    sent = sms_client.post("/v1/identity/register/phone", json={"phone": phone})
+    assert sent.status_code == 202  # the same answer as for a free number
+    confirmed = sms_client.post("/v1/identity/register/phone/confirm", json={"phone": phone, "code": sent.json()["devCode"]})
+    assert (confirmed.status_code, confirmed.json()) == (409, {"detail": "phone_unavailable"})
+
+
+def test_a_forged_phone_proof_or_a_bad_email_is_refused(client):
+    response = register(client, phoneProof="not-a-proof", email="nobody")
+    assert response.status_code == 422
+    assert set(response.json()["detail"]["problems"]) == {"phone_confirmation_expired", "invalid_email"}
+
+
+# --- A14: Suggest from my location and the small map ---------------------------------------------
+
+
+def test_a_point_is_turned_into_the_three_area_codes(client):
+    found = client.post("/v1/geography/locate", json={"latitude": 9.6615, "longitude": 80.0255})
+    outside = client.post("/v1/geography/locate", json={"latitude": 6.9271, "longitude": 79.8612})
+
+    assert found.status_code == 200
+    codes = found.json()
+    assert (codes["districtCode"], codes["dsCode"]) == ("LK41", "LK4136") and codes["gnCode"].startswith("LK4136")
+    assert (outside.status_code, outside.json()) == (404, {"detail": "not_in_area"})
+    gn = client.get(f"/v1/geography/ds-divisions/LK4136/gn-divisions").json()
+    assert codes["gnCode"] in {place["code"] for place in gn}
+
+
+def test_a_gn_division_outline_comes_with_its_neighbours(client):
+    outline = client.get("/v1/geography/gn-divisions/LK4136080/outline")
+    missing = client.get("/v1/geography/gn-divisions/LK0000000/outline")
+
+    assert outline.status_code == 200
+    body = outline.json()
+    west, south, east, north = body["bounds"]
+    assert west < east and south < north and body["rings"] and body["neighbours"]
+    assert missing.status_code == 404

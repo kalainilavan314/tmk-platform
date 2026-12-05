@@ -6,18 +6,24 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.request_info import client_ip
 from app.db.session import get_db
+from app.integrations.sms import DevelopmentSms, SmsDeliveryFailed, SmsSender, SmsUnavailable
 from app.modules.auth.dependencies import CurrentMember
 from app.modules.auth import service as auth_service
 from app.modules.auth.device import describe
 from app.modules.auth.repository import find_session_member
 from app.modules.auth.session_cookie import set_refresh_cookie, set_session_cookie
+from app.modules.identity.recovery import service as recovery_service
+from app.modules.identity.recovery.schemas import CodeSentOut
 from app.modules.identity.registration import service
 from app.modules.identity.registration.schemas import (
     ConsentInput,
     NoticesOut,
+    PhoneProofOut,
     ProgressOut,
     RegistrationInput,
     RegistrationOut,
+    SignUpPhoneConfirmInput,
+    SignUpPhoneInput,
 )
 from app.modules.membership.repository import find_member_profile
 from app.modules.membership.rules import NOTICE_VERSIONS
@@ -58,6 +64,8 @@ def register(body: RegistrationInput, request: Request, response: Response, db: 
         gs_code=body.gs_code,
         referral_code=body.referral_code,
         survey_answers=dict(body.survey_answers),
+        phone_proof=body.phone_proof,
+        email=body.email,
     )
     try:
         registered = service.register(
@@ -66,6 +74,7 @@ def register(body: RegistrationInput, request: Request, response: Response, db: 
             pepper=settings.nic_pepper.get_secret_value(),
             passport_pattern=settings.passport_number_pattern,
             ip=client_ip(request),
+            jwt_secret=settings.jwt_secret.get_secret_value(),
         )
     except service.RegistrationRefused as error:
         raise HTTPException(
@@ -95,6 +104,58 @@ def register(body: RegistrationInput, request: Request, response: Response, db: 
         member=MemberProfile.model_validate(dict(profile)),
         referral_accepted=registered.referral_accepted,
     )
+
+
+@router.post(
+    "/register/phone",
+    status_code=status.HTTP_202_ACCEPTED,
+    responses={
+        422: {"description": "invalid_phone: not a Sri Lankan mobile number"},
+        429: {"description": "too_many_requests, with Retry-After"},
+        502: {"description": "sms_failed"},
+        503: {"description": "sms_not_configured"},
+    },
+)
+def send_sign_up_code(body: SignUpPhoneInput, request: Request, db: Db) -> CodeSentOut:
+    """A13 "Confirm by SMS code": send a six-digit code to the number before the account exists."""
+    sms: SmsSender = request.app.state.sms
+    settings: Settings = request.app.state.settings
+    try:
+        code = service.send_sign_up_code(db, sms, body.phone, client_ip(request), settings.jwt_secret.get_secret_value())
+    except service.InvalidPhone:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="invalid_phone") from None
+    except recovery_service.TooManyRequests as error:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="too_many_requests", headers={"Retry-After": str(error.retry_after)}
+        ) from None
+    except SmsDeliveryFailed:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="sms_failed") from None
+    except SmsUnavailable:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="sms_not_configured") from None
+    # Only the in-memory development outbox ever returns a code.
+    return CodeSentOut(sent=True, dev_code=code if isinstance(sms, DevelopmentSms) else None)
+
+
+@router.post(
+    "/register/phone/confirm",
+    responses={
+        401: {"description": "invalid_code or too_many_attempts"},
+        409: {"description": "phone_unavailable: another account has this number"},
+        422: {"description": "invalid_phone"},
+    },
+)
+def confirm_sign_up_phone(body: SignUpPhoneConfirmInput, request: Request, db: Db) -> PhoneProofOut:
+    """A13: the code from the SMS. Gives a 30-minute proof to send with the registration."""
+    settings: Settings = request.app.state.settings
+    try:
+        proof = service.confirm_sign_up_phone(db, body.phone, body.code, settings.jwt_secret.get_secret_value())
+    except service.InvalidPhone:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="invalid_phone") from None
+    except service.CodeRefused as error:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=error.reason) from None
+    except service.PhoneUnavailable:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="phone_unavailable") from None
+    return PhoneProofOut(phone_proof=proof)
 
 
 @router.get("/notices")

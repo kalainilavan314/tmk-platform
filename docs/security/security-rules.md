@@ -10,7 +10,7 @@ The rules every change must follow, and what is in place today. BRD references: 
 4. **AI only advises.** Automated identity checks never approve anyone; an authorised person decides, and can be audited.
 5. **Help is never political.** Humanitarian assistance never depends on membership, donations or political support.
 6. **No political profiling.** No voter-preference inference, persuasion scoring or profiling from family, household, assistance, health or location data.
-7. **Location is optional** and asked for only when a specific feature needs it.
+7. **Location is optional** and asked for only when a specific feature needs it. Sign-up's "Suggest from my location" (A14) reads the phone's position once, on the tap, and sends it in a request body to `/v1/geography/locate`, which answers with area codes and never stores or logs the point.
 8. **Privileged staff use MFA**; every staff grant names a person, permission, geographic scope, grantor and time (RB-02); nobody decides their own case (RB-04).
 9. **Everything sensitive is logged** in an append-only audit trail, with documented retention (OD-03).
 10. **No secrets in the repository.** Real values live in untracked `.env` files and on the server. Production refuses the `dev-secret` and `dev-pepper` fallbacks.

@@ -1329,6 +1329,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/identity/register/phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Sign Up Code
+         * @description A13 "Confirm by SMS code": send a six-digit code to the number before the account exists.
+         */
+        post: operations["send_sign_up_code_v1_identity_register_phone_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/identity/register/phone/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Sign Up Phone
+         * @description A13: the code from the SMS. Gives a 30-minute proof to send with the registration.
+         */
+        post: operations["confirm_sign_up_phone_v1_identity_register_phone_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/identity/notices": {
         parameters: {
             query?: never;
@@ -1643,6 +1683,49 @@ export interface paths {
          *     the lists above). "platform" and unknown or malformed keys are left out; at most 100 keys.
          */
         get: operations["name_areas_v1_geography_areas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/geography/locate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Locate
+         * @description A14 "Suggest from my location": the GN division a point lies in, from the NSDI boundaries.
+         *
+         *     POST, so the point never appears in a URL or an access log; it is not stored, logged or audited.
+         *     The member still chooses: the app only fills in the three lists.
+         */
+        post: operations["locate_v1_geography_locate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/geography/gn-divisions/{gn_code}/outline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gn Outline
+         * @description The chosen GN division's outline and its DS neighbours, drawn as A14's small map.
+         */
+        get: operations["gn_outline_v1_geography_gn_divisions__gn_code__outline_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -18792,6 +18875,28 @@ export interface components {
              */
             createdAt: string;
         };
+        /**
+         * LocateIn
+         * @description A point from the phone's location, used only for this answer: never stored or logged.
+         */
+        LocateIn: {
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+        };
+        /**
+         * LocatedOut
+         * @description The district, DS and GN division the point lies in (A14 "Suggest from my location").
+         */
+        LocatedOut: {
+            /** Districtcode */
+            districtCode: string;
+            /** Dscode */
+            dsCode: string;
+            /** Gncode */
+            gnCode: string;
+        };
         /** LockedFieldOut */
         LockedFieldOut: {
             /**
@@ -21024,6 +21129,21 @@ export interface components {
              */
             caseNumber?: string | null;
         };
+        /**
+         * OutlineOut
+         * @description A GN division's outline and those of the other divisions in its DS division, for A14's map.
+         *     Rings are [longitude, latitude] pairs; bounds are west, south, east, north.
+         */
+        OutlineOut: {
+            /** Gncode */
+            gnCode: string;
+            /** Rings */
+            rings: number[][][];
+            /** Neighbours */
+            neighbours: number[][][][];
+            /** Bounds */
+            bounds: number[];
+        };
         /** OwnProfileIn */
         OwnProfileIn: {
             /** Officehoursen */
@@ -22350,6 +22470,14 @@ export interface components {
              * @description E.164, or a Sri Lankan number such as 0771234567
              */
             phone: string;
+        };
+        /**
+         * PhoneProofOut
+         * @description Valid for 30 minutes; send it with the registration.
+         */
+        PhoneProofOut: {
+            /** Phoneproof */
+            phoneProof: string;
         };
         /** PhotoCaptionsIn */
         PhotoCaptionsIn: {
@@ -23874,6 +24002,16 @@ export interface components {
             surveyAnswers: {
                 [key: string]: string;
             };
+            /**
+             * Phoneproof
+             * @description From /v1/identity/register/phone/confirm (A13); the number becomes the recovery contact
+             */
+            phoneProof?: string | null;
+            /**
+             * Email
+             * @description Optional and unconfirmed (A13)
+             */
+            email?: string | null;
         };
         /**
          * RegistrationOut
@@ -25687,6 +25825,21 @@ export interface components {
              */
             refreshToken: string;
             member: components["schemas"]["MemberProfile"];
+        };
+        /** SignUpPhoneConfirmInput */
+        SignUpPhoneConfirmInput: {
+            /** Phone */
+            phone: string;
+            /** Code */
+            code: string;
+        };
+        /** SignUpPhoneInput */
+        SignUpPhoneInput: {
+            /**
+             * Phone
+             * @description A Sri Lankan mobile number, local (0771234567) or +94
+             */
+            phone: string;
         };
         /** SigningStatusOut */
         SigningStatusOut: {
@@ -30006,6 +30159,103 @@ export interface operations {
             };
         };
     };
+    send_sign_up_code_v1_identity_register_phone_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpPhoneInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSentOut"];
+                };
+            };
+            /** @description invalid_phone: not a Sri Lankan mobile number */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description too_many_requests, with Retry-After */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description sms_failed */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description sms_not_configured */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirm_sign_up_phone_v1_identity_register_phone_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUpPhoneConfirmInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneProofOut"];
+                };
+            };
+            /** @description invalid_code or too_many_attempts */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description phone_unavailable: another account has this number */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description invalid_phone */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     read_notices_v1_identity_notices_get: {
         parameters: {
             query?: never;
@@ -30626,6 +30876,84 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    locate_v1_geography_locate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocatedOut"];
+                };
+            };
+            /** @description not_in_area: the point is outside every GN division the app knows */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    gn_outline_v1_geography_gn_divisions__gn_code__outline_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gn_code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutlineOut"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

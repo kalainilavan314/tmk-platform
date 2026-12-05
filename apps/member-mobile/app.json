@@ -47,6 +47,14 @@
           "microphonePermission": "TMK uses the microphone only when you tap Speak instead, to turn your words into text on your phone. No recording is kept or sent."
         }
       ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "TMK uses your location once, only when you tap Suggest from my location, to fill in your GN division. It is not saved.",
+          "isAndroidBackgroundLocationEnabled": false,
+          "isIosBackgroundLocationEnabled": false
+        }
+      ],
       "expo-sharing",
       [
         "expo-camera",

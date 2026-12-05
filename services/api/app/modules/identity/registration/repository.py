@@ -192,3 +192,26 @@ def area_exists(db: Session, district: str | None, ds: str | None, gn: str | Non
     ):
         return False
     return True
+
+
+def sign_up_codes_from(db: Session, ip: str) -> int:
+    """Sign-up SMS codes asked for from this address in the last hour."""
+    return int(
+        db.scalar(
+            text(
+                """
+                SELECT count(*) FROM npm.otp
+                WHERE ip = :ip AND purpose = 'register_phone' AND created_at > now() - interval '1 hour'
+                """
+            ),
+            {"ip": ip},
+        )
+        or 0
+    )
+
+
+def save_email(db: Session, member_id: uuid.UUID, email: str) -> None:
+    db.execute(
+        text("INSERT INTO identity.member_email (member_id, email) VALUES (:id, :email)"),
+        {"id": member_id, "email": email},
+    )

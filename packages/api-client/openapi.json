@@ -3588,6 +3588,91 @@
         }
       }
     },
+    "/v1/identity/register/phone": {
+      "post": {
+        "tags": [
+          "registration"
+        ],
+        "summary": "Send Sign Up Code",
+        "description": "A13 \"Confirm by SMS code\": send a six-digit code to the number before the account exists.",
+        "operationId": "send_sign_up_code_v1_identity_register_phone_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUpPhoneInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid_phone: not a Sri Lankan mobile number"
+          },
+          "429": {
+            "description": "too_many_requests, with Retry-After"
+          },
+          "502": {
+            "description": "sms_failed"
+          },
+          "503": {
+            "description": "sms_not_configured"
+          }
+        }
+      }
+    },
+    "/v1/identity/register/phone/confirm": {
+      "post": {
+        "tags": [
+          "registration"
+        ],
+        "summary": "Confirm Sign Up Phone",
+        "description": "A13: the code from the SMS. Gives a 30-minute proof to send with the registration.",
+        "operationId": "confirm_sign_up_phone_v1_identity_register_phone_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUpPhoneConfirmInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneProofOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_code or too_many_attempts"
+          },
+          "409": {
+            "description": "phone_unavailable: another account has this number"
+          },
+          "422": {
+            "description": "invalid_phone"
+          }
+        }
+      }
+    },
     "/v1/identity/notices": {
       "get": {
         "tags": [
@@ -4340,6 +4425,98 @@
           },
           "422": {
             "description": "too_many_keys"
+          }
+        }
+      }
+    },
+    "/v1/geography/locate": {
+      "post": {
+        "tags": [
+          "geography"
+        ],
+        "summary": "Locate",
+        "description": "A14 \"Suggest from my location\": the GN division a point lies in, from the NSDI boundaries.\n\nPOST, so the point never appears in a URL or an access log; it is not stored, logged or audited.\nThe member still chooses: the app only fills in the three lists.",
+        "operationId": "locate_v1_geography_locate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocatedOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_in_area: the point is outside every GN division the app knows"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/geography/gn-divisions/{gn_code}/outline": {
+      "get": {
+        "tags": [
+          "geography"
+        ],
+        "summary": "Gn Outline",
+        "description": "The chosen GN division's outline and its DS neighbours, drawn as A14's small map.",
+        "operationId": "gn_outline_v1_geography_gn_divisions__gn_code__outline_get",
+        "parameters": [
+          {
+            "name": "gn_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 20,
+              "title": "Gn Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutlineOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
@@ -55265,6 +55442,53 @@
         ],
         "title": "LinkedReportOut"
       },
+      "LocateIn": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude"
+          }
+        },
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "title": "LocateIn",
+        "description": "A point from the phone's location, used only for this answer: never stored or logged."
+      },
+      "LocatedOut": {
+        "properties": {
+          "districtCode": {
+            "type": "string",
+            "title": "Districtcode"
+          },
+          "dsCode": {
+            "type": "string",
+            "title": "Dscode"
+          },
+          "gnCode": {
+            "type": "string",
+            "title": "Gncode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "districtCode",
+          "dsCode",
+          "gnCode"
+        ],
+        "title": "LocatedOut",
+        "description": "The district, DS and GN division the point lies in (A14 \"Suggest from my location\")."
+      },
       "LockedFieldOut": {
         "properties": {
           "field": {
@@ -61082,6 +61306,59 @@
         ],
         "title": "OutcomeIn"
       },
+      "OutlineOut": {
+        "properties": {
+          "gnCode": {
+            "type": "string",
+            "title": "Gncode"
+          },
+          "rings": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rings"
+          },
+          "neighbours": {
+            "items": {
+              "items": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Neighbours"
+          },
+          "bounds": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Bounds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gnCode",
+          "rings",
+          "neighbours",
+          "bounds"
+        ],
+        "title": "OutlineOut",
+        "description": "A GN division's outline and those of the other divisions in its DS division, for A14's map.\nRings are [longitude, latitude] pairs; bounds are west, south, east, north."
+      },
       "OwnProfileIn": {
         "properties": {
           "officeHoursEn": {
@@ -64271,6 +64548,20 @@
           "phone"
         ],
         "title": "PhoneInput"
+      },
+      "PhoneProofOut": {
+        "properties": {
+          "phoneProof": {
+            "type": "string",
+            "title": "Phoneproof"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phoneProof"
+        ],
+        "title": "PhoneProofOut",
+        "description": "Valid for 30 minutes; send it with the registration."
       },
       "PhotoCaptionsIn": {
         "properties": {
@@ -68375,6 +68666,32 @@
             "maxProperties": 30,
             "title": "Surveyanswers",
             "default": {}
+          },
+          "phoneProof": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phoneproof",
+            "description": "From /v1/identity/register/phone/confirm (A13); the number becomes the recovery contact"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Optional and unconfirmed (A13)"
           }
         },
         "type": "object",
@@ -73008,6 +73325,41 @@
         ],
         "title": "SignInResponse",
         "description": "The tokens are returned for mobile apps and the dashboard's server; browsers use the HttpOnly cookies."
+      },
+      "SignUpPhoneConfirmInput": {
+        "properties": {
+          "phone": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Phone"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone",
+          "code"
+        ],
+        "title": "SignUpPhoneConfirmInput"
+      },
+      "SignUpPhoneInput": {
+        "properties": {
+          "phone": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Phone",
+            "description": "A Sri Lankan mobile number, local (0771234567) or +94"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone"
+        ],
+        "title": "SignUpPhoneInput"
       },
       "SigningStatusOut": {
         "properties": {

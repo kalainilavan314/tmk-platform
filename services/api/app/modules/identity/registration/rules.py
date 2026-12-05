@@ -90,3 +90,24 @@ def check_area(district: str | None, ds: str | None, gn: str | None) -> list[str
     if ds and not district:
         return ["area_incomplete"]
     return []
+
+
+# [ASSUMPTION] Sign-up codes go only to Sri Lankan numbers: anyone can ask for one before an account
+# exists, and international SMS is where paid-message abuse ("SMS pumping") costs most. Members abroad
+# add their number after sign-up, signed in (/v1/identity/me/phone), where any country is accepted.
+SIGN_UP_PHONE_PREFIX = "+94"
+MAX_SIGN_UP_CODES_PER_IP_PER_HOUR = 5
+
+EMAIL_PATTERN = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
+MAX_EMAIL = 254
+
+
+def normalise_email(email: str) -> str:
+    return email.strip().lower()
+
+
+def check_email(email: str | None) -> list[str]:
+    """An optional contact address (A13); it is not confirmed, so nothing relies on it."""
+    if email is None:
+        return []
+    return [] if len(email) <= MAX_EMAIL and EMAIL_PATTERN.match(email) else ["invalid_email"]

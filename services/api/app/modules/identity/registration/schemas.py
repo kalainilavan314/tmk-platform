@@ -30,12 +30,31 @@ class RegistrationInput(CamelModel):
     gs_code: str | None = Field(default=None, max_length=20)
     referral_code: str | None = Field(default=None, max_length=20)
     survey_answers: dict[QuestionId, SurveyAnswer] = Field(default={}, max_length=30)
+    phone_proof: str | None = Field(
+        default=None, max_length=1000, description="From /v1/identity/register/phone/confirm (A13); the number becomes the recovery contact"
+    )
+    email: str | None = Field(default=None, max_length=254, description="Optional and unconfirmed (A13)")
 
     @model_validator(mode="after")
     def country_only_for_passports(self) -> Self:
         if (self.route == "passport") != (self.passport_country is not None):
             raise ValueError("passportCountry is required for passports and not allowed for NICs")
         return self
+
+
+class SignUpPhoneInput(CamelModel):
+    phone: str = Field(max_length=32, description="A Sri Lankan mobile number, local (0771234567) or +94")
+
+
+class SignUpPhoneConfirmInput(CamelModel):
+    phone: str = Field(max_length=32)
+    code: str = Field(pattern=r"^\d{6}$")
+
+
+class PhoneProofOut(CamelModel):
+    """Valid for 30 minutes; send it with the registration."""
+
+    phone_proof: str
 
 
 class RegistrationOut(CamelModel):

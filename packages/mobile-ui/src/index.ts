@@ -28,6 +28,7 @@ export { QueryView, createQueryView } from './components/QueryView';
 export { Screen } from './components/Screen';
 export { SelectField, type SelectOption } from './components/SelectField';
 export { SearchField } from './components/SearchField';
+export { CodeBoxes } from './components/CodeBoxes';
 export { SegmentedControl } from './components/SegmentedControl';
 export { StatusTag, type Tone } from './components/StatusTag';
 export { SurfaceCard } from './components/SurfaceCard';
