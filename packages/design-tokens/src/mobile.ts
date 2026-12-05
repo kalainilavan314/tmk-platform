@@ -85,8 +85,9 @@ export const colors = {
 } as const;
 
 /**
- * The identity screens (A04 to A12, A17): Figma's blue, amber and grey notice panels, the dashed photo
- * boxes, the receipt box and the dark live-selfie camera. Text colours read at 4.5:1 or more on their panels.
+ * The identity and setup screens (A04 to A18): Figma's blue, amber and grey notice panels, the dashed photo
+ * boxes, the receipt box, the dark live-selfie camera, and the gold progress of A15 and A18. Text colours
+ * read at 4.5:1 or more on their panels.
  */
 export const identityColors = {
   infoPanel: '#EBF5FD',
@@ -108,6 +109,11 @@ export const identityColors = {
   cameraTile: '#33262A',
   cameraMuted: '#B6ACAF',
   cameraGuide: '#F7BC00',
+  /** A15's answered questions and A18's finished steps; A18's empty segments sit on the red header. */
+  progressGold: '#F7BC00',
+  progressOnRed: 'rgba(214, 204, 201, 0.5)',
+  /** A18's line under "Welcome back" on the red header. */
+  heroLine: '#F1FEE9',
 } as const;
 
 /** A dark fade along a photo's lower edge, under a white caption (Home's Quick actions). */

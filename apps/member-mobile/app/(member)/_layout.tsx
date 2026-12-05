@@ -37,8 +37,9 @@ export default function MemberLayout() {
       <Stack.Screen name="card/photo" options={{ title: t('m.card.photoTitle') }} />
       <Stack.Screen name="card/sign" options={{ title: t('m.card.signTitle') }} />
       <Stack.Screen name="card/full" options={{ presentation: 'fullScreenModal', headerShown: false }} />
-      <Stack.Screen name="setup/index" options={{ title: t('m.setup.title') }} />
-      <Stack.Screen name="setup/survey" options={{ title: t('m.setup.surveyTitle') }} />
+      {/* Resume setup and the optional questions draw their own Figma headers (A18, A15). */}
+      <Stack.Screen name="setup/index" options={{ title: t('m.setup.title'), headerShown: false }} />
+      <Stack.Screen name="setup/survey" options={{ title: t('m.setup.surveyTitle'), headerShown: false }} />
       <Stack.Screen name="notifications" options={{ title: t('m.inbox.title') }} />
       <Stack.Screen name="assistant/index" options={{ title: t('m.assistant.title') }} />
       <Stack.Screen name="assistant/help" options={{ title: t('m.assistant.helpTitle') }} />

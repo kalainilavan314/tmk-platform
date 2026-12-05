@@ -15,8 +15,9 @@ export default function AuthLayout() {
       <Stack.Screen name="sign-in" options={{ title: t('m.signIn.title') }} />
       {/* Registration draws its own Figma header: the title changes with each screen (A03, A13, A14). */}
       <Stack.Screen name="register" options={{ title: t('m.register.title'), headerShown: false }} />
-      <Stack.Screen name="recover" options={{ title: t('m.recover.title') }} />
-      <Stack.Screen name="assisted-recovery" options={{ title: t('m.recover.assistedTitle') }} />
+      {/* Recovery draws its own Figma header (A16). */}
+      <Stack.Screen name="recover" options={{ title: t('m.recover.title'), headerShown: false }} />
+      <Stack.Screen name="assisted-recovery" options={{ title: t('m.recover.assistedTitle'), headerShown: false }} />
     </Stack>
   );
 }

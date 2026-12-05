@@ -49,7 +49,7 @@ export function Button({ label, onPress, variant = 'primary', busy = false, busy
   const inactive = disabled || busy;
   // Figma's unavailable main button (A05, A11): a warm grey fill with a grey label, not a faded red.
   const greyed = disabled && !busy && variant === 'primary';
-  const iconColor = ICON_COLOR[fill.text];
+  const iconColor = greyed ? identityColors.disabledText : ICON_COLOR[fill.text];
   const accessibleName = busy && busyLabel ? busyLabel : label;
   const [focused, setFocused] = useState(false);
   const glyph = busy ? <ActivityIndicator size="small" color={iconColor} /> : icon ? <Ionicons name={icon} size={iconSize.row} color={iconColor} /> : null;

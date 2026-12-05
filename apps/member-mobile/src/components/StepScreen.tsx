@@ -17,8 +17,10 @@ type Props = {
   /** Space above the panel's first block; 50 px under a progress bar, 23 px without one (A11). */
   panelTop?: number;
   onBack: () => void;
-  /** The buttons in the white strip under the cream panel. */
-  footer: ReactNode;
+  /** The buttons in the white strip under the cream panel; none on A16, whose buttons sit in the panel. */
+  footer?: ReactNode;
+  /** The filled segments' colour: red for sign-up and identity, gold for the optional questions (A15). */
+  progressColor?: string;
   /** Space between the form's blocks; Figma uses 23 to 37 px depending on the screen. */
   gap?: number;
   children: ReactNode;
@@ -27,9 +29,9 @@ type Props = {
 /**
  * The frame of the Figma sign-up and identity screens (A03 to A09, A11, A13, A14): a white header with the 45 × 41 back tile,
  * the 22 px title and its step line; a cream panel between two fine lines holding the progress bar
- * and the form in a 382 px column; the buttons fixed in a white strip at the bottom.
+ * and the form in a 382 px column; the buttons fixed in a white strip at the bottom (A15, A16 too).
  */
-export function StepScreen({ title, subtitle, steps, current, onBack, footer, gap = 28, panelTop = 50, children }: Props) {
+export function StepScreen({ title, subtitle, steps, current, onBack, footer, progressColor = colors.primary, gap = 28, panelTop = 50, children }: Props) {
   const { t } = useTranslation();
   const language = useLanguage();
   const font = (weight: 400 | 700) => ({ fontFamily: fontFamilyFor(language, weight) });
@@ -61,7 +63,7 @@ export function StepScreen({ title, subtitle, steps, current, onBack, footer, ga
             {steps > 0 ? (
               <View style={styles.progress} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 {Array.from({ length: steps }, (_, index) => (
-                  <View key={index} style={[styles.segment, index < current && styles.segmentDone]} />
+                  <View key={index} style={[styles.segment, index < current && { backgroundColor: progressColor }]} />
                 ))}
               </View>
             ) : null}
@@ -69,9 +71,11 @@ export function StepScreen({ title, subtitle, steps, current, onBack, footer, ga
           </View>
         </ScrollView>
 
-        <SafeAreaView edges={['bottom']} style={styles.footer}>
-          <View style={styles.footerColumn}>{footer}</View>
-        </SafeAreaView>
+        {footer ? (
+          <SafeAreaView edges={['bottom']} style={styles.footer}>
+            <View style={styles.footerColumn}>{footer}</View>
+          </SafeAreaView>
+        ) : null}
       </KeyboardAvoidingView>
     </View>
   );
@@ -112,7 +116,6 @@ const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: 382, alignSelf: 'center' },
   progress: { flexDirection: 'row', gap: 9 },
   segment: { flex: 1, height: 6, borderRadius: 20, backgroundColor: colors.border },
-  segmentDone: { backgroundColor: colors.primary },
   footer: { backgroundColor: colors.card, paddingHorizontal: 29, paddingTop: 22, paddingBottom: 18 },
   footerColumn: { width: '100%', maxWidth: 382, alignSelf: 'center', gap: 14 },
 });
