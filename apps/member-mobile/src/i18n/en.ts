@@ -1517,9 +1517,9 @@ export const en = {
     photoCount: 'Photos: {{count}}',
     // H06 and H09
     receiptTitle: 'Your report was received',
-    receiptBody: 'Keep this case ID to follow your report.',
-    viewMyReports: 'View my reports',
-    backHome: 'Back to Home',
+    myReport: 'My report',
+    receiptNumber: 'Receipt number',
+    visibilityShort: 'Visible to',
     nextStep: 'Next step',
     next_gn_review: 'Your GN coordinator checks the details.',
     next_add_details: 'Answer the question from your GN coordinator so the review can continue.',

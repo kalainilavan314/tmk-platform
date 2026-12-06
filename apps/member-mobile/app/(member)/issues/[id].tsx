@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { formatDate, Notice, useApiQuery, useLanguage, useLocalized, useReloadOnFocus } from '@my-people/mobile-ui';
+import { Button, formatDate, Notice, useApiQuery, useLanguage, useLocalized, useReloadOnFocus } from '@my-people/mobile-ui';
 
 import { StepScreen } from '@/components/StepScreen';
 import { Label } from '@/features/identity/parts';
@@ -17,17 +17,18 @@ import { IssueStepper } from '@/features/issues/IssueStepper';
 import { MyAdditions } from '@/features/issues/MyAdditions';
 import { MyReportSection } from '@/features/issues/MyReportSection';
 import { PublicIssueSection } from '@/features/issues/PublicIssueSection';
-import { ReceiptBanner } from '@/features/issues/ReceiptBanner';
 import { shareText } from '@/features/referrals/copyOrShare';
 import { api } from '@/lib/api';
 
 /**
- * H06 Local issue, as Figma draws it: the summary card under its pink cover and status pill, the
- * four-stage progress card and the follow line. The reporter sees the same top with "Your report"
- * under the title, then their own report (H09); others see the moderated public summary only
- * (BR-032). Everyone sees the case ID, who holds it and the stepper (OD-13). Anyone who added
- * information sees where it stands and may appeal a rejection once (D12). With receipt=1 it opens
- * as the receipt (FR-RPT-014).
+ * One screen for H06 Local issue and H09 My report and progress, as Figma draws them. Members in the
+ * area see the summary card under its pink cover and status pill, the four-stage stepper and the
+ * follow line, and only the moderated public summary (BR-032). The reporter sees "My report": the
+ * receipt number, the stepper, the team's message and what they sent, with Add information at the
+ * bottom (Figma's Withdraw report is left out: the server has no way to withdraw a report yet).
+ * Everyone sees the case ID and the stepper (OD-13). Anyone who added information sees where it
+ * stands and may appeal a rejection once (D12). With receipt=1 the receipt says it was received
+ * (FR-RPT-014).
  */
 export default function IssueScreen() {
   const { t } = useTranslation();
@@ -36,9 +37,16 @@ export default function IssueScreen() {
   const issue = useApiQuery(() => api().getIssue(id), [id]);
   useReloadOnFocus(issue.reload);
   const [shared, setShared] = useState<'copied' | null>(null);
+  const [adding, setAdding] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/issues'));
 
   const data = issue.data;
+  const mine = data?.report ?? null;
+  // H09's subtitle: the category and who may see the report.
+  const reportLine = data && mine
+    ? `${t(`m.issues.category_${data.category}`)} · ${mine.visibility === 'public' ? t('m.issues.visibilityPublic') : t('m.issues.visibilityTeam')}`
+    : null;
+  const canAdd = Boolean(mine && data?.canAddInformation && data.status !== 'needs_details' && !adding);
   const summary = data?.summaryEn ? localized(data.summaryEn, data.summaryTa ?? '') : null;
   // Only the moderated public summary is ever shared, never the reporter's own words (BR-032).
   const share =
@@ -52,13 +60,14 @@ export default function IssueScreen() {
 
   return (
     <StepScreen
-      title={t('m.issues.localIssue')}
-      subtitle={data?.report ? t('m.issues.yourReport') : t('m.issues.publicSummary')}
+      title={mine ? t('m.issues.myReport') : t('m.issues.localIssue')}
+      subtitle={reportLine ?? t('m.issues.publicSummary')}
       steps={0}
       current={0}
-      panelTop={38}
-      gap={16}
+      panelTop={mine ? 32 : 38}
+      gap={mine ? 20 : 16}
       onBack={back}
+      footer={canAdd ? <Button label={t('m.issues.addInformation')} onPress={() => setAdding(true)} /> : undefined}
       action={
         share ? (
           <Pressable
@@ -73,56 +82,62 @@ export default function IssueScreen() {
       }>
       {shared === 'copied' ? <Notice tone="success">{t('m.issues.shareIssueCopied')}</Notice> : null}
       <IssuesQueryView query={issue}>
-        {(loaded) => <IssueBody issue={loaded} receipt={receipt === '1'} reload={issue.reload} />}
+        {(loaded) => (
+          <IssueBody issue={loaded} receipt={receipt === '1'} adding={adding} onAdded={() => setAdding(false)} reload={issue.reload} />
+        )}
       </IssuesQueryView>
     </StepScreen>
   );
 }
 
-function IssueBody({ issue, receipt, reload }: { issue: IssueDetail; receipt: boolean; reload: () => void }) {
+type BodyProps = { issue: IssueDetail; receipt: boolean; adding: boolean; onAdded: () => void; reload: () => void };
+
+function IssueBody({ issue, receipt, adding, onAdded, reload }: BodyProps) {
   const { t } = useTranslation();
   const language = useLanguage();
   const localized = useLocalized();
   const closingSummary = issue.closingSummaryEn ? localized(issue.closingSummaryEn, issue.closingSummaryTa ?? '') : null;
 
+  const closing =
+    issue.status === 'resolved' && closingSummary ? (
+      <View style={styles.closing}>
+        <Label size={15} weight={700} color={colors.text} header>
+          {t('m.issues.closingTitle')}
+        </Label>
+        <Label size={13} color={colors.text}>
+          {closingSummary}
+        </Label>
+        {issue.closedAt ? (
+          <Label size={13} color={colors.textMuted}>
+            {t('m.issues.closedOn', { date: formatDate(issue.closedAt, language) })}
+          </Label>
+        ) : null}
+      </View>
+    ) : issue.status === 'declined' ? (
+      <Label size={13} color={colors.textSecondary}>
+        {t('m.issues.declinedBody')}
+      </Label>
+    ) : null;
+
+  if (issue.report) {
+    return (
+      <>
+        <MyReportSection issue={issue} report={issue.report} receipt={receipt} adding={adding} onAdded={onAdded} reload={reload} />
+        {closing}
+        <MyAdditions additions={issue.myAdditions} reload={reload} />
+      </>
+    );
+  }
+
   return (
     <>
-      {receipt && issue.report ? <ReceiptBanner caseNumber={issue.caseNumber} nextStep={issue.report.nextStep} /> : null}
-
       <View style={styles.cards}>
         <SummaryCard issue={issue} />
         <IssueStepper steps={issue.steps} stage={issue.stage} status={issue.status} />
       </View>
-
       {issue.canFollow || issue.following ? <FollowIssueRow issue={issue} reload={reload} /> : null}
-
-      {issue.status === 'resolved' && closingSummary ? (
-        <View style={styles.closing}>
-          <Label size={15} weight={700} color={colors.text} header>
-            {t('m.issues.closingTitle')}
-          </Label>
-          <Label size={13} color={colors.text}>
-            {closingSummary}
-          </Label>
-          {issue.closedAt ? (
-            <Label size={13} color={colors.textMuted}>
-              {t('m.issues.closedOn', { date: formatDate(issue.closedAt, language) })}
-            </Label>
-          ) : null}
-        </View>
-      ) : null}
-      {issue.status === 'declined' ? (
-        <Label size={13} color={colors.textSecondary}>
-          {t('m.issues.declinedBody')}
-        </Label>
-      ) : null}
-
-      {issue.report ? (
-        <MyReportSection issue={issue} report={issue.report} receipt={receipt} reload={reload} />
-      ) : (
-        <PublicIssueSection issue={issue} reload={reload} />
-      )}
-
+      {closing}
+      <PublicIssueSection issue={issue} reload={reload} />
       <MyAdditions additions={issue.myAdditions} reload={reload} />
     </>
   );
