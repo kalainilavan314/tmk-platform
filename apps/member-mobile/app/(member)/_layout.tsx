@@ -70,7 +70,7 @@ export default function MemberLayout() {
       <Stack.Screen name="issues/report" options={{ title: t('m.issues.reportTitle') }} />
       <Stack.Screen name="issues/review" options={{ title: t('m.issues.reviewTitle') }} />
       <Stack.Screen name="issues/mine" options={{ title: t('m.issues.mineTitle') }} />
-      <Stack.Screen name="issues/[id]" options={{ title: t('m.issues.detailTitle') }} />
+      <Stack.Screen name="issues/[id]" options={{ title: t('m.issues.detailTitle'), headerShown: false }} />
       <Stack.Screen name="volunteer/index" options={{ title: t('m.volunteer.title') }} />
       <Stack.Screen name="volunteer/[id]" options={{ title: t('m.volunteer.briefingTitle') }} />
       <Stack.Screen name="volunteer/skills" options={{ title: t('m.volunteer.mySkills') }} />

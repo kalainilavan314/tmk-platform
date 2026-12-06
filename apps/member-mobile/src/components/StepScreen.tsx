@@ -23,6 +23,8 @@ type Props = {
   progressColor?: string;
   /** Space between the form's blocks; Figma uses 23 to 37 px depending on the screen. */
   gap?: number;
+  /** A 45 × 41 tile on the right of the header, such as H06's share button. */
+  action?: ReactNode;
   children: ReactNode;
 };
 
@@ -31,7 +33,7 @@ type Props = {
  * the 22 px title and its step line; a cream panel between two fine lines holding the progress bar
  * and the form in a 382 px column; the buttons fixed in a white strip at the bottom (A15, A16 too).
  */
-export function StepScreen({ title, subtitle, steps, current, onBack, footer, progressColor = colors.primary, gap = 28, panelTop = 50, children }: Props) {
+export function StepScreen({ title, subtitle, steps, current, onBack, footer, progressColor = colors.primary, gap = 28, panelTop = 50, action, children }: Props) {
   const { t } = useTranslation();
   const language = useLanguage();
   const font = (weight: 400 | 700) => ({ fontFamily: fontFamilyFor(language, weight) });
@@ -57,6 +59,7 @@ export function StepScreen({ title, subtitle, steps, current, onBack, footer, pr
             </Text>
           ) : null}
         </View>
+        {action}
       </SafeAreaView>
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', android: undefined })}>

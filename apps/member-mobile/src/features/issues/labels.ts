@@ -1,24 +1,10 @@
 import type Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 
-import type { IssueCategory, IssueStatus } from '@my-people/api-client';
+import type { IssueCategory } from '@my-people/api-client';
 import type { Tint } from '@my-people/design-tokens/mobile';
-import type { Tone } from '@my-people/mobile-ui';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
-
-/**
- * The colour of each status pill. The pill always carries the status in words too
- * (FR-RPT-003, WCAG 1.4.1); the words are m.issues.status_<status>.
- */
-export const STATUS_TONES: Record<IssueStatus, Tone> = {
-  received: 'neutral',
-  needs_details: 'pending',
-  under_review: 'pending',
-  in_progress: 'pending',
-  resolved: 'verified',
-  declined: 'error',
-};
 
 /** The icon beside each category; decorative, the category's name is always written next to it. */
 export const CATEGORY_ICONS: Record<IssueCategory, IconName> = {
