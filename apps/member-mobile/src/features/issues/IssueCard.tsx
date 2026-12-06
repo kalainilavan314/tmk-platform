@@ -1,55 +1,73 @@
 import type { IssueSummary } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDate, IconTile, StatusTag, SurfaceCard, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { formatDate, useLanguage, useLocalized } from '@my-people/mobile-ui';
 
-import { IssueStatusTag } from './IssueStatusTag';
-import { CATEGORY_ICONS, CATEGORY_TINTS } from './labels';
+import { Label } from '@/features/identity/parts';
 
-/** One issue in My area or My reports: its title, case ID, category and status; opens H06/H09. */
+import { IssueStatusPill } from './IssueStatusPill';
+import { MEMBER_STAGES } from './labels';
+
+/**
+ * One issue as Figma H05 draws it: the status pill with the category on the right, the 16 px title,
+ * the four-stage bar (red up to the current stage), then when it last changed. A resolved or declined
+ * issue shows the date it closed instead of the bar. Opens H06, or H09 for the member's own report.
+ */
 export function IssueCard({ issue }: { issue: IssueSummary }) {
   const { t } = useTranslation();
   const language = useLanguage();
   const localized = useLocalized();
   const title = localized(issue.titleEn, issue.titleTa) || t('m.issues.untitled');
   const category = t(`m.issues.category_${issue.category}`);
-  const status = t(`m.issues.status_${issue.status}`);
-  const updated = t('m.issues.updatedOn', { date: formatDate(issue.updatedAt, language) });
+  const closed = issue.status === 'resolved' || issue.status === 'declined';
+  const date = formatDate(issue.updatedAt, language);
+  const meta = [
+    closed ? t('m.issues.closedOn', { date }) : t('m.issues.updatedOn', { date }),
+    issue.mine ? t('m.issues.yourReport') : null,
+    issue.following ? t('m.issues.following') : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <SurfaceCard
+    <Pressable
       onPress={() => router.push({ pathname: '/issues/[id]', params: { id: issue.id } })}
-      accessibilityLabel={`${title}. ${category}. ${status}. ${t('m.issues.caseId')} ${issue.caseNumber}. ${updated}`}
-      accessibilityHint={t('m.issues.opensIssue')}>
-      <View style={styles.row}>
-        <IconTile icon={CATEGORY_ICONS[issue.category]} tint={CATEGORY_TINTS[issue.category]} size={40} />
-        <View style={styles.text}>
-          <AppText step="card">{title}</AppText>
-          <AppText step="secondary" tone="muted" mono>
-            {issue.caseNumber}
-          </AppText>
-          <AppText step="secondary" tone="secondary">
-            {category}
-          </AppText>
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${t(`m.issues.status_${issue.status}`)}. ${category}. ${t('m.issues.caseId')} ${issue.caseNumber}. ${meta}`}
+      accessibilityHint={t('m.issues.opensIssue')}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+      <View style={styles.top}>
+        <IssueStatusPill status={issue.status} />
+        <Label size={13} weight={500} color={colors.textMuted}>
+          {category}
+        </Label>
+      </View>
+      <Label size={16} weight={700} color={colors.text}>
+        {title}
+      </Label>
+      {!closed ? (
+        <View style={styles.bar}>
+          {MEMBER_STAGES.map((stage) => (
+            <View key={stage} style={[styles.segment, stage <= issue.stage && styles.segmentDone]} />
+          ))}
         </View>
-      </View>
-      <View style={styles.tags}>
-        <IssueStatusTag status={issue.status} />
-        {issue.mine ? <StatusTag tone="neutral" label={t('m.issues.yourReport')} /> : null}
-        {issue.following ? <StatusTag tone="neutral" label={t('m.issues.following')} /> : null}
-      </View>
-      <AppText step="caption" tone="muted">
-        {updated}
-      </AppText>
-    </SurfaceCard>
+      ) : null}
+      <Label size={13} weight={500} color={colors.textMuted} style={styles.meta}>
+        {meta}
+      </Label>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] },
-  text: { flex: 1, gap: 2 },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
+  card: { gap: 9, paddingHorizontal: 19, paddingVertical: 16, borderRadius: 15, borderWidth: 1, borderColor: identityColors.cardEdgeStrong, backgroundColor: colors.card },
+  pressed: { opacity: 0.85 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  bar: { flexDirection: 'row', gap: 9 },
+  segment: { flex: 1, height: 6, borderRadius: 20, backgroundColor: colors.border },
+  segmentDone: { backgroundColor: colors.primary },
+  meta: { marginTop: 2 },
 });

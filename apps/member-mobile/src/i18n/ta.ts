@@ -1406,6 +1406,7 @@ export const ta: AppStrings = {
     noIssues: 'உங்கள் பகுதியில் இப்போது வெளியிடப்பட்ட பிரச்சினைகள் இல்லை.',
     noProjects: 'உங்கள் பகுதியில் இன்னும் திட்டங்கள் இல்லை.',
     movedTo: 'இப்போது கட்டம் {{number}}: {{stage}}',
+    statOpen: 'திறந்த பிரச்சினைகள்', statProjects: 'திட்டங்கள்', statNewUpdates: 'புதிய தகவல்கள்',
     updatedOn: '{{date}} அன்று புதுப்பிக்கப்பட்டது',
     following: 'பின்தொடர்கிறீர்கள்',
     yourReport: 'உங்கள் முறைப்பாடு',
