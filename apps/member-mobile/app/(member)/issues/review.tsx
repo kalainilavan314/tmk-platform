@@ -1,30 +1,20 @@
 import { ApiError, type IssueReportingOptions } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Fragment, useState } from 'react';
+import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  IconTile,
-  Notice,
-  Screen,
-  SurfaceCard,
-  useApiAction,
-  useApiQuery,
-  useLocalized,
-  useMember,
-} from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { Button, Notice, useApiAction, useApiQuery, useLocalized, useMember } from '@my-people/mobile-ui';
 
+import { FieldError } from '@/components/FieldError';
+import { StepScreen } from '@/components/StepScreen';
+import { Divider, Label, TextAction, TickRow } from '@/features/identity/parts';
 import { resetDraft, updateDraft, useIssueDraft, type IssueDraft } from '@/features/issues/draft';
 import { photoUri, readPhoto } from '@/features/issues/draftPhotos';
 import { draftProblems } from '@/features/issues/draftProblems';
 import { DraftPhotoError, issueErrorMessage } from '@/features/issues/issueErrors';
 import { IssuesQueryView } from '@/features/issues/IssuesQueryView';
-import { CATEGORY_ICONS, CATEGORY_TINTS } from '@/features/issues/labels';
-import { PhotoThumb } from '@/features/issues/PhotoThumb';
 import { ReportingLocked } from '@/features/issues/ReportingLocked';
 import { VisibilityChoice } from '@/features/issues/VisibilityChoice';
 import { api } from '@/lib/api';
@@ -37,29 +27,22 @@ function editReport() {
 }
 
 /**
- * H08 Review report: every detail, and who may see it, before sending. Photos not yet on the
- * server go first and their ids are kept in the draft, so a retry never sends one twice; the
+ * H08 Review report, as Figma draws it: the first photo, the Details card with Edit, who can see
+ * the report, the "true as far as I know" tick, and Send report fixed at the bottom. Photos not yet
+ * on the server go first and their ids are kept in the draft, so a retry never sends one twice; the
  * report itself carries the draft's reference, so a retry never makes a second case (FR-RPT-013).
  * A failed send keeps the draft on the device.
  */
 export default function ReviewIssueScreen() {
-  const options = useApiQuery(() => api().getIssueReportingOptions());
-  return (
-    <Screen edges={['bottom']} maxContentWidth={720}>
-      <IssuesQueryView query={options}>
-        {(data) => (data.allowed ? <ReviewBody options={data} /> : <ReportingLocked reason={data.reason} />)}
-      </IssuesQueryView>
-    </Screen>
-  );
-}
-
-function ReviewBody({ options }: { options: IssueReportingOptions }) {
   const { t } = useTranslation();
   const member = useMember();
+  const options = useApiQuery(() => api().getIssueReportingOptions());
   const { draft } = useIssueDraft(member.id);
   // What was sent stays on screen while the receipt opens; the stored draft is already cleared.
   const [sent, setSent] = useState<IssueDraft | null>(null);
   const [photoProgress, setPhotoProgress] = useState<{ number: number; total: number } | null>(null);
+  const [declared, setDeclared] = useState(false);
+  const [askDeclare, setAskDeclare] = useState(false);
 
   const send = useApiAction(async (report: IssueDraft) => {
     const photoIds: string[] = [];
@@ -110,124 +93,175 @@ function ReviewBody({ options }: { options: IssueReportingOptions }) {
   });
 
   const shown = sent ?? draft;
-  if (!shown) {
-    return (
-      <View style={styles.loading} accessibilityRole="progressbar" accessibilityLabel={t('m.common.loading')}>
-        <ActivityIndicator color={colors.primary} />
-      </View>
-    );
-  }
-
-  if (!sent && draftProblems(shown, options.descriptionMin).length > 0) {
-    return (
-      <Notice tone="warning" title={t('m.issues.notReadyTitle')}>
-        <AppText step="secondary" tone="warning">
-          {t('m.issues.notReadyBody')}
-        </AppText>
-        <Button label={t('m.issues.editReport')} variant="secondary" icon="create-outline" onPress={editReport} />
-      </Notice>
-    );
-  }
-
+  const ready =
+    options.data?.allowed && shown && (sent !== null || draftProblems(shown, options.data.descriptionMin).length === 0);
   const busyLabel = photoProgress ? t('m.issues.sendingPhoto', photoProgress) : t('m.issues.sendingReport');
-  // A photo this device could not read is not a connection problem.
-  const offline = send.error !== null && !(send.error instanceof DraftPhotoError) && noAnswer(send.error);
+  const submit = () => {
+    if (!declared) {
+      setAskDeclare(true);
+      return;
+    }
+    if (draft) void send.run(draft);
+  };
 
   return (
-    <View style={styles.body}>
-      <AppText step="body" tone="secondary">
-        {t('m.issues.reviewIntro')}
-      </AppText>
-      <ReportSummary report={shown} options={options} />
+    <StepScreen
+      title={t('m.issues.reviewTitle')}
+      subtitle={t('m.issues.reviewSubtitle')}
+      steps={0}
+      current={0}
+      panelTop={46}
+      gap={26}
+      onBack={editReport}
+      footer={
+        ready ? (
+          <Button label={t('m.issues.sendReport')} icon="send-outline" busy={send.busy || sent !== null} busyLabel={busyLabel} onPress={submit} />
+        ) : undefined
+      }>
+      <IssuesQueryView query={options}>
+        {(data) => {
+          if (!data.allowed) return <ReportingLocked reason={data.reason} />;
+          if (!shown) {
+            return (
+              <View style={styles.loading} accessibilityRole="progressbar" accessibilityLabel={t('m.common.loading')}>
+                <ActivityIndicator color={colors.primary} />
+              </View>
+            );
+          }
+          if (!ready) {
+            return (
+              <Notice tone="warning" title={t('m.issues.notReadyTitle')}>
+                {t('m.issues.notReadyBody')}
+              </Notice>
+            );
+          }
+          return (
+            <ReviewBody
+              report={shown}
+              options={data}
+              locked={send.busy || sent !== null}
+              declared={declared}
+              onDeclare={(value) => {
+                setDeclared(value);
+                if (value) setAskDeclare(false);
+              }}
+              askDeclare={askDeclare}
+              error={send.error}
+            />
+          );
+        }}
+      </IssuesQueryView>
+    </StepScreen>
+  );
+}
 
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
+type BodyProps = {
+  report: IssueDraft;
+  options: IssueReportingOptions;
+  locked: boolean;
+  declared: boolean;
+  onDeclare: (value: boolean) => void;
+  askDeclare: boolean;
+  error: unknown;
+};
+
+function ReviewBody({ report, options, locked, declared, onDeclare, askDeclare, error }: BodyProps) {
+  const { t } = useTranslation();
+  const cover = report.photos[0] ? photoUri(report.photos[0].key) : null;
+  // A photo this device could not read is not a connection problem.
+  const offline = error !== null && error !== undefined && !(error instanceof DraftPhotoError) && noAnswer(error);
+
+  return (
+    <>
+      <View style={styles.top}>
+        {cover ? (
+          <Image source={{ uri: cover }} style={styles.cover} resizeMode="cover" accessibilityLabel={t('m.issues.photoLabel', { number: 1 })} />
+        ) : null}
+        <DetailsCard report={report} options={options} locked={locked} />
+      </View>
+
+      <View style={styles.block}>
+        <Label size={15} weight={700} color={colors.text} header>
           {t('m.issues.visibility')}
-        </AppText>
+        </Label>
         <VisibilityChoice
-          value={shown.visibility}
-          onChange={(visibility) => {
-            if (!send.busy && !sent) updateDraft((current) => ({ ...current, visibility }));
-          }}
+          value={report.visibility}
+          disabled={locked}
+          onChange={(visibility) => updateDraft((current) => ({ ...current, visibility }))}
         />
-      </SurfaceCard>
+      </View>
 
-      {send.error ? (
+      <View style={styles.declare}>
+        <TickRow checked={declared} onChange={onDeclare} disabled={locked} label={t('m.issues.trueDeclaration')} />
+        {askDeclare ? <FieldError text={t('m.issues.trueDeclarationError')} /> : null}
+      </View>
+
+      {error ? (
         offline ? (
           <Notice tone="warning">{t('m.issues.notSentOffline')}</Notice>
         ) : (
-          <Notice tone="error">{`${issueErrorMessage(t, send.error)}\n${t('m.issues.notSentKept')}`}</Notice>
+          <Notice tone="error">{`${issueErrorMessage(t, error)}\n${t('m.issues.notSentKept')}`}</Notice>
         )
       ) : null}
-
-      <Button
-        label={t('m.issues.sendReport')}
-        icon="send-outline"
-        busy={send.busy || sent !== null}
-        busyLabel={busyLabel}
-        onPress={() => {
-          if (draft) void send.run(draft);
-        }}
-      />
-      <Button label={t('m.issues.editReport')} variant="secondary" icon="create-outline" disabled={send.busy} onPress={editReport} />
-    </View>
+    </>
   );
 }
 
-/** Everything the member wrote, as the team will receive it. */
-function ReportSummary({ report, options }: { report: IssueDraft; options: IssueReportingOptions }) {
+/** Figma's Details card: each answer on a lined row, label left and answer right, then what is happening. */
+function DetailsCard({ report, options, locked }: { report: IssueDraft; options: IssueReportingOptions; locked: boolean }) {
   const { t } = useTranslation();
   const localized = useLocalized();
-  const category = report.category ?? 'other';
   const gnName = options.gnNameEn ? localized(options.gnNameEn, options.gnNameTa ?? '') : '';
-  const place =
-    report.locationKind === 'my_gn' ? t('m.issues.placeMyGnBody', { name: gnName }) : report.locationText.trim();
+  const rows = [
+    { key: 'category', label: t('m.issues.category'), value: t(`m.issues.category_${report.category ?? 'other'}`) },
+    { key: 'title', label: t('m.issues.titleLabel'), value: report.title.trim() },
+    { key: 'place', label: t('m.issues.place'), value: report.locationKind === 'my_gn' ? gnName : report.locationText.trim() },
+    {
+      key: 'photos',
+      label: t('m.issues.photos'),
+      value: report.photos.length > 0 ? t('m.issues.photoAttached', { count: report.photos.length }) : t('m.issues.noPhoto'),
+    },
+  ];
 
   return (
-    <SurfaceCard style={styles.card}>
-      <View style={styles.categoryRow}>
-        <IconTile icon={CATEGORY_ICONS[category]} tint={CATEGORY_TINTS[category]} size={40} />
-        <View style={styles.flex}>
-          <AppText step="caption" tone="muted">
-            {t('m.issues.category')}
-          </AppText>
-          <AppText step="card">{t(`m.issues.category_${category}`)}</AppText>
-        </View>
+    <View style={styles.card}>
+      <View style={styles.cardTop}>
+        <Label size={15} weight={700} color={colors.text} header style={styles.flex}>
+          {t('m.issues.details')}
+        </Label>
+        {locked ? null : <TextAction label={t('m.issues.editReport')} size={13} onPress={editReport} />}
       </View>
-      <Detail label={t('m.issues.titleLabel')} value={report.title.trim()} />
-      <Detail label={t('m.issues.place')} value={place} />
-      <Detail label={t('m.issues.descriptionLabel')} value={report.description.trim()} />
-      <View style={styles.detail}>
-        <AppText step="label">{t('m.issues.photoCount', { count: report.photos.length })}</AppText>
-        {report.photos.length > 0 ? (
-          <View style={styles.thumbs}>
-            {report.photos.map((photo, index) => (
-              <PhotoThumb key={photo.key} uri={photoUri(photo.key)} number={index + 1} uploaded={photo.photoId !== null} />
-            ))}
-          </View>
-        ) : null}
+      <View style={styles.rows}>
+        {rows.map((row, index) => (
+          <Fragment key={row.key}>
+            {index > 0 ? <Divider /> : null}
+            <View style={styles.row} accessible accessibilityLabel={`${row.label}: ${row.value}`}>
+              <Label size={15} color={colors.textMuted}>
+                {row.label}
+              </Label>
+              <Label size={15} weight={700} color={colors.text} align="right" style={styles.flex}>
+                {row.value}
+              </Label>
+            </View>
+          </Fragment>
+        ))}
+        <Label size={15} color={colors.text}>
+          {report.description.trim()}
+        </Label>
       </View>
-    </SurfaceCard>
-  );
-}
-
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.detail}>
-      <AppText step="label">{label}</AppText>
-      <AppText step="body" tone="secondary">
-        {value}
-      </AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { gap: spacing[4] },
-  card: { gap: spacing[3] },
-  loading: { paddingVertical: spacing[8], alignItems: 'center' },
-  categoryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
+  loading: { paddingVertical: 48, alignItems: 'center' },
   flex: { flex: 1 },
-  detail: { gap: 2 },
-  thumbs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[3], paddingTop: spacing[1] },
+  top: { gap: 16 },
+  cover: { width: '100%', height: 131, borderRadius: 15, backgroundColor: colors.surfaceVariant },
+  card: { gap: 10, padding: 10, borderRadius: 15, borderWidth: 1, borderColor: identityColors.cardEdgeStrong, backgroundColor: colors.card },
+  cardTop: { flexDirection: 'row', alignItems: 'center', minHeight: 24 },
+  rows: { gap: 13 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
+  block: { gap: 16 },
+  declare: { gap: 8, marginTop: -6 },
 });

@@ -68,7 +68,7 @@ export default function MemberLayout() {
       <Stack.Screen name="fund/receipt/[id]" options={{ title: t('m.fund.receiptTitle') }} />
       <Stack.Screen name="issues/index" options={{ title: t('m.issues.title'), headerShown: false }} />
       <Stack.Screen name="issues/report" options={{ title: t('m.issues.reportTitle'), headerShown: false }} />
-      <Stack.Screen name="issues/review" options={{ title: t('m.issues.reviewTitle') }} />
+      <Stack.Screen name="issues/review" options={{ title: t('m.issues.reviewTitle'), headerShown: false }} />
       <Stack.Screen name="issues/mine" options={{ title: t('m.issues.mineTitle') }} />
       <Stack.Screen name="issues/[id]" options={{ title: t('m.issues.detailTitle'), headerShown: false }} />
       <Stack.Screen name="volunteer/index" options={{ title: t('m.volunteer.title') }} />
