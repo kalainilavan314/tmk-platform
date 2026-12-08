@@ -18,7 +18,7 @@ export function OfferDecisionForm({ opportunityId, offerId, placesLeft }: { oppo
   const form = `offer-${offerId.slice(0, 8)}`;
   return (
     <form key={state?.attempt ?? 0} action={action} className="flex flex-col gap-3 border-t border-line pt-3">
-      <ActionProblems form={form} state={state} targets={VOLUNTEER_TARGETS} fields={['decision', 'meetingPointTa', 'meetingPointEn', 'reason']} />
+      <ActionProblems form={form} state={state} targets={VOLUNTEER_TARGETS} fields={['decision', 'meetingPointTa', 'meetingPointEn', 'reportAt', 'reason']} />
       <input type="hidden" name="opportunityId" value={opportunityId} />
       <input type="hidden" name="offerId" value={offerId} />
       <DecisionFields form={form} state={state} placesLeft={placesLeft} />
@@ -60,6 +60,15 @@ function DecisionFields({ form, state, placesLeft }: { form: string; state: Form
             </ActionField>
             <ActionField form={form} name="meetingPointEn" label="Meeting point in English" required state={state} targets={VOLUNTEER_TARGETS}>
               {(control) => <input {...control} lang="en" required minLength={3} maxLength={200} defaultValue={values.meetingPointEn} className={CONTROL} />}
+            </ActionField>
+            <ActionField
+              form={form}
+              name="reportAt"
+              label="Report time (Sri Lankan time, optional)"
+              hint="When the volunteer should arrive, from 12 hours before the start. Leave empty for the start time."
+              state={state}
+              targets={VOLUNTEER_TARGETS}>
+              {(control) => <input {...control} type="datetime-local" defaultValue={values.reportAt} className={CONTROL} />}
             </ActionField>
             <ActionField form={form} name="roleTa" label="Role in Tamil (optional)" hint="Leave empty to keep the opportunity’s role." state={state} targets={VOLUNTEER_TARGETS}>
               {(control) => <input {...control} lang="ta" minLength={3} maxLength={160} defaultValue={values.roleTa} className={CONTROL} />}

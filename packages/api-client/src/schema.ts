@@ -19361,6 +19361,11 @@ export interface components {
             state: "draft" | "open" | "closed" | "cancelled";
             /** Remote */
             remote: boolean;
+            /**
+             * Arealevel
+             * @description The level the opportunity is open at (platform, district, ds or gn); the level only, never the code (H11)
+             */
+            areaLevel: string;
             /** Places */
             places: number;
             /** Confirmed */
@@ -19371,6 +19376,8 @@ export interface components {
             areaKey: string;
             /** Cancelreason */
             cancelReason: string | null;
+            /** Deskphone */
+            deskPhone: string | null;
             /**
              * Createdat
              * Format: date-time
@@ -19656,6 +19663,11 @@ export interface components {
             state: "draft" | "open" | "closed" | "cancelled";
             /** Remote */
             remote: boolean;
+            /**
+             * Arealevel
+             * @description The level the opportunity is open at (platform, district, ds or gn); the level only, never the code (H11)
+             */
+            areaLevel: string;
             /** Saved */
             saved: boolean;
             myOffer: components["schemas"]["MyOfferOut"] | null;
@@ -20092,6 +20104,16 @@ export interface components {
             meetingPointEn: string | null;
             /** Meetingpointta */
             meetingPointTa: string | null;
+            /**
+             * Reportat
+             * @description When to arrive (H12); empty means the start time
+             */
+            reportAt: string | null;
+            /**
+             * Deskphone
+             * @description The team desk, only once the offer is confirmed (H12 call desk)
+             */
+            deskPhone: string | null;
             /** Decisionreason */
             decisionReason: string | null;
             /**
@@ -20549,6 +20571,8 @@ export interface components {
             roleEn: string | null;
             /** Meetingpointen */
             meetingPointEn: string | null;
+            /** Reportat */
+            reportAt: string | null;
             /** Decisionreason */
             decisionReason: string | null;
             /**
@@ -20569,6 +20593,11 @@ export interface components {
             meetingPointEn?: string | null;
             /** Meetingpointta */
             meetingPointTa?: string | null;
+            /**
+             * Reportat
+             * @description When to arrive (H12); empty means the start time
+             */
+            reportAt?: string | null;
             /** Reason */
             reason?: string | null;
         };
@@ -21055,6 +21084,11 @@ export interface components {
              * @default false
              */
             remote: boolean;
+            /**
+             * Deskphone
+             * @description The team desk confirmed volunteers may call (H12)
+             */
+            deskPhone?: string | null;
             area: components["schemas"]["AreaIn"];
         };
         /** OpportunityOut */
@@ -21111,6 +21145,11 @@ export interface components {
             state: "draft" | "open" | "closed" | "cancelled";
             /** Remote */
             remote: boolean;
+            /**
+             * Arealevel
+             * @description The level the opportunity is open at (platform, district, ds or gn); the level only, never the code (H11)
+             */
+            areaLevel: string;
         };
         /** OpportunityStateIn */
         OpportunityStateIn: {
@@ -21156,6 +21195,14 @@ export interface components {
             places?: number | null;
             /** Remote */
             remote?: boolean | null;
+            /** Deskphone */
+            deskPhone?: string | null;
+            /**
+             * Removedeskphone
+             * @description True takes the desk number off
+             * @default false
+             */
+            removeDeskPhone: boolean;
         };
         /** OutcomeIn */
         OutcomeIn: {

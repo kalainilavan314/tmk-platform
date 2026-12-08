@@ -24,7 +24,10 @@ function opportunityIdFrom(formData: FormData): string {
 }
 
 export async function createOpportunity(_previous: FormState, formData: FormData): Promise<FormState> {
-  const values = { ...valuesOf(formData, [...TEXT_FIELDS, 'startsAt', 'endsAt', 'places', 'eventId', 'area', 'remote']), skills: checked(formData, 'skills').join(',') };
+  const values = {
+    ...valuesOf(formData, [...TEXT_FIELDS, 'startsAt', 'endsAt', 'places', 'eventId', 'area', 'remote', 'deskPhone']),
+    skills: checked(formData, 'skills').join(','),
+  };
   const { input, problems } = readOpportunity(formData);
   if (!input) return incomplete(VOLUNTEER_REFUSED, problems, values);
   let id: string;
@@ -38,7 +41,7 @@ export async function createOpportunity(_previous: FormState, formData: FormData
 
 export async function updateOpportunity(_previous: FormState, formData: FormData): Promise<FormState> {
   const id = opportunityIdFrom(formData);
-  const values = valuesOf(formData, [...TEXT_FIELDS, 'startsAt', 'endsAt', 'places', 'remote']);
+  const values = valuesOf(formData, [...TEXT_FIELDS, 'startsAt', 'endsAt', 'places', 'remote', 'deskPhone']);
   const { input, problems } = readOpportunityUpdate(formData);
   if (!input) return incomplete(VOLUNTEER_REFUSED, problems, values);
   try {
@@ -67,7 +70,7 @@ export async function decideOffer(_previous: FormState, formData: FormData): Pro
   const opportunityId = opportunityIdFrom(formData);
   const offerId = uuidOrNull(formData, 'offerId');
   if (!offerId) redirect(`/volunteering/${opportunityId}`);
-  const values = valuesOf(formData, ['decision', 'meetingPointTa', 'meetingPointEn', 'roleTa', 'roleEn', 'reason']);
+  const values = valuesOf(formData, ['decision', 'meetingPointTa', 'meetingPointEn', 'roleTa', 'roleEn', 'reportAt', 'reason']);
   const { input, problems } = readOfferDecision(formData);
   if (!input) return incomplete(VOLUNTEER_REFUSED, problems, values);
   try {

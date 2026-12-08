@@ -43,6 +43,13 @@ export function OfferCard({ item, reload }: { item: VolunteerOfferItem; reload: 
         <DetailRow label={t('m.volunteer.where')} value={localized(opportunity.placeEn, opportunity.placeTa)} />
       )}
       {offer.decisionReason ? <DetailRow label={t('m.volunteer.reason')} value={offer.decisionReason} /> : null}
+      {active ? (
+        <Button
+          label={t('m.volunteer.openAssignment')}
+          icon="open-outline"
+          onPress={() => router.push({ pathname: '/volunteer/assignment/[id]', params: { id: offer.id } })}
+        />
+      ) : null}
       {eventId && active ? <EventPassLink eventId={eventId} /> : null}
       {eventId && !active ? (
         <Button

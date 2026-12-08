@@ -1,15 +1,25 @@
 """Request and response bodies for volunteering (H10 to H12, S10)."""
 
+import re
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import BeforeValidator, Field
 
 from app.core.schemas import CamelModel
 from app.modules.engagement.volunteering import repository
 from app.modules.engagement.volunteering.rules import Availability, OfferState, OpportunityState, TravelArea
 from app.modules.engagement.volunteering.service import Assignment, OfferCard, OpportunityView
+
+
+def _desk_digits(value: object) -> object:
+    # Coordinators type numbers with spaces or dashes ("021 222 3344"); only digits and a leading + are kept.
+    return re.sub(r"[\s-]", "", value) if isinstance(value, str) else value
+
+
+# H12 "call desk": a team line, 9 to 15 digits with an optional +. Never a member's personal number.
+DeskPhone = Annotated[str, BeforeValidator(_desk_digits), Field(pattern=r"^\+?[0-9]{9,15}$")]
 
 
 class SkillOut(CamelModel):
@@ -75,6 +85,7 @@ class OpportunityOut(CamelModel):
     skills: list[str]
     state: OpportunityState
     remote: bool
+    area_level: str = Field(description="The level the opportunity is open at (platform, district, ds or gn); the level only, never the code (H11)")
 
     @classmethod
     def fields(cls, o: repository.Opportunity) -> dict:  # type: ignore[type-arg]
@@ -84,7 +95,7 @@ class OpportunityOut(CamelModel):
             "description_ta": o.description_ta, "place_en": o.place_en, "place_ta": o.place_ta, "bring_en": o.bring_en,
             "bring_ta": o.bring_ta, "team_en": o.team_en, "team_ta": o.team_ta, "starts_at": o.starts_at,
             "ends_at": o.ends_at, "event_id": o.event_id, "skills": o.skills, "state": o.state,
-            "remote": o.remote,
+            "remote": o.remote, "area_level": o.area_key.split(":", 1)[0],
         }
 
 
@@ -96,13 +107,18 @@ class MyOfferOut(CamelModel):
     role_ta: str | None
     meeting_point_en: str | None
     meeting_point_ta: str | None
+    report_at: datetime | None = Field(description="When to arrive (H12); empty means the start time")
+    desk_phone: str | None = Field(description="The team desk, only once the offer is confirmed (H12 call desk)")
     decision_reason: str | None
     created_at: datetime
     updated_at: datetime
 
     @classmethod
-    def build(cls, offer: repository.Offer) -> "MyOfferOut":
+    def build(cls, offer: repository.Offer, desk_phone: str | None = None) -> "MyOfferOut":
         return cls(
+            report_at=offer.report_at,
+            # The desk number reaches a volunteer only after a coordinator confirmed them.
+            desk_phone=desk_phone if offer.state == "confirmed" else None,
             id=offer.id, offer_ref=offer.offer_ref, state=offer.state,  # type: ignore[arg-type]
             role_en=offer.role_en, role_ta=offer.role_ta, meeting_point_en=offer.meeting_point_en,
             meeting_point_ta=offer.meeting_point_ta, decision_reason=offer.decision_reason,
@@ -119,7 +135,7 @@ class MemberOpportunityOut(OpportunityOut):
         return cls(
             **OpportunityOut.fields(view.opportunity),
             saved=view.saved,
-            my_offer=MyOfferOut.build(view.my_offer) if view.my_offer else None,
+            my_offer=MyOfferOut.build(view.my_offer, view.opportunity.desk_phone) if view.my_offer else None,
         )
 
 
@@ -162,7 +178,7 @@ class VolunteerOfferItemOut(CamelModel):
     @classmethod
     def build(cls, item: Assignment) -> "VolunteerOfferItemOut":
         return cls(
-            offer=MyOfferOut.build(item.offer),
+            offer=MyOfferOut.build(item.offer, item.opportunity.desk_phone),
             opportunity=OpportunityOut(**OpportunityOut.fields(item.opportunity)),
             history=[OfferHistoryOut(from_state=e.from_state, to_state=e.to_state, reason=e.reason, occurred_at=e.occurred_at)
                      for e in item.history],
@@ -203,6 +219,7 @@ class OpportunityIn(CamelModel):
     skills: list[str] = Field(default_factory=list, max_length=10)
     places: int = Field(ge=1, le=500)
     remote: bool = Field(default=False, description="Done from anywhere, e.g. translation (FR-DSP-003)")
+    desk_phone: DeskPhone | None = Field(default=None, description="The team desk confirmed volunteers may call (H12)")
     area: AreaIn
 
 
@@ -223,6 +240,8 @@ class OpportunityUpdateIn(CamelModel):
     ends_at: datetime | None = None
     places: int | None = Field(default=None, ge=1, le=500)
     remote: bool | None = None
+    desk_phone: DeskPhone | None = None
+    remove_desk_phone: bool = Field(default=False, description="True takes the desk number off")
 
 
 class OpportunityStateIn(CamelModel):
@@ -236,13 +255,14 @@ class ManagedOpportunityOut(OpportunityOut):
     waiting: int
     area_key: str
     cancel_reason: str | None
+    desk_phone: str | None
     created_at: datetime
 
     @classmethod
     def build(cls, o: repository.Opportunity) -> "ManagedOpportunityOut":
         return cls(
             **OpportunityOut.fields(o), places=o.places, confirmed=o.confirmed, waiting=o.waiting, area_key=o.area_key,
-            cancel_reason=o.cancel_reason, created_at=o.created_at,
+            cancel_reason=o.cancel_reason, desk_phone=o.desk_phone, created_at=o.created_at,
         )
 
 
@@ -259,6 +279,7 @@ class OfferCardOut(CamelModel):
     travel_area: str | None
     role_en: str | None
     meeting_point_en: str | None
+    report_at: datetime | None
     decision_reason: str | None
     created_at: datetime
 
@@ -270,7 +291,8 @@ class OfferCardOut(CamelModel):
             volunteer_name=offer.volunteer_name, member_code=offer.member_code,
             skills=profile.skills if profile else None, availability=profile.availability if profile else None,
             travel_area=profile.travel_area if profile else None, role_en=offer.role_en,
-            meeting_point_en=offer.meeting_point_en, decision_reason=offer.decision_reason, created_at=offer.created_at,
+            meeting_point_en=offer.meeting_point_en, report_at=offer.report_at, decision_reason=offer.decision_reason,
+            created_at=offer.created_at,
         )
 
 
@@ -280,6 +302,7 @@ class OfferDecisionIn(CamelModel):
     role_ta: str | None = Field(default=None, min_length=3, max_length=160)
     meeting_point_en: str | None = Field(default=None, min_length=3, max_length=200)
     meeting_point_ta: str | None = Field(default=None, min_length=3, max_length=300)
+    report_at: datetime | None = Field(default=None, description="When to arrive (H12); empty means the start time")
     reason: str | None = Field(default=None, max_length=500)
 
 

@@ -1,11 +1,13 @@
 """Volunteering (BRD H10 to H12, S10, FR-VOL-001 to 008) against a real database."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 from sqlalchemy import text
 
 from app.modules.engagement.volunteering import rules
+from app.modules.engagement.volunteering import service as volunteering
 
 
 @pytest.fixture
@@ -99,6 +101,7 @@ def test_an_offer_is_confirmed_with_a_role_and_meeting_point(client, auth, membe
 
     assert [o["id"] for o in listed] == [opportunity["id"]]
     assert all(listed[0][key] for key in ("startsAt", "placeEn", "roleEn", "bringEn", "teamEn"))  # FR-VOL-004
+    assert listed[0]["areaLevel"] == "ds"  # H11 "Within your DS division": the level only, never the code
     assert offered.status_code == 201 and offered.json()["state"] == "offered" and offered.json()["offerRef"].startswith("VF-")
     assert again.json()["detail"]["problems"] == ["already_offered"]
     assert cards[0]["volunteerName"] and "phone" not in cards[0]
@@ -114,6 +117,38 @@ def test_an_offer_is_confirmed_with_a_role_and_meeting_point(client, auth, membe
         "confirm": True, "meetingPointEn": "Gate", "meetingPointTa": "வாயில்",
     }, headers=auth(coordinator))
     assert full.json()["detail"]["problems"] == ["places_filled"]
+
+
+def test_a_confirmed_volunteer_gets_the_desk_the_report_time_and_one_reminder_the_evening_before(
+    client, auth, member_in, area, coordinator, db_session
+):
+    # H12: "call desk" (a team line, only once confirmed), the report time and the evening-before reminder.
+    member = member_in(area, verified=True, active=True)
+    opportunity = open_opportunity(client, auth, coordinator, area, deskPhone="021 222-3344", places=2)
+    starts = datetime.fromisoformat(opportunity["startsAt"])
+    offer_id = client.post(f"/v1/volunteering/opportunities/{opportunity['id']}/offer", headers=auth(member)).json()["id"]
+    waiting = client.get(f"/v1/volunteering/opportunities/{opportunity['id']}", headers=auth(member)).json()
+    decision = {"confirm": True, "meetingPointEn": "Main gate", "meetingPointTa": "பிரதான வாயில்"}
+    too_early = client.post(f"/v1/volunteering/manage/offers/{offer_id}/decision", headers=auth(coordinator),
+                            json={**decision, "reportAt": (starts - timedelta(hours=13)).isoformat()})
+    report_at = starts - timedelta(minutes=15)
+    confirmed = client.post(f"/v1/volunteering/manage/offers/{offer_id}/decision", headers=auth(coordinator),
+                            json={**decision, "reportAt": report_at.isoformat()})
+    mine = client.get("/v1/volunteering/assignments", headers=auth(member)).json()[0]["offer"]
+
+    assert opportunity["deskPhone"] == "0212223344"
+    assert "deskPhone" not in waiting and waiting["myOffer"]["deskPhone"] is None
+    assert too_early.json()["detail"]["problems"] == ["report_time_invalid"]
+    assert confirmed.status_code == 200
+    assert mine["deskPhone"] == "0212223344" and datetime.fromisoformat(mine["reportAt"]) == report_at
+
+    colombo = ZoneInfo("Asia/Colombo")
+    evening = datetime.combine(report_at.astimezone(colombo).date() - timedelta(days=1), time(18), colombo)
+    before = volunteering.remind(db_session, evening - timedelta(minutes=1))
+    at_six = volunteering.remind(db_session, evening)
+    again = volunteering.remind(db_session, evening + timedelta(hours=1))
+    assert (before, at_six, again) == (0, 1, 0)
+    assert notices(db_session, member, "volunteer_reminder") == 1
 
 
 def test_a_change_request_needs_a_reason_and_confirmation_and_reaches_the_coordinator(

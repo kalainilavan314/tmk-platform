@@ -109,6 +109,7 @@ async function OpportunityView({ params, searchParams }: Pick<PageProps<'/volunt
     endsAt: toSriLankaDateTimeInput(opportunity.endsAt),
     places: String(opportunity.places),
     remote: opportunity.remote ? 'yes' : '',
+    deskPhone: opportunity.deskPhone ?? '',
   };
   const waitingOffers = offers.filter((offer) => offer.state === 'offered');
   const otherOffers = offers.filter((offer) => offer.state !== 'offered');

@@ -361,6 +361,14 @@ TEMPLATES: dict[str, Template] = {
         "காரணத்தை எனது பணியில் பார்க்கவும்.",
         "volunteer_offer",
     ),
+    "volunteer_reminder": Template(
+        "events",
+        "Reminder: you are volunteering tomorrow",
+        "நினைவூட்டல்: நாளை நீங்கள் தன்னார்வப் பணியில் இருக்கிறீர்கள்",
+        "Open My assignment for the report time, the meeting point and what to bring.",
+        "வரவேண்டிய நேரம், சந்திக்கும் இடம், கொண்டுவர வேண்டியவை ஆகியவற்றை எனது பணியில் பார்க்கவும்.",
+        "volunteer_offer",
+    ),
     "volunteer_answered": Template(
         "events",
         "A coordinator has answered your message",

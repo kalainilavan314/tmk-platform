@@ -5,7 +5,7 @@ confirms or declines the offer. Coordinators never see a volunteer's phone numbe
 ranked: lists are ordered by name or time, never by how much someone has done.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Literal
 
 PERMISSION = "volunteers.manage"  # PRM-23
@@ -66,8 +66,13 @@ def check_move(current: str, target: str, reason: str | None) -> str | None:
     return None
 
 
+# H12 "Report time": no earlier than 12 hours before the start, and before the end.
+REPORT_BEFORE_START = timedelta(hours=12)
+
+
 def check_decision(*, offer_state: str, confirm: bool, confirmed: int, places: int, reason: str | None,
-                   meeting_point_en: str | None, meeting_point_ta: str | None) -> str | None:
+                   meeting_point_en: str | None, meeting_point_ta: str | None, report_at: datetime | None = None,
+                   starts_at: datetime | None = None, ends_at: datetime | None = None) -> str | None:
     if offer_state != "offered":
         return "not_awaiting_decision"
     if confirm:
@@ -75,6 +80,9 @@ def check_decision(*, offer_state: str, confirm: bool, confirmed: int, places: i
             return "places_filled"
         if not (meeting_point_en and meeting_point_en.strip() and meeting_point_ta and meeting_point_ta.strip()):
             return "meeting_point_required"
+        if report_at is not None and starts_at is not None and ends_at is not None:
+            if not (starts_at - REPORT_BEFORE_START <= report_at < ends_at):
+                return "report_time_invalid"
         return None
     return None if reason and reason.strip() else "reason_required"
 

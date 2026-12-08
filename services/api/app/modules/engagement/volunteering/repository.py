@@ -76,7 +76,8 @@ def delete_profile(db: Session, member_id: uuid.UUID) -> bool:
 _OPPORTUNITY = """
     SELECT o.id, o.opportunity_ref, o.title_en, o.title_ta, o.role_en, o.role_ta, o.description_en, o.description_ta,
            o.place_en, o.place_ta, o.bring_en, o.bring_ta, o.team_en, o.team_ta, o.starts_at, o.ends_at, o.event_id,
-           o.skills, o.places, o.remote, o.area_key, o.area_path, o.state, o.cancel_reason, o.created_by, o.created_at, o.updated_at,
+           o.skills, o.places, o.remote, o.desk_phone, o.area_key, o.area_path, o.state, o.cancel_reason, o.created_by,
+           o.created_at, o.updated_at,
            (SELECT count(*) FROM engagement.volunteer_offer f WHERE f.opportunity_id = o.id AND f.state = 'confirmed') AS confirmed,
            (SELECT count(*) FROM engagement.volunteer_offer f WHERE f.opportunity_id = o.id AND f.state = 'offered') AS waiting
     FROM engagement.volunteer_opportunity o
@@ -105,6 +106,7 @@ class Opportunity:
     skills: list[str]
     places: int
     remote: bool  # FR-DSP-003: shown as "Remote" and open to members wherever they live
+    desk_phone: str | None  # the team desk; shown to a volunteer only once confirmed (H12)
     area_key: str
     area_path: list[str]
     state: str
@@ -123,7 +125,7 @@ def _opportunity(row: Any) -> Opportunity:
 OPPORTUNITY_FIELDS = (
     "title_en", "title_ta", "role_en", "role_ta", "description_en", "description_ta", "place_en", "place_ta",
     "bring_en", "bring_ta", "team_en", "team_ta", "starts_at", "ends_at", "event_id", "skills", "places",
-    "remote",
+    "remote", "desk_phone",
 )
 
 
@@ -188,8 +190,8 @@ def managed_opportunities(db: Session, areas: list[str] | None, states: list[str
 
 _OFFER = """
     SELECT f.id, f.offer_ref, f.opportunity_id, f.member_id, f.state, f.role_en, f.role_ta, f.meeting_point_en,
-           f.meeting_point_ta, f.decided_by, f.decided_at, f.decision_reason, f.created_at, f.updated_at,
-           COALESCE(dn.display_name, m.full_name) AS volunteer_name, m.member_code
+           f.meeting_point_ta, f.report_at, f.reminded_at, f.decided_by, f.decided_at, f.decision_reason, f.created_at,
+           f.updated_at, COALESCE(dn.display_name, m.full_name) AS volunteer_name, m.member_code
     FROM engagement.volunteer_offer f JOIN npm.member m ON m.id = f.member_id
     LEFT JOIN profile.display_name dn ON dn.member_id = m.id
 """
@@ -206,6 +208,8 @@ class Offer:
     role_ta: str | None
     meeting_point_en: str | None
     meeting_point_ta: str | None
+    report_at: datetime | None
+    reminded_at: datetime | None
     decided_by: uuid.UUID | None
     decided_at: datetime | None
     decision_reason: str | None
@@ -250,7 +254,7 @@ def upsert_offer(db: Session, opportunity_id: uuid.UUID, member_id: uuid.UUID) -
             INSERT INTO engagement.volunteer_offer (opportunity_id, member_id) VALUES (:opportunity, :member)
             ON CONFLICT (opportunity_id, member_id) DO UPDATE SET state = 'offered', decided_by = NULL,
                 decided_at = NULL, decision_reason = NULL, role_en = NULL, role_ta = NULL, meeting_point_en = NULL,
-                meeting_point_ta = NULL, updated_at = clock_timestamp()
+                meeting_point_ta = NULL, report_at = NULL, reminded_at = NULL, updated_at = clock_timestamp()
             RETURNING id
             """
         ),
@@ -265,6 +269,32 @@ def set_offer_state(db: Session, offer_id: uuid.UUID, state: str, **values: Any)
         text(f"UPDATE engagement.volunteer_offer SET {assignments}, updated_at = clock_timestamp() WHERE id = :id"),
         {**columns, "id": offer_id},
     )
+
+
+# 18:00 Sri Lanka time on the day before the volunteer reports (Asia/Colombo has no daylight saving).
+_REMIND_AT = (
+    "((date_trunc('day', COALESCE(f.report_at, o.starts_at) AT TIME ZONE 'Asia/Colombo') - interval '6 hours')"
+    " AT TIME ZONE 'Asia/Colombo')"
+)
+
+
+def due_volunteer_reminders(db: Session, now: datetime) -> list[tuple[uuid.UUID, uuid.UUID]]:
+    """H12: confirmed offers whose evening-before moment has come and whose report time is still ahead,
+    not reminded yet. An offer confirmed after that moment gets no reminder: its confirmation was the notice."""
+    rows = db.execute(
+        text(f"""SELECT f.id, f.member_id FROM engagement.volunteer_offer f
+                  JOIN engagement.volunteer_opportunity o ON o.id = f.opportunity_id
+                  WHERE f.state = 'confirmed' AND f.reminded_at IS NULL AND o.state <> 'cancelled'
+                    AND COALESCE(f.report_at, o.starts_at) > :now AND {_REMIND_AT} <= :now
+                    AND f.decided_at < {_REMIND_AT}
+                  FOR UPDATE OF f SKIP LOCKED"""),
+        {"now": now},
+    )
+    return [(row.id, row.member_id) for row in rows]
+
+
+def mark_reminded(db: Session, offer_id: uuid.UUID, now: datetime) -> None:
+    db.execute(text("UPDATE engagement.volunteer_offer SET reminded_at = :now WHERE id = :id"), {"now": now, "id": offer_id})
 
 
 def record_offer_event(db: Session, offer_id: uuid.UUID, from_state: str | None, to_state: str, actor_id: uuid.UUID,

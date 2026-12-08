@@ -280,8 +280,9 @@ def offers(db: Session, staff: Staff, opportunity_id: uuid.UUID, ip: str) -> lis
 
 
 def decide_offer(db: Session, staff: Staff, offer_id: uuid.UUID, *, confirm: bool, role_en: str | None, role_ta: str | None,
-                 meeting_point_en: str | None, meeting_point_ta: str | None, reason: str | None, ip: str) -> Offer:
-    """FR-VOL-006: confirm with role and meeting point, or decline with a reason."""
+                 meeting_point_en: str | None, meeting_point_ta: str | None, reason: str | None, ip: str,
+                 report_at: datetime | None = None) -> Offer:
+    """FR-VOL-006: confirm with role, meeting point and (H12) when to report, or decline with a reason."""
     offer = repository.find_offer(db, offer_id, lock=True)
     if offer is None:
         raise NotFound()
@@ -291,7 +292,8 @@ def decide_offer(db: Session, staff: Staff, offer_id: uuid.UUID, *, confirm: boo
                area_path=_path(found.area_path))
     problem = rules.check_decision(
         offer_state=offer.state, confirm=confirm, confirmed=found.confirmed, places=found.places, reason=reason,
-        meeting_point_en=meeting_point_en, meeting_point_ta=meeting_point_ta,
+        meeting_point_en=meeting_point_en, meeting_point_ta=meeting_point_ta, report_at=report_at,
+        starts_at=found.starts_at, ends_at=found.ends_at,
     )
     if problem:
         raise VolunteerRefused(problem)
@@ -300,7 +302,7 @@ def decide_offer(db: Session, staff: Staff, offer_id: uuid.UUID, *, confirm: boo
         repository.set_offer_state(
             db, offer.id, "confirmed", role_en=(role_en or found.role_en).strip(), role_ta=(role_ta or found.role_ta).strip(),
             meeting_point_en=meeting_point_en.strip(), meeting_point_ta=meeting_point_ta.strip(),  # type: ignore[union-attr]
-            decided_by=staff.member_id, decided_at=now,
+            report_at=report_at, decided_by=staff.member_id, decided_at=now,
         )
         notifications.notify(db, offer.member_id, "volunteer_confirmed", offer.id)
     else:
@@ -314,6 +316,17 @@ def decide_offer(db: Session, staff: Staff, offer_id: uuid.UUID, *, confirm: boo
     decided = repository.find_offer(db, offer.id)
     assert decided is not None
     return decided
+
+
+def remind(db: Session, now: datetime) -> int:
+    """H12: each confirmed volunteer hears once, at 6 PM the evening before they report."""
+    sent = 0
+    for offer_id, member_id in repository.due_volunteer_reminders(db, now):
+        notifications.notify(db, member_id, "volunteer_reminder", offer_id)
+        repository.mark_reminded(db, offer_id, now)
+        sent += 1
+    db.commit()
+    return sent
 
 
 def open_contacts(db: Session, staff: Staff) -> list[Contact]:

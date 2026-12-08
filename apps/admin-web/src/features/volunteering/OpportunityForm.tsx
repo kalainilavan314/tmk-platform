@@ -48,7 +48,7 @@ export function OpportunityForm({
   const values = state?.values ?? current ?? {};
   const chosenSkills = new Set((state?.values.skills ?? '').split(',').filter(Boolean));
   const skillErrors = problemsFor(state, VOLUNTEER_TARGETS, 'skills');
-  const fields = [...TEXT_FIELDS, 'startsAt', 'endsAt', 'places', 'area', 'skills'];
+  const fields = [...TEXT_FIELDS, 'startsAt', 'endsAt', 'places', 'deskPhone', 'area', 'skills'];
 
   return (
     <form key={state?.attempt ?? 0} action={action} className="flex flex-col gap-6">
@@ -108,8 +108,18 @@ export function OpportunityForm({
             </span>
           </span>
         </label>
+        <ActionField
+          form={form}
+          name="deskPhone"
+          label="Team desk phone (optional)"
+          hint="The team desk’s number. Only volunteers you confirm see it, as “call desk”. Never a personal number."
+          state={state}
+          targets={VOLUNTEER_TARGETS}>
+          {(control) => <input {...control} type="tel" inputMode="tel" maxLength={20} defaultValue={values.deskPhone} className={CONTROL} />}
+        </ActionField>
         {editing && current ? (
           <>
+            <input type="hidden" name="deskPhoneWas" value={current.deskPhone ?? ''} />
             <input type="hidden" name="startsAtWas" value={current.startsAt ?? ''} />
             <input type="hidden" name="endsAtWas" value={current.endsAt ?? ''} />
           </>

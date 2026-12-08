@@ -67,7 +67,7 @@ export default function StaffOpportunityOffersScreen() {
               {[...items]
                 .sort((a, b) => Number(b.state === 'offered') - Number(a.state === 'offered'))
                 .map((offer) => (
-                  <OfferDecisionCard key={offer.id} offer={offer} skillName={skillName} onDecided={reload} />
+                  <OfferDecisionCard key={offer.id} offer={offer} startsAt={opportunity?.startsAt ?? null} skillName={skillName} onDecided={reload} />
                 ))}
             </View>
           )

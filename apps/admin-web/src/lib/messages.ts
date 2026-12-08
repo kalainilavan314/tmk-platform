@@ -1105,6 +1105,14 @@ const BILINGUAL_PROBLEMS: Record<string, BilingualText> = {
     ta: 'சந்திக்கும் இடத்தைத் தமிழிலும் ஆங்கிலத்திலும் எழுதவும்.',
     en: 'Write the meeting point in Tamil and English.',
   },
+  report_time_invalid: {
+    ta: 'வரவேண்டிய நேரம் தொடக்கத்துக்கு 12 மணி நேரத்துக்குள்ளும் முடிவுக்கு முன்னரும் இருக்க வேண்டும்.',
+    en: 'The report time must be within 12 hours before the start, and before the end.',
+  },
+  desk_phone_invalid: {
+    ta: 'குழு மேசை இலக்கத்தை 9 முதல் 15 இலக்கங்களாக எழுதவும்.',
+    en: 'Write the team desk number as 9 to 15 digits.',
+  },
   places_filled: {
     ta: 'எல்லா இடங்களும் நிரம்பிவிட்டன. மேலும் ஒருவரை உறுதிசெய்ய முன் இடங்களைக் கூட்டவும்.',
     en: 'Every place is filled. Add places before confirming anyone else.',

@@ -37,6 +37,8 @@ export const VOLUNTEER_TARGETS: ProblemTargets = {
   unknown_area: 'area',
   decision_required: 'decision',
   meeting_point_required: 'meetingPointTa',
+  report_time_invalid: 'reportAt',
+  desk_phone_invalid: 'deskPhone',
   reason_required: 'reason',
   answer_required: 'answer',
 };
@@ -50,6 +52,16 @@ export const OPPORTUNITY_MOVES: Readonly<Record<VolunteerOpportunityState, reado
 };
 
 type Read<T> = { input: T | null; problems: string[] };
+
+/**
+ * H12 "call desk": the team desk's number, 9 to 15 digits with an optional +, spaces and dashes
+ * dropped. Empty means none. It must be a team line, never someone's personal number.
+ */
+export function readDeskPhone(form: FormLike): { deskPhone: string | null; problems: string[] } {
+  const typed = text(form, 'deskPhone').replace(/[\s-]/g, '');
+  if (!typed) return { deskPhone: null, problems: [] };
+  return /^\+?[0-9]{9,15}$/.test(typed) ? { deskPhone: typed, problems: [] } : { deskPhone: null, problems: ['desk_phone_invalid'] };
+}
 
 function pairs(form: FormLike): { values: Record<string, string>; problems: string[] } {
   const values: Record<string, string> = {};
@@ -80,9 +92,11 @@ export function readOpportunity(form: FormLike): Read<VolunteerOpportunityInput>
   const places = wholeNumber(text(form, 'places'), 1, 500);
   const area = readArea(text(form, 'area'));
   const skills = checked(form, 'skills');
+  const desk = readDeskPhone(form);
   const problems = [
     ...written.problems,
     ...when.problems,
+    ...desk.problems,
     ...(places === null ? ['places_required'] : []),
     ...(skills.length > MAX_SKILLS ? ['too_many_skills'] : []),
     ...(area ? [] : ['area_required']),
@@ -99,6 +113,7 @@ export function readOpportunity(form: FormLike): Read<VolunteerOpportunityInput>
       skills,
       places,
       remote: text(form, 'remote') === 'yes', // FR-DSP-003: done from anywhere, shown as "Remote"
+      deskPhone: desk.deskPhone,
       area,
     },
     problems,
@@ -113,8 +128,13 @@ export function readOpportunityUpdate(form: FormLike): Read<VolunteerOpportunity
   const written = pairs(form);
   const when = times(form);
   const places = wholeNumber(text(form, 'places'), 1, 500);
-  const problems = [...written.problems, ...when.problems, ...(places === null ? ['places_required'] : [])];
+  const desk = readDeskPhone(form);
+  const problems = [...written.problems, ...when.problems, ...desk.problems, ...(places === null ? ['places_required'] : [])];
   if (problems.length > 0 || places === null) return { input: null, problems };
+  // An emptied desk number is taken off; an unchanged empty one is left alone.
+  const deskChange = desk.deskPhone
+    ? { deskPhone: desk.deskPhone, removeDeskPhone: false }
+    : { removeDeskPhone: Boolean(text(form, 'deskPhoneWas')) };
   const timesChanged = text(form, 'startsAt') !== text(form, 'startsAtWas') || text(form, 'endsAt') !== text(form, 'endsAtWas');
   return {
     input: {
@@ -122,18 +142,28 @@ export function readOpportunityUpdate(form: FormLike): Read<VolunteerOpportunity
       ...(timesChanged ? { startsAt: when.startsAt, endsAt: when.endsAt } : {}),
       places,
       remote: text(form, 'remote') === 'yes',
+      ...deskChange,
     },
     problems,
   };
 }
 
-/** S10: confirm with a meeting point in both languages (and an optional role), or decline with a reason. */
+/**
+ * S10: confirm with a meeting point in both languages, an optional role and (H12) an optional report
+ * time in Sri Lankan time (empty means the start), or decline with a reason.
+ */
 export function readOfferDecision(form: FormLike): Read<VolunteerOfferDecision> {
   const decision = text(form, 'decision');
   if (decision === 'confirm') {
     const meetingPointTa = text(form, 'meetingPointTa');
     const meetingPointEn = text(form, 'meetingPointEn');
-    if (!meetingPointTa || !meetingPointEn) return { input: null, problems: ['meeting_point_required'] };
+    const typedReport = text(form, 'reportAt');
+    const reportAt = typedReport ? colomboDateTime(typedReport) : null;
+    const problems = [
+      ...(!meetingPointTa || !meetingPointEn ? ['meeting_point_required'] : []),
+      ...(typedReport && !reportAt ? ['report_time_invalid'] : []),
+    ];
+    if (problems.length > 0) return { input: null, problems };
     return {
       input: {
         confirm: true,
@@ -141,6 +171,7 @@ export function readOfferDecision(form: FormLike): Read<VolunteerOfferDecision> 
         meetingPointEn,
         roleTa: text(form, 'roleTa') || null,
         roleEn: text(form, 'roleEn') || null,
+        reportAt,
       },
       problems: [],
     };

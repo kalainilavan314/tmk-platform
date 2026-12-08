@@ -184,7 +184,10 @@ def update_opportunity(
     opportunity_id: uuid.UUID, body: OpportunityUpdateIn, staff: Coordinator, request: Request, db: Db
 ) -> ManagedOpportunityOut:
     with _answers():
-        found = service.update_opportunity(db, staff, opportunity_id, body.model_dump(exclude_none=True), client_ip(request))
+        values = body.model_dump(exclude_none=True, exclude={"remove_desk_phone"})
+        if body.remove_desk_phone:
+            values["desk_phone"] = None
+        found = service.update_opportunity(db, staff, opportunity_id, values, client_ip(request))
     return ManagedOpportunityOut.build(found)
 
 
@@ -211,7 +214,7 @@ def decide_offer(offer_id: uuid.UUID, body: OfferDecisionIn, staff: Coordinator,
         decided = service.decide_offer(
             db, staff, offer_id, confirm=body.confirm, role_en=body.role_en, role_ta=body.role_ta,
             meeting_point_en=body.meeting_point_en, meeting_point_ta=body.meeting_point_ta, reason=body.reason,
-            ip=client_ip(request),
+            ip=client_ip(request), report_at=body.report_at,
         )
     return MyOfferOut.build(decided)
 

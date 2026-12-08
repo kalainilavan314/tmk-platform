@@ -11,7 +11,8 @@ Jobs performed per cycle:
    requests after 12 months (ENT-54, OD-39), mark
    published promises past their due date Delayed (FR-PRM-009), and tell the publishers once when
    a Delayed promise's 10 working days for an update pass without one; remind members of town
-   halls and of appointments with their representative (24 hours and 1 hour before, FR-APT-003).
+   halls and of appointments with their representative (24 hours and 1 hour before, FR-APT-003),
+   and confirmed volunteers at 6 PM the evening before they report (H12).
    Once the renewal module is on, open yearly renewal cycles, send the 30- and 7-day notices and
    lapse memberships whose 60-day grace period ended (FR-RNW-002, OD-43); remove certificate-check
    rate-limit rows older than an hour.
@@ -47,6 +48,7 @@ from app.modules.engagement.budgeting import service as budgeting
 from app.modules.engagement.blood_donors import service as blood_donors
 from app.modules.events.appointments import service as appointments
 from app.modules.engagement.field import service as field_visits
+from app.modules.engagement.volunteering import service as volunteering
 from app.modules.content.gallery import service as gallery
 from app.modules.membership.certificates import service as certificates
 from app.modules.membership.renewal import service as renewal
@@ -75,6 +77,7 @@ def run_once(db: Session, push: PushSender, now: datetime | None = None) -> dict
     promise_updates_missed = promises.escalate_missed_updates(db, moment)
     townhall_reminders = townhalls.remind(db, moment)
     appointment_reminders = appointments.remind(db, moment)
+    volunteer_reminders = volunteering.remind(db, moment)
     field_visits_purged = field_visits.purge(db, moment)
     ballots_purged = budgeting.purge_expired(db, moment)
     alerts_flagged_stale = disaster_alerts.flag_stale(db, moment)
@@ -91,6 +94,7 @@ def run_once(db: Session, push: PushSender, now: datetime | None = None) -> dict
         "promiseUpdatesMissed": promise_updates_missed,
         "townHallReminders": townhall_reminders,
         "appointmentReminders": appointment_reminders,
+        "volunteerReminders": volunteer_reminders,
         "fieldVisitsPurged": field_visits_purged,
         "ballotsPurged": ballots_purged,
         "alertsFlaggedStale": alerts_flagged_stale,

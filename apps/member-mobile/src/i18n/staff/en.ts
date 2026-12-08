@@ -169,12 +169,16 @@ export const en = {
     sendAnswer: 'Send answer',
     problems: {
       meeting_point_required: 'Give the meeting point in Tamil and English.',
+      report_time_invalid: 'The report time must be within 12 hours before the start, and before the end.',
       places_filled: 'All places are already filled.',
       reason_required: 'Give a reason for declining.',
       already_answered: 'This message was already answered.',
       not_awaiting_decision: 'This offer was already decided or withdrawn.',
       offer_closed: 'This offer is closed.',
     },
+    reportTime: 'Report time',
+    reportTimeHint: 'Like 7:45, Sri Lankan time, on the day. Leave empty for the start time.',
+    reportTimeError: 'Write the time like 7:45.',
   },
   // S05 to S07 field visits.
   fieldVisits: {

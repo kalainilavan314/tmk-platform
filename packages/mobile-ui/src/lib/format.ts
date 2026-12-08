@@ -41,6 +41,23 @@ export function formatSentAt(iso: string, language: string): string {
   return `${dayFirst(iso, language, true)}, ${time}`;
 }
 
+/** "Sun 13 Dec": the weekday, day and short month, day first, as Figma's volunteer briefing shows them (H11). */
+export function formatWeekdayDayMonth(iso: string, language: string): string {
+  const weekday = new Date(iso).toLocaleDateString(locale(language), { timeZone: TIME_ZONE, weekday: 'short' });
+  return `${weekday} ${dayFirst(iso, language, false)}`;
+}
+
+/** "8 AM", or "8:30 AM" when the time is not on the hour (H11). */
+export function formatShortTime(iso: string, language: string): string {
+  // Sri Lanka is UTC+5:30 all year (no daylight saving), so its hour starts at :30 UTC.
+  const onTheHour = (new Date(iso).getUTCMinutes() + 30) % 60 === 0;
+  return new Date(iso).toLocaleTimeString(locale(language), {
+    timeZone: TIME_ZONE,
+    hour: 'numeric',
+    ...(onTheHour ? {} : { minute: '2-digit' }),
+  });
+}
+
 export function formatTime(iso: string, language: string): string {
   return new Date(iso).toLocaleTimeString(locale(language), { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
 }

@@ -24,6 +24,20 @@ import { volunteerErrorMessage } from './volunteerErrors';
 const MEETING_MIN = 3;
 const ROLE_MIN = 3;
 
+/**
+ * H12 "Report time", typed as a clock time on the opportunity's day in Sri Lankan time ("7:45" or
+ * "07.45"); empty means the start time. Returns null for empty, undefined when it cannot be read.
+ */
+export function reportTimeOn(startsAt: string, typed: string): string | null | undefined {
+  const clean = typed.trim();
+  if (!clean) return null;
+  const match = /^(\d{1,2})[:.](\d{2})$/.exec(clean);
+  if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return undefined;
+  // en-CA writes the date as YYYY-MM-DD; Sri Lanka is +05:30 all year.
+  const day = new Date(startsAt).toLocaleDateString('en-CA', { timeZone: 'Asia/Colombo' });
+  return new Date(`${day}T${match[1].padStart(2, '0')}:${match[2]}:00+05:30`).toISOString();
+}
+
 type Mode = 'confirm' | 'decline' | null;
 
 /**
@@ -32,10 +46,13 @@ type Mode = 'confirm' | 'decline' | null;
  */
 export function OfferDecisionCard({
   offer,
+  startsAt,
   skillName,
   onDecided,
 }: {
   offer: VolunteerOfferCard;
+  /** The opportunity's start, for the report time's day; null while it loads. */
+  startsAt: string | null;
   skillName: (key: string) => string;
   onDecided: () => void;
 }) {
@@ -47,6 +64,7 @@ export function OfferDecisionCard({
   const [roleEn, setRoleEn] = useState('');
   const [roleTa, setRoleTa] = useState('');
   const [reason, setReason] = useState('');
+  const [report, setReport] = useState('');
   const [showErrors, setShowErrors] = useState(false);
   const decide = useApiAction(async (confirm: boolean) => {
     await api().decideVolunteerOffer(
@@ -58,6 +76,7 @@ export function OfferDecisionCard({
             meetingPointTa: meetingTa.trim(),
             roleEn: roleEn.trim() || null,
             roleTa: roleTa.trim() || null,
+            reportAt: startsAt ? (reportTimeOn(startsAt, report) ?? null) : null,
           }
         : { confirm: false, reason: reason.trim() },
     );
@@ -70,8 +89,9 @@ export function OfferDecisionCard({
   const roleGiven = roleEn.trim() !== '' || roleTa.trim() !== '';
   const roleIncomplete = roleGiven && (roleEn.trim().length < ROLE_MIN || roleTa.trim().length < ROLE_MIN);
   const reasonMissing = reason.trim() === '';
+  const reportUnreadable = startsAt !== null && reportTimeOn(startsAt, report) === undefined;
   const submit = (confirm: boolean) => {
-    if (confirm ? meetingMissing || roleIncomplete : reasonMissing) {
+    if (confirm ? meetingMissing || roleIncomplete || reportUnreadable : reasonMissing) {
       setShowErrors(true);
       return;
     }
@@ -110,6 +130,7 @@ export function OfferDecisionCard({
         <Line label={t('s.volunteers.travelArea')} value={t(`m.volunteer.travel_${offer.travelArea}`, { defaultValue: offer.travelArea })} />
       ) : null}
       {offer.meetingPointEn ? <Line label={t('s.volunteers.meetingPoint')} value={offer.meetingPointEn} /> : null}
+      {offer.reportAt ? <Line label={t('s.volunteers.reportTime')} value={formatDateTime(offer.reportAt, language)} /> : null}
       {offer.decisionReason ? <Line label={t('s.common.reason')} value={offer.decisionReason} /> : null}
       <AppText step="caption" tone="muted">
         {t('s.volunteers.offeredOn', { date: formatDateTime(offer.createdAt, language) })}
@@ -137,6 +158,16 @@ export function OfferDecisionCard({
             maxLength={200}
             onChangeText={setMeetingEn}
             error={showErrors && meetingEn.trim().length < MEETING_MIN ? t('s.volunteers.meetingPointError') : null}
+          />
+          <TextField
+            label={t('s.volunteers.reportTime')}
+            hint={t('s.volunteers.reportTimeHint')}
+            optional
+            value={report}
+            maxLength={5}
+            keyboardType="numbers-and-punctuation"
+            onChangeText={setReport}
+            error={showErrors && reportUnreadable ? t('s.volunteers.reportTimeError') : null}
           />
           <TextField label={t('s.volunteers.roleTa')} hint={t('s.volunteers.roleHint')} optional value={roleTa} maxLength={160} onChangeText={setRoleTa} />
           <TextField

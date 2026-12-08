@@ -56558,6 +56558,11 @@
             "type": "boolean",
             "title": "Remote"
           },
+          "areaLevel": {
+            "type": "string",
+            "title": "Arealevel",
+            "description": "The level the opportunity is open at (platform, district, ds or gn); the level only, never the code (H11)"
+          },
           "places": {
             "type": "integer",
             "title": "Places"
@@ -56584,6 +56589,17 @@
               }
             ],
             "title": "Cancelreason"
+          },
+          "deskPhone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deskphone"
           },
           "createdAt": {
             "type": "string",
@@ -56613,11 +56629,13 @@
           "skills",
           "state",
           "remote",
+          "areaLevel",
           "places",
           "confirmed",
           "waiting",
           "areaKey",
           "cancelReason",
+          "deskPhone",
           "createdAt"
         ],
         "title": "ManagedOpportunityOut"
@@ -57309,6 +57327,11 @@
             "type": "boolean",
             "title": "Remote"
           },
+          "areaLevel": {
+            "type": "string",
+            "title": "Arealevel",
+            "description": "The level the opportunity is open at (platform, district, ds or gn); the level only, never the code (H11)"
+          },
           "saved": {
             "type": "boolean",
             "title": "Saved"
@@ -57346,6 +57369,7 @@
           "skills",
           "state",
           "remote",
+          "areaLevel",
           "saved",
           "myOffer"
         ],
@@ -58560,6 +58584,31 @@
             ],
             "title": "Meetingpointta"
           },
+          "reportAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportat",
+            "description": "When to arrive (H12); empty means the start time"
+          },
+          "deskPhone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deskphone",
+            "description": "The team desk, only once the offer is confirmed (H12 call desk)"
+          },
           "decisionReason": {
             "anyOf": [
               {
@@ -58591,6 +58640,8 @@
           "roleTa",
           "meetingPointEn",
           "meetingPointTa",
+          "reportAt",
+          "deskPhone",
           "decisionReason",
           "createdAt",
           "updatedAt"
@@ -59714,6 +59765,18 @@
             ],
             "title": "Meetingpointen"
           },
+          "reportAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportat"
+          },
           "decisionReason": {
             "anyOf": [
               {
@@ -59743,6 +59806,7 @@
           "travelArea",
           "roleEn",
           "meetingPointEn",
+          "reportAt",
           "decisionReason",
           "createdAt"
         ],
@@ -59806,6 +59870,19 @@
               }
             ],
             "title": "Meetingpointta"
+          },
+          "reportAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reportat",
+            "description": "When to arrive (H12); empty means the start time"
           },
           "reason": {
             "anyOf": [
@@ -60966,6 +61043,18 @@
             "description": "Done from anywhere, e.g. translation (FR-DSP-003)",
             "default": false
           },
+          "deskPhone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deskphone",
+            "description": "The team desk confirmed volunteers may call (H12)"
+          },
           "area": {
             "$ref": "#/components/schemas/AreaIn"
           }
@@ -61092,6 +61181,11 @@
           "remote": {
             "type": "boolean",
             "title": "Remote"
+          },
+          "areaLevel": {
+            "type": "string",
+            "title": "Arealevel",
+            "description": "The level the opportunity is open at (platform, district, ds or gn); the level only, never the code (H11)"
           }
         },
         "type": "object",
@@ -61115,7 +61209,8 @@
           "eventId",
           "skills",
           "state",
-          "remote"
+          "remote",
+          "areaLevel"
         ],
         "title": "OpportunityOut"
       },
@@ -61354,6 +61449,23 @@
               }
             ],
             "title": "Remote"
+          },
+          "deskPhone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deskphone"
+          },
+          "removeDeskPhone": {
+            "type": "boolean",
+            "title": "Removedeskphone",
+            "description": "True takes the desk number off",
+            "default": false
           }
         },
         "type": "object",

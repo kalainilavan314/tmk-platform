@@ -7,6 +7,7 @@ import {
   OPPORTUNITY_STATE_LABELS,
   VOLUNTEER_TARGETS,
   byName,
+  readDeskPhone,
   readMove,
   readOfferDecision,
   readOpportunity,
@@ -100,8 +101,26 @@ test('confirming needs the meeting point in both languages; declining needs a re
     meetingPointEn: 'Main gate',
     roleTa: null,
     roleEn: null,
+    reportAt: null,
   });
   assert.equal(VOLUNTEER_TARGETS.meeting_point_required, 'meetingPointTa');
+});
+
+test('H12: the report time is read as Sri Lankan time and is optional', () => {
+  const meeting = { decision: 'confirm', meetingPointTa: 'பிரதான வாயில்', meetingPointEn: 'Main gate' };
+  assert.equal(readOfferDecision(form({ ...meeting, reportAt: '2026-12-13T07:45' })).input.reportAt, '2026-12-13T02:15:00.000Z');
+  assert.deepEqual(readOfferDecision(form({ ...meeting, reportAt: 'soon' })).problems, ['report_time_invalid']);
+  assert.equal(VOLUNTEER_TARGETS.report_time_invalid, 'reportAt');
+});
+
+test('H12: the team desk number drops spaces and dashes, and an emptied one is taken off', () => {
+  assert.deepEqual(readDeskPhone(form({ deskPhone: '021 222-3344' })), { deskPhone: '0212223344', problems: [] });
+  assert.deepEqual(readDeskPhone(form({ deskPhone: '' })), { deskPhone: null, problems: [] });
+  assert.deepEqual(readDeskPhone(form({ deskPhone: '12345' })).problems, ['desk_phone_invalid']);
+  const base = { ...TEXT, places: '5', startsAt: '2026-12-01T09:00', endsAt: '2026-12-01T12:00', startsAtWas: '2026-12-01T09:00', endsAtWas: '2026-12-01T12:00' };
+  assert.equal(readOpportunityUpdate(form({ ...base, deskPhone: '', deskPhoneWas: '0212223344' })).input.removeDeskPhone, true);
+  assert.equal(readOpportunityUpdate(form({ ...base, deskPhone: '' })).input.removeDeskPhone, false);
+  assert.equal(readOpportunityUpdate(form({ ...base, deskPhone: '+94 21 222 3344' })).input.deskPhone, '+94212223344');
 });
 
 test('cancelling needs the reason everyone who offered is told; moves follow the API', () => {

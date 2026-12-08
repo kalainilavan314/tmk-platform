@@ -15,19 +15,57 @@ type Kind = VolunteerContactInput['kind'];
 
 /**
  * "Contact coordinator" and, once confirmed, "Request a change" (FR-VOL-007, 008). Both go through
- * the app, so no phone number is shown either way. A change request needs its reason and a second
- * "yes" in a dialog, so one accidental tap sends nothing; the assignment stays as it is until the
- * coordinator answers.
+ * the app, so no phone number is shown either way. The form itself is ContactForm, which H12 also
+ * opens straight from its "message" and "Request a change or cancel" buttons.
  */
 export function ContactCoordinator({ offerId, confirmed, onSent }: { offerId: string; confirmed: boolean; onSent: () => void }) {
   const { t } = useTranslation();
   const [kind, setKind] = useState<Kind | null>(null);
-  const [body, setBody] = useState('');
-  const [showError, setShowError] = useState(false);
   const [sent, setSent] = useState<Kind | null>(null);
 
-  const send = useApiAction(async (sending: Kind) => {
-    if (sending === 'change_request') {
+  if (kind) {
+    return (
+      <ContactForm
+        offerId={offerId}
+        kind={kind}
+        onCancel={() => setKind(null)}
+        onSent={() => {
+          setSent(kind);
+          setKind(null);
+          onSent();
+        }}
+      />
+    );
+  }
+  return (
+    <View style={styles.group}>
+      {sent ? <ContactSent kind={sent} /> : null}
+      <Button label={t('m.volunteer.contactCoordinator')} variant="secondary" icon="chatbubble-outline" onPress={() => setKind('message')} />
+      {confirmed ? (
+        <Button label={t('m.volunteer.requestChange')} variant="secondary" icon="swap-horizontal-outline" onPress={() => setKind('change_request')} />
+      ) : null}
+    </View>
+  );
+}
+
+/** The "sent" line after a message or change request. */
+export function ContactSent({ kind }: { kind: Kind }) {
+  const { t } = useTranslation();
+  return <Notice tone="success">{kind === 'message' ? t('m.volunteer.messageSent') : t('m.volunteer.changeSent')}</Notice>;
+}
+
+/**
+ * One message or change request to the coordinating team. A change request needs its reason and a
+ * second "yes" in a dialog, so one accidental tap sends nothing; the assignment stays as it is until
+ * the coordinator answers.
+ */
+export function ContactForm({ offerId, kind, onSent, onCancel }: { offerId: string; kind: Kind; onSent: () => void; onCancel: () => void }) {
+  const { t } = useTranslation();
+  const [body, setBody] = useState('');
+  const [showError, setShowError] = useState(false);
+
+  const send = useApiAction(async () => {
+    if (kind === 'change_request') {
       const yes = await confirmAction({
         title: t('m.volunteer.changeConfirmTitle'),
         message: t('m.volunteer.changeConfirmBody'),
@@ -36,33 +74,9 @@ export function ContactCoordinator({ offerId, confirmed, onSent }: { offerId: st
       });
       if (!yes) return;
     }
-    await api().contactVolunteerCoordinator(offerId, { kind: sending, body: body.trim(), confirmed: true });
-    setSent(sending);
-    setKind(null);
-    setBody('');
-    setShowError(false);
+    await api().contactVolunteerCoordinator(offerId, { kind, body: body.trim(), confirmed: true });
     onSent();
   });
-
-  const open = (next: Kind) => {
-    setSent(null);
-    send.clearError();
-    setKind(next);
-  };
-
-  if (!kind) {
-    return (
-      <View style={styles.group}>
-        {sent ? (
-          <Notice tone="success">{sent === 'message' ? t('m.volunteer.messageSent') : t('m.volunteer.changeSent')}</Notice>
-        ) : null}
-        <Button label={t('m.volunteer.contactCoordinator')} variant="secondary" icon="chatbubble-outline" onPress={() => open('message')} />
-        {confirmed ? (
-          <Button label={t('m.volunteer.requestChange')} variant="secondary" icon="swap-horizontal-outline" onPress={() => open('change_request')} />
-        ) : null}
-      </View>
-    );
-  }
 
   const short = body.trim().length < CONTACT_MIN;
   const change = kind === 'change_request';
@@ -71,7 +85,7 @@ export function ContactCoordinator({ offerId, confirmed, onSent }: { offerId: st
       setShowError(true);
       return;
     }
-    void send.run(kind);
+    void send.run();
   };
 
   return (
@@ -87,13 +101,8 @@ export function ContactCoordinator({ offerId, confirmed, onSent }: { offerId: st
         error={showError && short ? t('m.volunteer.contactTooShort', { min: CONTACT_MIN }) : null}
       />
       {send.error ? <Notice tone="error">{errorMessage(t, send.error, 'volunteer')}</Notice> : null}
-      <Button
-        label={change ? t('m.volunteer.sendChange') : t('m.volunteer.sendMessage')}
-        icon="send-outline"
-        busy={send.busy}
-        onPress={submit}
-      />
-      <Button label={t('m.common.cancel')} variant="quiet" disabled={send.busy} onPress={() => setKind(null)} />
+      <Button label={change ? t('m.volunteer.sendChange') : t('m.volunteer.sendMessage')} icon="send-outline" busy={send.busy} onPress={submit} />
+      <Button label={t('m.common.cancel')} variant="quiet" disabled={send.busy} onPress={onCancel} />
     </View>
   );
 }
