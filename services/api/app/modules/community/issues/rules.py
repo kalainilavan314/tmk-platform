@@ -19,9 +19,11 @@ CATEGORIES: tuple[Category, ...] = (
     "road", "water", "waste", "electricity", "agriculture", "environment", "public_facility", "other",
 )
 
-Stage = Literal["gn", "returned", "ds", "district", "regional", "executive", "implementation", "resolved", "declined", "linked"]
+Stage = Literal[
+    "gn", "returned", "ds", "district", "regional", "executive", "implementation", "resolved", "declined", "linked", "withdrawn"
+]
 OPEN_STAGES: frozenset[str] = frozenset({"gn", "returned", "ds", "district", "regional", "executive", "implementation"})
-CLOSED_STAGES: frozenset[str] = frozenset({"resolved", "declined", "linked"})
+CLOSED_STAGES: frozenset[str] = frozenset({"resolved", "declined", "linked", "withdrawn"})
 
 LocationKind = Literal["my_gn", "landmark", "text"]
 Visibility = Literal["team", "public"]
@@ -104,6 +106,7 @@ MEMBER_STAGE: dict[str, int] = {
     "implementation": 4,
     "resolved": 4,
     "declined": 3,
+    "withdrawn": 1,
 }
 # The first internal stage that reaches each member stage, for the stepper's dates.
 STAGE_ENTRIES: dict[int, tuple[str, ...]] = {
@@ -112,7 +115,7 @@ STAGE_ENTRIES: dict[int, tuple[str, ...]] = {
     4: ("implementation",),
 }
 
-MemberStatus = Literal["received", "needs_details", "under_review", "in_progress", "resolved", "declined"]
+MemberStatus = Literal["received", "needs_details", "under_review", "in_progress", "resolved", "declined", "withdrawn"]
 MEMBER_STATUS: dict[str, MemberStatus] = {
     "gn": "received",
     "returned": "needs_details",
@@ -123,6 +126,7 @@ MEMBER_STATUS: dict[str, MemberStatus] = {
     "implementation": "in_progress",
     "resolved": "resolved",
     "declined": "declined",
+    "withdrawn": "withdrawn",
 }
 
 ResponsibleTier = Literal[
@@ -197,6 +201,23 @@ def check_report(*, description: str, location_kind: str, location_text: str | N
     return problems
 
 
+# The reporter may take a report back only while it is still with the GN collector (H09).
+WITHDRAWABLE_STAGES: frozenset[str] = frozenset({"gn", "returned"})
+
+
+def check_withdraw(*, stage: str) -> str | None:
+    return None if stage in WITHDRAWABLE_STAGES else "cannot_withdraw"
+
+
+def step_note(member_stage: int, entered: dict[str, datetime], view_stage: str) -> str | None:
+    """The internal stage that best describes a member step, for its short note on H06 and H09: the
+    stage the case is in now when that is this step, else the last one it passed through in it."""
+    if MEMBER_STAGE.get(view_stage, 1) == member_stage:
+        return view_stage
+    reached = [(at, name) for name, at in entered.items() if MEMBER_STAGE.get(name) == member_stage and name != "returned"]
+    return max(reached)[1] if reached else None
+
+
 def check_closure_response(
     *, stage: str, closed_at: datetime | None, now: datetime, already_responded: bool, resolved: bool, note: str | None
 ) -> str | None:
@@ -258,7 +279,7 @@ def next_step(stage: str, *, closed_at: datetime | None, responded: bool, now: d
         if closed_at is not None and not responded and now - closed_at <= CHALLENGE_WINDOW:
             return "rate_closure"
         return None
-    if stage == "declined":
+    if stage in ("declined", "withdrawn"):
         return None
     return {
         "gn": "gn_review",

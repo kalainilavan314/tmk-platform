@@ -36,7 +36,8 @@ export const MEMBER_STAGES = [1, 2, 3, 4] as const;
 export const LIMITS = {
   titleMin: 5,
   titleMax: 120,
-  descriptionMax: 4000,
+  // Figma's counter on H07 ("64 / 500"); the API allows more, the screen asks for a short account.
+  descriptionMax: 500,
   placeMin: 3,
   placeMax: 200,
   informationMin: 5,

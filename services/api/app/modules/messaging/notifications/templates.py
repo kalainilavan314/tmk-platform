@@ -311,6 +311,14 @@ TEMPLATES: dict[str, Template] = {
         "தொடர விவகாரக் கோப்பைத் திறக்கவும்.",
         "case",
     ),
+    "case_withdrawn": Template(
+        "review",
+        "A reporter has withdrawn their report",
+        "முறைப்பாட்டாளர் தமது முறைப்பாட்டை மீளப் பெற்றுள்ளார்",
+        "The case is closed. Open the case file to see its history.",
+        "விவகாரம் மூடப்பட்டது. அதன் வரலாற்றைப் பார்க்க விவகாரக் கோப்பைத் திறக்கவும்.",
+        "case",
+    ),
     "case_challenged": Template(
         "review",
         "A case closure has been challenged",

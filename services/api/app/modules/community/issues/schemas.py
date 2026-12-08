@@ -16,6 +16,7 @@ class ReportingOptionsOut(CamelModel):
     allowed: bool = Field(description="Only Verified and Active members report (FR-RPT-017)")
     reason: str | None = Field(description="identity_not_verified or membership_not_active when not allowed")
     has_area: bool = Field(description="The member's profile names a GN division, which every report needs (W03)")
+    gn_code: str | None = Field(description="Their own GN division, for H07's outline map; the member's own data only")
     gn_name_en: str | None
     gn_name_ta: str | None
     categories: list[Category]
@@ -28,6 +29,7 @@ class ReportingOptionsOut(CamelModel):
             allowed=options.allowed,
             reason=options.reason,
             has_area=options.has_area,
+            gn_code=options.gn_code,
             gn_name_en=options.gn_name_en,
             gn_name_ta=options.gn_name_ta,
             categories=list(rules.CATEGORIES),
@@ -56,6 +58,9 @@ class IssueReportIn(CamelModel):
 class IssueStepOut(CamelModel):
     stage: int = Field(description="1 Reported, 2 Verified, 3 Decision, 4 Action and closure")
     reached_at: datetime | None
+    note: str | None = Field(
+        description="The internal stage behind the step's short note (for example ds, implementation, withdrawn); null when not reached"
+    )
 
 
 class CommunityUpdateOut(CamelModel):
@@ -116,13 +121,14 @@ class IssueSummaryOut(CamelModel):
     updated_at: datetime
     mine: bool
     following: bool
+    followers: int = Field(description="How many members follow the issue; a count only, never who")
 
     @classmethod
     def from_view(cls, view: IssueView) -> "IssueSummaryOut":
-        return cls(**_summary_fields(view.issue, view.view_stage, view.mine, view.following))
+        return cls(**_summary_fields(view.issue, view.view_stage, view.mine, view.following, view.followers))
 
 
-def _summary_fields(issue, view_stage: str, mine: bool, following: bool) -> dict:  # type: ignore[no-untyped-def]
+def _summary_fields(issue, view_stage: str, mine: bool, following: bool, followers: int) -> dict:  # type: ignore[no-untyped-def]
     # The reporter sees their own words; everyone else only the moderator's public title.
     title_en = issue.title if mine else (issue.public_title_en or "")
     title_ta = issue.title if mine else (issue.public_title_ta or "")
@@ -138,6 +144,7 @@ def _summary_fields(issue, view_stage: str, mine: bool, following: bool) -> dict
         "updated_at": issue.updated_at,
         "mine": mine,
         "following": following,
+        "followers": followers,
     }
 
 
@@ -147,6 +154,7 @@ class IssueDetailOut(IssueSummaryOut):
     steps: list[IssueStepOut]
     can_follow: bool
     can_add_information: bool
+    can_withdraw: bool = Field(description="The reporter may still withdraw the report (H09)")
     community_updates: list[CommunityUpdateOut]
     my_additions: list[MyAdditionOut]
     closing_summary_en: str | None = Field(description="The closing report's member summary, for the reporter only (BR-032)")
@@ -184,11 +192,12 @@ class IssueDetailOut(IssueSummaryOut):
             )
         resolved = view.view_stage == "resolved"
         return cls(
-            **_summary_fields(issue, view.view_stage, view.mine, view.following),
+            **_summary_fields(issue, view.view_stage, view.mine, view.following, view.followers),
             summary_en=issue.public_summary_en if issue.public_state == "published" else None,
             summary_ta=issue.public_summary_ta if issue.public_state == "published" else None,
-            steps=[IssueStepOut(stage=stage, reached_at=at) for stage, at in view.steps],
+            steps=[IssueStepOut(stage=stage, reached_at=at, note=note) for stage, at, note in view.steps],
             can_follow=view.can_follow,
+            can_withdraw=view.can_withdraw,
             can_add_information=view.can_add_information,
             # The moderator's edited version when one was made (D12), never the words as first written.
             community_updates=[CommunityUpdateOut(body=a.public_body, created_at=a.created_at) for a in view.community_updates],
@@ -227,6 +236,7 @@ class AreaUpdateOut(CamelModel):
 
 class MyAreaOut(CamelModel):
     has_area: bool
+    gn_code: str | None = Field(default=None, description="The member's own GN division, for H05's map button")
     gn_name_en: str | None
     gn_name_ta: str | None
     updates: list[AreaUpdateOut]
@@ -238,11 +248,12 @@ class MyAreaOut(CamelModel):
         def card(issue) -> IssueSummaryOut:  # type: ignore[no-untyped-def]
             mine = issue.reporter_id == member_id
             # In the area lists everyone, the reporter too, sees the published public title.
-            fields = _summary_fields(issue, issue.stage, False, issue.id in area.following)
+            fields = _summary_fields(issue, issue.stage, False, issue.id in area.following, area.followers.get(issue.id, 0))
             return IssueSummaryOut(**{**fields, "mine": mine})
 
         return cls(
             has_area=area.has_area,
+            gn_code=area.gn_code,
             gn_name_en=area.gn_name_en,
             gn_name_ta=area.gn_name_ta,
             updates=[

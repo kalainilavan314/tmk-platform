@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, homeColors } from '@my-people/design-tokens/mobile';
+import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
 
 import { Label } from '@/features/identity/parts';
 
@@ -62,7 +62,7 @@ export function HomeShortcuts({ home }: { home: HomeView }) {
                 </View>
               ) : null}
             </View>
-            <Label size={13} weight={700} align="center">
+            <Label size={13} weight={700} color={identityColors.black} align="center" style={styles.label}>
               {shortcut.label}
             </Label>
           </Pressable>
@@ -73,8 +73,11 @@ export function HomeShortcuts({ home }: { home: HomeView }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  shortcut: { width: 80, alignItems: 'center', gap: 6 },
+  // Figma 59:156: four 63 px columns 42 apart (378 wide, narrower on small phones); a longer label
+  // ("Report issue") runs past its column, centred.
+  row: { width: '100%', maxWidth: 378, flexDirection: 'row', justifyContent: 'space-between' },
+  shortcut: { width: 63, alignItems: 'center', gap: 6 },
+  label: { width: 90 },
   pressed: { opacity: 0.75 },
   tile: { width: 55, height: 52, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   locked: { opacity: 0.55 },

@@ -473,6 +473,8 @@ def test_a_public_summary_is_published_by_a_moderator_and_shown_in_my_area(clien
     seen = client.get(f"/v1/issues/{case_id}", headers=auth(neighbour)).json()
 
     assert before["hasArea"] is True and case_id not in [i["id"] for i in before["issues"]] and hidden.status_code == 404
+    # The map button on H05 draws the member's own division.
+    assert before["gnCode"] == area.gn
     assert published.json()["publicState"] == "published"
     assert [i["titleEn"] for i in after["issues"] if i["id"] == case_id] == ["Leaking water main near the school"]
     assert seen["report"] is None and seen["canFollow"] is True
@@ -762,6 +764,65 @@ def test_the_case_history_cannot_be_rewritten(client, auth, member_in, area, tea
     with pytest.raises(Exception, match="append-only"):
         with db_session.begin_nested():
             db_session.execute(text("DELETE FROM community.case_action WHERE issue_id = :id"), {"id": case_id})
+
+
+def test_the_reporter_withdraws_a_report_only_while_it_is_with_the_gn_collector(
+    client, auth, member_in, area, team, db_session
+):
+    reporter = member_in(area, verified=True, active=True)
+    neighbour = member_in(area, verified=True, active=True)
+    first = report(client, auth, reporter).json()["id"]
+    second = report(client, auth, reporter).json()["id"]
+
+    before = client.get(f"/v1/issues/{first}", headers=auth(reporter)).json()
+    by_other = client.post(f"/v1/issues/{first}/withdraw", headers=auth(neighbour))
+    withdrawn = client.post(f"/v1/issues/{first}/withdraw", headers=auth(reporter))
+    again = client.post(f"/v1/issues/{first}/withdraw", headers=auth(reporter))
+
+    assert before["canWithdraw"] is True
+    assert by_other.status_code == 404
+    assert withdrawn.status_code == 200
+    body = withdrawn.json()
+    assert body["status"] == "withdrawn" and body["canWithdraw"] is False and body["canAddInformation"] is False
+    assert body["steps"][0]["note"] == "withdrawn" and body["report"]["nextStep"] is None
+    assert again.json()["detail"]["problems"] == ["cannot_withdraw"]
+    assert notices(db_session, team["gn"], "case_withdrawn") == 1
+    audited = db_session.scalar(
+        text("SELECT details FROM ops.audit_log WHERE action = 'issue.withdrawn' AND target_id = :id"), {"id": first}
+    )
+    assert audited == {"from_stage": "gn"}
+
+    # Once the GN collector has forwarded it, the report can no longer be taken back.
+    staff_post(client, auth, team["gn"], second, "facts", {"statement": "Leak seen", "source": "Visit"})
+    staff_post(client, auth, team["gn"], second, "forward", {
+        "locationConfirmed": True, "descriptionClear": True, "evidenceReviewed": True, "ownerId": str(team["ds"].id),
+        "note": "Seen on site", "affectedArea": AFFECTED_AREA,
+    })
+    forwarded = client.get(f"/v1/issues/{second}", headers=auth(reporter)).json()
+    assert forwarded["canWithdraw"] is False
+    assert client.post(f"/v1/issues/{second}/withdraw", headers=auth(reporter)).json()["detail"]["problems"] == [
+        "cannot_withdraw"
+    ]
+    # Each step carries the stage behind its short note; the later ones wait.
+    assert [(s["stage"], s["note"], s["reachedAt"] is not None) for s in forwarded["steps"]] == [
+        (1, "gn", True), (2, "ds", True), (3, None, False), (4, None, False),
+    ]
+
+
+def test_an_issue_shows_how_many_members_follow_it(client, auth, member_in, area, team):
+    reporter = member_in(area, verified=True, active=True)
+    neighbours = [member_in(area, verified=True, active=True) for _ in range(2)]
+    case_id = report(client, auth, reporter, visibility="public").json()["id"]
+    staff_post(client, auth, team["district"], case_id, "public-summary", SUMMARY)
+
+    for neighbour in neighbours:
+        client.put(f"/v1/issues/{case_id}/follow", json={"follow": True}, headers=auth(neighbour))
+    seen = client.get(f"/v1/issues/{case_id}", headers=auth(neighbours[0])).json()
+    area_card = [i for i in client.get("/v1/issues/area", headers=auth(neighbours[0])).json()["issues"] if i["id"] == case_id]
+
+    # The reporter follows their own report from the start, so three in all; never who they are.
+    assert seen["followers"] == 3 and area_card[0]["followers"] == 3
+    assert "followerIds" not in seen
 
 
 def test_a_report_appears_in_my_activity(client, auth, member_in, area, team):

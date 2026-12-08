@@ -32,6 +32,7 @@ export { CodeBoxes } from './components/CodeBoxes';
 export { SegmentedControl } from './components/SegmentedControl';
 export { StatusTag, type Tone } from './components/StatusTag';
 export { SurfaceCard } from './components/SurfaceCard';
+export { BareTextInput } from './components/BareTextInput';
 export { TextField } from './components/TextField';
 
 export { sessionEnded, useApiAction, useApiQuery, type Loaded } from './hooks/useApi';
@@ -39,7 +40,7 @@ export { useLanguage, useLocalized, type AppLanguage } from './hooks/useLanguage
 export { useReloadOnFocus } from './hooks/useReloadOnFocus';
 export { useRotatingCode } from './hooks/useRotatingCode';
 
-export { dateBadgeParts, formatDate, formatDateTime, formatSpan, formatTime, localHour } from './lib/format';
+export { dateBadgeParts, formatDate, formatDateTime, formatDayMonth, formatSentAt, formatSpan, formatTime, localHour } from './lib/format';
 export { confirmAction, showMessage, type ConfirmOptions } from './lib/confirm';
 export { headerOptions } from './lib/headerOptions';
 export { tabOptions } from './lib/tabOptions';

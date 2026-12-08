@@ -10,13 +10,13 @@ import {
   formatDate,
   formatDateTime,
   Notice,
-  SegmentedControl,
   useApiAction,
   useApiQuery,
   useLanguage,
   useLocalized,
 } from '@my-people/mobile-ui';
 
+import { PanelTabs } from '@/components/PanelTabs';
 import { QueryView } from '@/components/QueryView';
 import { StepScreen } from '@/components/StepScreen';
 import { SectionTitle } from '@/features/home/SectionTitle';
@@ -141,10 +141,12 @@ export default function NotificationsScreen() {
 
   return (
     <StepScreen title={t('m.inbox.title')} steps={0} current={0} panelTop={30} gap={20} onBack={back}>
-      <SegmentedControl
+      <PanelTabs
         label={t('m.inbox.title')}
         selected={view}
         onSelect={setView}
+        tabWidth={156}
+        gap={54}
         options={[
           { key: 'all', label: t('m.inbox.all') },
           { key: 'action_needed', label: actionCount > 0 ? t('m.inbox.actionNeededCount', { count: actionCount }) : t('m.inbox.actionNeeded') },
@@ -175,6 +177,7 @@ export default function NotificationsScreen() {
                 <View key={group.key} style={styles.group}>
                   <SectionTitle
                     title={t(`m.inbox.${group.key}`)}
+                    color={group.key === 'earlier' ? colors.primary : undefined}
                     action={index === 0 && data.unread > 0 ? t('m.inbox.markAllRead') : undefined}
                     onAction={() => {
                       if (!readAll.busy) void readAll.run();
@@ -222,8 +225,8 @@ function NoticeList({ items, today, onOpen }: { items: NotificationItem[]; today
                 <Ionicons name="checkmark" size={20} color={colors.successText} />
               </View>
               <View style={styles.text}>
-                {/* Figma's titles are medium; an unread one is bold so it stands out. */}
-                <Label size={15} weight={item.read ? 500 : 700} color={colors.text}>
+                {/* Figma draws every title medium and black; "unread" is still spoken first. */}
+                <Label size={15} weight={500} color={identityColors.black}>
                   {title}
                 </Label>
                 <Label size={13} color={colors.textMuted}>

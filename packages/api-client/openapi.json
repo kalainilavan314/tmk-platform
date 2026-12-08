@@ -7615,6 +7615,61 @@
         }
       }
     },
+    "/v1/issues/{issue_id}/withdraw": {
+      "post": {
+        "tags": [
+          "issues"
+        ],
+        "summary": "Withdraw Report",
+        "description": "H09 \"Withdraw report\": the reporter takes a report back while it is still with the GN collector.",
+        "operationId": "withdraw_report_v1_issues__issue_id__withdraw_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          },
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "issue_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Issue Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueDetailOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: no such issue, or not visible to this member"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/issues/{issue_id}/closure-response": {
       "post": {
         "tags": [
@@ -7716,7 +7771,8 @@
                       "implementation",
                       "resolved",
                       "declined",
-                      "linked"
+                      "linked",
+                      "withdrawn"
                     ],
                     "type": "string"
                   }
@@ -37365,7 +37421,8 @@
               "under_review",
               "in_progress",
               "resolved",
-              "declined"
+              "declined",
+              "withdrawn"
             ],
             "title": "Status"
           },
@@ -54346,7 +54403,8 @@
               "under_review",
               "in_progress",
               "resolved",
-              "declined"
+              "declined",
+              "withdrawn"
             ],
             "title": "Status"
           },
@@ -54386,6 +54444,11 @@
             "type": "boolean",
             "title": "Following"
           },
+          "followers": {
+            "type": "integer",
+            "title": "Followers",
+            "description": "How many members follow the issue; a count only, never who"
+          },
           "summaryEn": {
             "anyOf": [
               {
@@ -54422,6 +54485,11 @@
           "canAddInformation": {
             "type": "boolean",
             "title": "Canaddinformation"
+          },
+          "canWithdraw": {
+            "type": "boolean",
+            "title": "Canwithdraw",
+            "description": "The reporter may still withdraw the report (H09)"
           },
           "communityUpdates": {
             "items": {
@@ -54496,11 +54564,13 @@
           "updatedAt",
           "mine",
           "following",
+          "followers",
           "summaryEn",
           "summaryTa",
           "steps",
           "canFollow",
           "canAddInformation",
+          "canWithdraw",
           "communityUpdates",
           "myAdditions",
           "closingSummaryEn",
@@ -54637,12 +54707,25 @@
               }
             ],
             "title": "Reachedat"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "The internal stage behind the step's short note (for example ds, implementation, withdrawn); null when not reached"
           }
         },
         "type": "object",
         "required": [
           "stage",
-          "reachedAt"
+          "reachedAt",
+          "note"
         ],
         "title": "IssueStepOut"
       },
@@ -54687,7 +54770,8 @@
               "under_review",
               "in_progress",
               "resolved",
-              "declined"
+              "declined",
+              "withdrawn"
             ],
             "title": "Status"
           },
@@ -54726,6 +54810,11 @@
           "following": {
             "type": "boolean",
             "title": "Following"
+          },
+          "followers": {
+            "type": "integer",
+            "title": "Followers",
+            "description": "How many members follow the issue; a count only, never who"
           }
         },
         "type": "object",
@@ -54740,7 +54829,8 @@
           "responsibleTier",
           "updatedAt",
           "mine",
-          "following"
+          "following",
+          "followers"
         ],
         "title": "IssueSummaryOut"
       },
@@ -58127,6 +58217,18 @@
           "hasArea": {
             "type": "boolean",
             "title": "Hasarea"
+          },
+          "gnCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gncode",
+            "description": "The member's own GN division, for H05's map button"
           },
           "gnNameEn": {
             "anyOf": [
@@ -69953,6 +70055,18 @@
             "title": "Hasarea",
             "description": "The member's profile names a GN division, which every report needs (W03)"
           },
+          "gnCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gncode",
+            "description": "Their own GN division, for H07's outline map; the member's own data only"
+          },
           "gnNameEn": {
             "anyOf": [
               {
@@ -70006,6 +70120,7 @@
           "allowed",
           "reason",
           "hasArea",
+          "gnCode",
           "gnNameEn",
           "gnNameTa",
           "categories",
@@ -77547,6 +77662,17 @@
           "travelArea": {
             "type": "string",
             "title": "Travelarea"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
           }
         },
         "type": "object",
@@ -77556,7 +77682,8 @@
           "memberCode",
           "skills",
           "availability",
-          "travelArea"
+          "travelArea",
+          "notes"
         ],
         "title": "VolunteerCardOut"
       },
@@ -77628,6 +77755,19 @@
             ],
             "title": "Travelarea"
           },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes",
+            "description": "H10 \"Anything we should know?\"; shared like the rest"
+          },
           "consent": {
             "type": "boolean",
             "title": "Consent",
@@ -77674,6 +77814,17 @@
             ],
             "title": "Travelarea"
           },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
           "consentedAt": {
             "type": "string",
             "format": "date-time",
@@ -77690,6 +77841,7 @@
           "skills",
           "availability",
           "travelArea",
+          "notes",
           "consentedAt",
           "updatedAt"
         ],

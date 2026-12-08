@@ -15,6 +15,32 @@ export function formatDate(iso: string, language: string): string {
   });
 }
 
+// Figma writes the day first ("8 Nov 2026"). Browsers without Sri Lankan locale data fall back to
+// the US order ("Nov 8"), so the parts are put in Figma's order explicitly.
+function dayFirst(iso: string, language: string, withYear: boolean): string {
+  const format = new Intl.DateTimeFormat(locale(language), {
+    timeZone: TIME_ZONE,
+    day: 'numeric',
+    month: 'short',
+    ...(withYear ? { year: 'numeric' } : {}),
+  });
+  if (typeof format.formatToParts !== 'function') return format.format(new Date(iso));
+  const parts = format.formatToParts(new Date(iso));
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? '';
+  return [part('day'), part('month'), withYear ? part('year') : ''].filter(Boolean).join(' ');
+}
+
+/** "8 Nov": the day and short month, as Figma's progress steps show them (H06, H09). */
+export function formatDayMonth(iso: string, language: string): string {
+  return dayFirst(iso, language, false);
+}
+
+/** "8 Nov 2026, 9:20 AM": when a report was sent, as Figma's receipt shows it (H09). */
+export function formatSentAt(iso: string, language: string): string {
+  const time = new Date(iso).toLocaleTimeString(locale(language), { timeZone: TIME_ZONE, hour: 'numeric', minute: '2-digit' });
+  return `${dayFirst(iso, language, true)}, ${time}`;
+}
+
 export function formatTime(iso: string, language: string): string {
   return new Date(iso).toLocaleTimeString(locale(language), { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' });
 }

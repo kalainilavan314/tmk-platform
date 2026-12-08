@@ -114,6 +114,16 @@ export const identityColors = {
   progressOnRed: 'rgba(214, 204, 201, 0.5)',
   /** A18's line under "Welcome back" on the red header. */
   heroLine: '#F1FEE9',
+  /** H07's danger banner (Figma #FEE9E8). */
+  dangerPanel: '#FEE9E8',
+  /** H06's issue cover behind the status pill (Figma #FEE8E8). */
+  issueCover: '#FEE8E8',
+  /** H08's photo block when the member adds no photo (Figma #F87B7B). */
+  coverCoral: '#F87B7B',
+  /** Figma's radio ring on H08's visibility cards. */
+  radioRing: '#767676',
+  /** Figma's black text on the H07 category buttons and description, a shade darker than ink. */
+  black: '#000000',
 } as const;
 
 /**

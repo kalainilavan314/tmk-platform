@@ -61,15 +61,20 @@ def test_skills_are_saved_only_with_consent_and_shown_to_coordinators(client, au
     }, headers=auth(member))
     saved = client.put("/v1/volunteering/profile", json={
         "skills": ["teaching", "translation"], "availability": ["weekends"], "travelArea": "my_ds", "consent": True,
+        "notes": "  I can drive on Sundays.  ",
     }, headers=auth(member))
     seen = client.get("/v1/volunteering/manage/volunteers", headers=auth(coordinator)).json()
 
-    assert [s["key"] for s in listing["skills"]] == ["teaching", "it_support", "translation", "field_work", "event_logistics"]
+    assert [s["key"] for s in listing["skills"]] == [
+        "teaching", "first_aid", "driving", "cooking", "it_support", "translation", "construction", "event_logistics",
+    ]
     assert listing["profile"] is None
     assert unconsented.json()["detail"]["problems"] == ["consent_required"]
     assert saved.json()["skills"] == ["teaching", "translation"] and saved.json()["travelArea"] == "my_ds"
     mine = [card for card in seen if card["memberId"] == str(member.id)]
+    assert saved.json()["notes"] == "I can drive on Sundays."
     assert mine and mine[0]["availability"] == ["weekends"] and "phone" not in mine[0]
+    assert mine[0]["notes"] == "I can drive on Sundays."
 
     client.delete("/v1/volunteering/profile", headers=auth(member))
     after = client.get("/v1/volunteering/manage/volunteers", headers=auth(coordinator)).json()

@@ -10,6 +10,7 @@ const TITLES: Record<string, string> = {
   submitted: 'Reported by a member',
   reporter_replied: 'The reporter added the details asked for',
   challenged: 'The reporter challenged the closure',
+  withdrawn: 'The reporter withdrew the report',
   fact: 'Fact recorded',
   finding: 'Research finding recorded',
   note: 'Note',

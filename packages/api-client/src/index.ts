@@ -1546,6 +1546,9 @@ export function createApiClient({
     /** FR-RPT-006: held for moderation; the reporter's answer to a request for details reopens the GN stage. */
     addIssueInformation: (issueId: string, body: string, photoIds: string[] = []) =>
       request<IssueAddition>('POST', `/v1/issues/${encodeURIComponent(issueId)}/information`, { body, photoIds }),
+    /** H09 "Withdraw report": only while the report is with the GN collector; otherwise "issue_refused" ["cannot_withdraw"]. */
+    withdrawIssueReport: (issueId: string) =>
+      request<IssueDetail>('POST', `/v1/issues/${encodeURIComponent(issueId)}/withdraw`),
     /** FR-RPT-016: rate the closure, or challenge it (resolved: false) with a note within 30 days. */
     respondToIssueClosure: (issueId: string, input: ClosureResponseInput) =>
       request<IssueDetail>('POST', `/v1/issues/${encodeURIComponent(issueId)}/closure-response`, input),

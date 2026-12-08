@@ -138,6 +138,17 @@ def add_information(issue_id: uuid.UUID, body: AdditionIn, member: CurrentMember
     return AdditionOut(id=addition.id, state=addition.state, is_reply=addition.is_reply, created_at=addition.created_at)
 
 
+@router.post("/{issue_id}/withdraw", response_model=IssueDetailOut, responses=NOT_FOUND)
+def withdraw_report(issue_id: uuid.UUID, member: CurrentMember, request: Request, db: Db) -> IssueDetailOut:
+    """H09 "Withdraw report": the reporter takes a report back while it is still with the GN collector."""
+    try:
+        return IssueDetailOut.from_view(service.withdraw(db, member.id, issue_id, client_ip(request)))
+    except service.IssueNotFound:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="not_found") from None
+    except service.IssueRefused as error:
+        raise _refused(error) from None
+
+
 @router.post("/{issue_id}/closure-response", response_model=IssueDetailOut, responses=NOT_FOUND)
 def respond_to_closure(
     issue_id: uuid.UUID, body: ClosureResponseIn, member: CurrentMember, request: Request, db: Db

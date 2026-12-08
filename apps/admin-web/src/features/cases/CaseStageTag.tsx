@@ -5,12 +5,14 @@ const TONES = {
   resolved: 'bg-success-bg text-success',
   declined: 'bg-error-bg text-error',
   linked: 'bg-surface text-muted',
+  withdrawn: 'bg-surface text-muted',
 } as const;
 
 /** A case stage in words, Tamil first with English under it; never colour alone (WCAG 1.4.1). */
 export function CaseStageTag({ stage }: { stage: string }) {
   const label = stageLabel(stage);
-  const tone = stage === 'resolved' || stage === 'declined' || stage === 'linked' ? TONES[stage] : TONES.open;
+  const tone =
+    stage === 'resolved' || stage === 'declined' || stage === 'linked' || stage === 'withdrawn' ? TONES[stage] : TONES.open;
   return (
     <span className={`inline-flex w-fit flex-col rounded px-2 py-0.5 text-xs font-semibold leading-snug ${tone}`}>
       <span lang="ta">{label.ta}</span>

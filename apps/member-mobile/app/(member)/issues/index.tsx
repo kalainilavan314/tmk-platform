@@ -1,15 +1,17 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import type { AreaUpdate, IssueSummary, MyArea } from '@my-people/api-client';
-import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { Fragment, useEffect, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
-import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, formatDateTime, SegmentedControl, useApiQuery, useLanguage, useLocalized, useReloadOnFocus } from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { Button, formatDateTime, useApiQuery, useLanguage, useLocalized, useReloadOnFocus } from '@my-people/mobile-ui';
 
+import { PanelTabs } from '@/components/PanelTabs';
 import { StepScreen } from '@/components/StepScreen';
-import { Card, Divider, IconRow, IconTile, Label } from '@/features/identity/parts';
+import { GnOutlineMap } from '@/features/area/GnOutlineMap';
+import { Card, Label } from '@/features/identity/parts';
 import { IssueCard } from '@/features/issues/IssueCard';
 import { IssuesQueryView } from '@/features/issues/IssuesQueryView';
 import { IssueStatusPill } from '@/features/issues/IssueStatusPill';
@@ -26,9 +28,9 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * H05 My area: Issues, Projects and Updates published for the member's GN division (FR-RPT-001, 003),
- * as Figma draws it. A list only: there are no GN boundaries to draw a map from, and a made-up map
- * would pretend to know where things are, so Figma's map button is left out. Home's Local reports and
- * Area projects tiles open it on their own segment (?segment=issues or projects).
+ * exactly as Figma draws it. The map button shows the division's outline above the list (the same
+ * static map as the report form); no issue is pinned on it, since issues carry no coordinates.
+ * Home's Local reports and Area projects tiles open it on their own segment (?segment=issues or projects).
  */
 export default function MyAreaScreen() {
   const { t } = useTranslation();
@@ -37,6 +39,8 @@ export default function MyAreaScreen() {
   const area = useApiQuery(() => api().getMyArea());
   useReloadOnFocus(area.reload);
   const gnName = area.data?.gnNameEn ? localized(area.data.gnNameEn, area.data.gnNameTa ?? '') : undefined;
+  const [showMap, setShowMap] = useState(false);
+  const gnCode = area.data?.gnCode ?? null;
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   return (
@@ -46,13 +50,15 @@ export default function MyAreaScreen() {
       steps={0}
       current={0}
       panelTop={22}
-      gap={20}
+      gap={24}
       onBack={back}
+      action={gnCode ? <MapButton open={showMap} onPress={() => setShowMap((open) => !open)} /> : null}
       footer={
         area.data?.hasArea ? (
           <Button label={t('m.issues.reportConcern')} icon="add" onPress={() => router.push('/issues/report')} />
         ) : undefined
       }>
+      {showMap && gnCode ? <GnOutlineMap gnCode={gnCode} label={t('m.issues.mapLabel', { name: gnName ?? '' })} /> : null}
       <IssuesQueryView query={area}>{(data) => <AreaBody area={data} initial={segmentFrom(param)} />}</IssuesQueryView>
     </StepScreen>
   );
@@ -63,43 +69,63 @@ function AreaBody({ area, initial }: { area: MyArea; initial: Segment }) {
   const [segment, setSegment] = useState<Segment>(initial);
   useEffect(() => setSegment(initial), [initial]);
 
-  if (!area.hasArea) {
-    return (
-      <>
-        <NoAreaNotice />
-        <MoreLinks />
-      </>
-    );
-  }
+  if (!area.hasArea) return <NoAreaNotice />;
 
   const open = area.issues.filter((issue) => issue.status !== 'resolved' && issue.status !== 'declined').length;
   const recent = area.updates.filter((update) => Date.now() - new Date(update.at).getTime() < WEEK_MS).length;
 
   return (
     <>
-      <View style={styles.stats}>
-        <Stat value={open} label={t('m.issues.statOpen')} />
-        <Stat value={area.projects.length} label={t('m.issues.statProjects')} />
-        <Stat value={recent} label={t('m.issues.statNewUpdates')} />
+      <View style={styles.top}>
+        <View style={styles.stats}>
+          <Stat value={open} label={t('m.issues.statOpen')} />
+          <Stat value={area.projects.length} label={t('m.issues.statProjects')} />
+          <Stat value={recent} label={t('m.issues.statNewUpdates')} />
+        </View>
+        <PanelTabs
+          label={t('m.issues.show')}
+          selected={segment}
+          onSelect={setSegment}
+          tabWidth={98}
+          gap={39}
+          options={[
+            { key: 'issues', label: t('m.issues.segmentIssues') },
+            { key: 'projects', label: t('m.issues.segmentProjects') },
+            { key: 'updates', label: t('m.issues.segmentUpdates') },
+          ]}
+        />
       </View>
-
-      <SegmentedControl
-        label={t('m.issues.show')}
-        selected={segment}
-        onSelect={setSegment}
-        options={[
-          { key: 'issues', label: t('m.issues.segmentIssues') },
-          { key: 'projects', label: t('m.issues.segmentProjects') },
-          { key: 'updates', label: t('m.issues.segmentUpdates') },
-        ]}
-      />
 
       {segment === 'issues' ? <IssueList issues={area.issues} empty={t('m.issues.noIssues')} /> : null}
       {segment === 'projects' ? <IssueList issues={area.projects} empty={t('m.issues.noProjects')} /> : null}
       {segment === 'updates' ? <UpdateList updates={area.updates} /> : null}
-
-      <MoreLinks />
     </>
+  );
+}
+
+/** Figma 61:1528: the map mark in a 45 x 41 page-coloured tile at the header's right. */
+function MapButton({ open, onPress }: { open: boolean; onPress: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={open ? t('m.issues.hideMap') : t('m.issues.showMap')}
+      accessibilityState={{ expanded: open }}
+      hitSlop={4}
+      style={({ pressed }) => [styles.mapButton, (pressed || open) && styles.mapButtonOn]}>
+      <Svg width={20} height={19.78} viewBox="0 0 20 19.7831">
+        <Path
+          d="M6.368 2.68165L3.632 1.76865C3.33133 1.66851 3.01118 1.64125 2.69791 1.68911C2.38464 1.73698 2.08723 1.8586 1.83019 2.04396C1.57315 2.22932 1.36383 2.47311 1.21949 2.75523C1.07516 3.03736 0.999924 3.34974 1 3.66665V15.4496C0.999899 15.8696 1.13198 16.2789 1.37752 16.6195C1.62305 16.9602 1.96959 17.2149 2.368 17.3476L6.368 18.6806C6.77825 18.8173 7.22175 18.8173 7.632 18.6806L12.368 17.1026C12.7786 16.9658 13.2224 16.9658 13.633 17.1026L16.368 18.0146C16.6687 18.1148 16.9888 18.1421 17.3021 18.0942C17.6154 18.0463 17.9128 17.9247 18.1698 17.7393C18.4269 17.554 18.6362 17.3102 18.7805 17.0281C18.9248 16.7459 19.0001 16.4336 19 16.1166V4.33365C19.0002 3.91384 18.8682 3.50463 18.6229 3.16398C18.3775 2.82333 18.0312 2.56852 17.633 2.43565L13.633 1.10265C13.2224 0.965784 12.7786 0.965784 12.368 1.10265L7.631 2.68065C7.22074 2.81729 6.77725 2.81729 6.367 2.68065"
+          stroke={identityColors.black}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <Path d="M7 2.89165V18.8916M13 0.891648V16.8916" stroke={identityColors.black} strokeWidth={2} strokeLinejoin="round" fill="none" />
+      </Svg>
+    </Pressable>
   );
 }
 
@@ -172,42 +198,14 @@ function UpdateList({ updates }: { updates: AreaUpdate[] }) {
   );
 }
 
-/** The member's own reports and the area scorecards: not in Figma's frame, but still needed to reach H09 and M20. */
-function MoreLinks() {
-  const { t } = useTranslation();
-  const links: { key: string; icon: 'document-text-outline' | 'stats-chart-outline'; title: string; hint: string; href: Href }[] = [
-    { key: 'mine', icon: 'document-text-outline', title: t('m.issues.myReports'), hint: t('m.issues.myReportsHint'), href: '/issues/mine' },
-    { key: 'scorecards', icon: 'stats-chart-outline', title: t('m.scorecards.title'), hint: t('m.scorecards.linkHint'), href: '/promises/scorecard' },
-  ];
-  return (
-    <Card style={styles.links}>
-      {links.map((link, index) => (
-        <Fragment key={link.key}>
-          {index > 0 ? <Divider /> : null}
-          <Pressable
-            onPress={() => router.push(link.href)}
-            accessibilityRole="link"
-            accessibilityLabel={`${link.title}. ${link.hint}`}
-            style={({ pressed }) => [pressed && styles.pressed]}>
-            <IconRow
-              tile={<IconTile icon={link.icon} background={homeColors.shortcutBlue} color={homeColors.shortcutBlueIcon} size={19} />}
-              title={link.title}
-              detail={link.hint}
-              right={<Ionicons name="chevron-forward" size={18} color={colors.textSecondary} accessible={false} />}
-            />
-          </Pressable>
-        </Fragment>
-      ))}
-    </Card>
-  );
-}
-
 const styles = StyleSheet.create({
+  top: { gap: 20 },
   stats: { flexDirection: 'row', gap: 11 },
+  mapButton: { width: 45, height: 41, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page },
+  mapButtonOn: { backgroundColor: colors.border },
   stat: { flex: 1, minHeight: 72, padding: 10, borderRadius: 15, borderWidth: 1, borderColor: identityColors.cardEdgeStrong, backgroundColor: colors.card },
   list: { gap: 20 },
   empty: { minHeight: 64, justifyContent: 'center', padding: 14 },
   update: { gap: 9, paddingHorizontal: 19, paddingVertical: 16, borderRadius: 15, borderWidth: 1, borderColor: identityColors.cardEdgeStrong, backgroundColor: colors.card },
   pressed: { opacity: 0.85 },
-  links: { paddingTop: 19, paddingBottom: 10, paddingHorizontal: 10, gap: 13 },
 });

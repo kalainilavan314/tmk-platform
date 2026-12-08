@@ -72,7 +72,10 @@ def read_skills(member: CurrentMember, db: Db) -> VolunteerSkillsOut:
     """H10: the skills list, the availability choices and the member's own profile."""
     found = service.profile(db, member.id)
     return VolunteerSkillsOut(
-        skills=[SkillOut(key=s.key, name_en=s.name_en, name_ta=s.name_ta) for s in repository.skills(db)],
+        skills=[
+            SkillOut(key=s.key, name_en=s.name_en, name_ta=s.name_ta)
+            for s in repository.skills(db, keep=found.skills if found else None)
+        ],
         availability=list(get_args(rules.Availability)),
         profile=VolunteerProfileOut.build(found) if found else None,
     )
@@ -84,7 +87,7 @@ def save_profile(body: VolunteerProfileIn, member: CurrentMember, request: Reque
     with _answers():
         saved = service.save_profile(
             db, member.id, skills=body.skills, availability=list(body.availability), travel_area=body.travel_area,
-            consent=body.consent, ip=client_ip(request),
+            notes=body.notes, consent=body.consent, ip=client_ip(request),
         )
     return VolunteerProfileOut.build(saved)
 
@@ -237,6 +240,6 @@ def list_volunteers(
         cards = service.volunteers(db, staff, skill, limit)
     return [
         VolunteerCardOut(member_id=c.member_id, name=c.name, member_code=c.member_code, skills=c.skills,
-                         availability=c.availability, travel_area=c.travel_area)
+                         availability=c.availability, travel_area=c.travel_area, notes=c.notes)
         for c in cards
     ]

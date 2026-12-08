@@ -124,13 +124,14 @@ Behind the `community_issues` switch (phase 2): while it is off in production ev
 
 | Endpoint | Needs | Success | Errors |
 |---|---|---|---|
-| `GET /area` | a session | `200 {hasArea, gnNameEn, gnNameTa, updates, issues, projects}`: published issues of the member's GN division only, with the moderator's public title (H05) | `401` |
-| `GET /reporting` | a session | `200 {allowed, reason, hasArea, gnNameEn, gnNameTa, categories, descriptionMin, maxPhotos}`; `hasArea` is true only with a GN division on the profile, which every report needs | `401` |
+| `GET /area` | a session | `200 {hasArea, gnCode, gnNameEn, gnNameTa, updates, issues, projects}`: published issues of the member's GN division only, with the moderator's public title and a follower count (a number, never who) (H05) | `401` |
+| `GET /reporting` | a session | `200 {allowed, reason, hasArea, gnCode, gnNameEn, gnNameTa, categories, descriptionMin, maxPhotos}`; `hasArea` is true only with a GN division on the profile, which every report needs | `401` |
 | `POST /photos`, `POST /addition-photos` body = the image (`image/jpeg`, `png`, `webp`) | Verified and Active, as for reporting | `201 {id, width, height}`: re-encoded without metadata and sealed in the evidence store, never the gallery | `413`, `415`, `422 {code: "issue_refused", problems}`: `identity_not_verified`, `membership_not_active`, `too_many_photos_today`; `503 evidence_storage_not_configured` |
 | `POST /` body `{clientReference, category, title, description, locationKind: "my_gn" \| "landmark" \| "text", locationText?, visibility: "team" \| "public", photoIds}` | Verified and Active (FR-RPT-017), with a GN division on the profile (W03) | `201` the receipt (`CI-` case number, stage 1, next step); the same `clientReference` returns the first receipt. With exactly one GN collector the case is theirs; with none or several, every one of them gets `case_waiting` | `422 {code: "issue_refused", problems}`: `identity_not_verified`, `membership_not_active`, `location_required`, `no_gn_on_profile`, `too_many_reports_today`, `photo_not_found` |
 | `GET /mine` | a session | `200 {items}` the member's reports, newest first | `401` |
 | `GET /{id}` | the reporter, or a published issue in the member's GN (or one they follow) | `200` the four-stage stepper with dates, status, responsible tier; `report` and the closing summary only for the reporter (question asked, next step, linked case, closure response); everyone else sees the moderator's public summary (BR-032). `communityUpdates` show a moderator's edited version when there is one; `myAdditions` lists what this member added, in every state, with the rejection reason, `edited`, `canAppeal` and their `appeal` | `404 not_found` |
 | `PUT /{id}/follow` body `{follow}` | as above | `200` | `404`, `422 not_public` |
+| `POST /{id}/withdraw` | the reporter, while the report is still with the GN collector (`canWithdraw`) | `200` the issue, now `withdrawn` and closed; the case owner is told; audited (`issue.withdrawn`) (H09) | `404`, `422 cannot_withdraw` |
 | `POST /{id}/information` body `{body, photoIds}` | Verified and Active; the reporter or a published issue | `201 {id, state: "pending", isReply}`; the reporter's answer to a request for details returns the case to the GN stage | `404`, `422 cannot_add_information`, `photo_not_found` |
 | `POST /{id}/closure-response` body `{resolved, rating?, note?}` | the reporter, within 30 days of closure | `200`; `resolved: false` challenges the closure (a note is required) and alerts the closing tier | `404`, `422 not_closed`, `already_responded`, `challenge_window_closed`, `note_required` |
 
@@ -183,7 +184,7 @@ Behind the `volunteering` switch (phase 2). Refusals are `422 {code: "volunteer_
 | Endpoint | Needs | Success | Errors |
 |---|---|---|---|
 | `GET /skills` | a session | `200 {skills, availability, profile}` (H10) | `401` |
-| `PUT /profile` body `{skills, availability, travelArea: "my_gn" \| "my_ds", consent}` | a session | `200` the profile; saved only with consent | `422 consent_required`, `skills_required`, `unknown_skill` |
+| `PUT /profile` body `{skills, availability, travelArea: "my_gn" \| "my_ds", notes?, consent}` (notes up to 500 characters) | a session | `200` the profile; saved only with consent | `422 consent_required`, `skills_required`, `unknown_skill` |
 | `DELETE /profile` | a session | `204`; consent withdrawn, profile deleted | none |
 | `GET /opportunities`, `GET /opportunities/{id}` | a session | open opportunities in the member's area with the five briefing elements, `saved` and `myOffer` (H11) | `404` |
 | `POST /opportunities/{id}/offer`, `DELETE .../offer` | Verified and Active | `201` the offer (`VF-` receipt, also in My Activity); withdraw before a decision | `422 identity_not_verified`, `membership_not_active`, `opportunity_not_open`, `already_offered`, `request_a_change_instead` |

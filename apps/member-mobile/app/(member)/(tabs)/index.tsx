@@ -15,7 +15,6 @@ import { HomeShortcuts } from '@/features/home/HomeShortcuts';
 import { NearYouEvent } from '@/features/home/NearYouEvent';
 import { NextStepCard } from '@/features/home/NextStepCard';
 import { OfficialUpdatesSection } from '@/features/home/OfficialUpdatesSection';
-import { PromiseTrackerCard } from '@/features/home/PromiseTrackerCard';
 import { SectionTitle } from '@/features/home/SectionTitle';
 import { Label } from '@/features/identity/parts';
 import { StaffWorkspaceCard } from '@/features/staff/StaffWorkspaceCard';
@@ -46,7 +45,8 @@ function HomeBody({ data, refreshing, onRefresh }: { data: HomeView; refreshing:
   const roles = useMyStaffRoles();
   const active = data.layout === 'active';
   const area = data.gnName ?? data.districtName;
-  const line = active ? [t('m.home.activeMember'), area].filter(Boolean).join(' · ') : null;
+  // Figma H01: "Active member - Nallur".
+  const line = active ? [t('m.home.activeMember'), area].filter(Boolean).join(' - ') : null;
 
   return (
     <>
@@ -95,14 +95,8 @@ function ActiveHome({ data }: { data: HomeView }) {
           </View>
         )}
       </View>
+      {/* The Promise Tracker is not on Figma's H01; it stays in the Community hub. */}
       <OfficialUpdatesSection />
-      {/* M18: the Promise Tracker is on Home as well as in the Community Hub; left out while it is off. */}
-      {data.promises?.feature.available ? (
-        <View style={styles.section}>
-          <SectionTitle title={t('m.home.feature_promises')} action={t('m.common.seeAll')} onAction={() => router.push('/promises')} />
-          <PromiseTrackerCard summary={data.promises} />
-        </View>
-      ) : null}
     </>
   );
 }

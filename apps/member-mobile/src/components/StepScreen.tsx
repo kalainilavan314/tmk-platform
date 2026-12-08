@@ -98,13 +98,14 @@ const styles = StyleSheet.create({
     paddingBottom: 18,
     backgroundColor: colors.card,
   },
+  // Figma's Frame 39: a 45 × 41 tile, radius 15, in the page colour.
   back: {
     width: 45,
     height: 41,
-    borderRadius: 10,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceVariant,
+    backgroundColor: colors.page,
   },
   backPressed: { backgroundColor: colors.track },
   titles: { flex: 1 },

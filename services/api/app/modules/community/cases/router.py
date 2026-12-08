@@ -59,7 +59,9 @@ REFUSED = {
     404: {"description": "not_found: no such case, or outside the viewer's areas"},
     409: {"description": "case_refused with problems such as wrong_stage or owner_not_eligible"},
 }
-StageFilter = Literal["gn", "returned", "ds", "district", "regional", "executive", "implementation", "resolved", "declined", "linked"]
+StageFilter = Literal[
+    "gn", "returned", "ds", "district", "regional", "executive", "implementation", "resolved", "declined", "linked", "withdrawn"
+]
 
 
 @contextmanager

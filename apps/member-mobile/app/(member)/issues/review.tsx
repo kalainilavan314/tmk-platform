@@ -1,7 +1,7 @@
 import { ApiError, type IssueReportingOptions } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { Fragment, useState } from 'react';
-import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
@@ -9,13 +9,14 @@ import { Button, Notice, useApiAction, useApiQuery, useLocalized, useMember } fr
 
 import { FieldError } from '@/components/FieldError';
 import { StepScreen } from '@/components/StepScreen';
-import { Divider, Label, TextAction, TickRow } from '@/features/identity/parts';
+import { Divider, Label, TickRow } from '@/features/identity/parts';
 import { resetDraft, updateDraft, useIssueDraft, type IssueDraft } from '@/features/issues/draft';
 import { photoUri, readPhoto } from '@/features/issues/draftPhotos';
 import { draftProblems } from '@/features/issues/draftProblems';
 import { DraftPhotoError, issueErrorMessage } from '@/features/issues/issueErrors';
 import { IssuesQueryView } from '@/features/issues/IssuesQueryView';
 import { ReportingLocked } from '@/features/issues/ReportingLocked';
+import { reportTitle } from '@/features/issues/reportTitle';
 import { VisibilityChoice } from '@/features/issues/VisibilityChoice';
 import { api } from '@/lib/api';
 import { noAnswer } from '@/lib/errors';
@@ -27,8 +28,9 @@ function editReport() {
 }
 
 /**
- * H08 Review report, as Figma draws it: the first photo, the Details card with Edit, who can see
- * the report, the "true as far as I know" tick, and Send report fixed at the bottom. Photos not yet
+ * H08 Review report, exactly as Figma draws it: the photo (Figma's coral block when there is none),
+ * the Details card with Edit, Who can see this?, the "true as far as I know" tick, and Send report
+ * fixed at the bottom. The case title the team sees is made from the description (reportTitle). Photos not yet
  * on the server go first and their ids are kept in the draft, so a retry never sends one twice; the
  * report itself carries the draft's reference, so a retry never makes a second case (FR-RPT-013).
  * A failed send keeps the draft on the device.
@@ -69,7 +71,7 @@ export default function ReviewIssueScreen() {
       const issue = await api().submitIssueReport({
         clientReference: report.clientReference,
         category: report.category ?? 'other',
-        title: report.title.trim(),
+        title: reportTitle(report.description),
         description: report.description.trim(),
         locationKind: report.locationKind,
         locationText: report.locationKind === 'my_gn' ? null : report.locationText.trim(),
@@ -89,7 +91,7 @@ export default function ReviewIssueScreen() {
     resetDraft();
     // The form under this screen closes too, so Back from the receipt leads where the member began.
     router.dismissTo('/issues/report');
-    router.replace({ pathname: '/issues/[id]', params: { id: issueId, receipt: '1' } });
+    router.replace({ pathname: '/issues/[id]', params: { id: issueId } });
   });
 
   const shown = sent ?? draft;
@@ -111,7 +113,7 @@ export default function ReviewIssueScreen() {
       steps={0}
       current={0}
       panelTop={46}
-      gap={26}
+      gap={16}
       onBack={editReport}
       footer={
         ready ? (
@@ -173,22 +175,24 @@ function ReviewBody({ report, options, locked, declared, onDeclare, askDeclare, 
 
   return (
     <>
-      <View style={styles.top}>
-        {cover ? (
-          <Image source={{ uri: cover }} style={styles.cover} resizeMode="cover" accessibilityLabel={t('m.issues.photoLabel', { number: 1 })} />
-        ) : null}
-        <DetailsCard report={report} options={options} locked={locked} />
-      </View>
+      {cover ? (
+        <Image source={{ uri: cover }} style={styles.cover} resizeMode="cover" accessibilityLabel={t('m.issues.photoLabel', { number: 1 })} />
+      ) : (
+        <View style={[styles.cover, styles.noCover]} />
+      )}
 
-      <View style={styles.block}>
-        <Label size={15} weight={700} color={colors.text} header>
-          {t('m.issues.visibility')}
-        </Label>
-        <VisibilityChoice
-          value={report.visibility}
-          disabled={locked}
-          onChange={(visibility) => updateDraft((current) => ({ ...current, visibility }))}
-        />
+      <View style={styles.middle}>
+        <DetailsCard report={report} options={options} locked={locked} />
+        <View style={styles.block}>
+          <Label size={15} weight={700} color={identityColors.black} header>
+            {t('m.issues.visibility')}
+          </Label>
+          <VisibilityChoice
+            value={report.visibility}
+            disabled={locked}
+            onChange={(visibility) => updateDraft((current) => ({ ...current, visibility }))}
+          />
+        </View>
       </View>
 
       <View style={styles.declare}>
@@ -214,11 +218,10 @@ function DetailsCard({ report, options, locked }: { report: IssueDraft; options:
   const gnName = options.gnNameEn ? localized(options.gnNameEn, options.gnNameTa ?? '') : '';
   const rows = [
     { key: 'category', label: t('m.issues.category'), value: t(`m.issues.category_${report.category ?? 'other'}`) },
-    { key: 'title', label: t('m.issues.titleLabel'), value: report.title.trim() },
     { key: 'place', label: t('m.issues.place'), value: report.locationKind === 'my_gn' ? gnName : report.locationText.trim() },
     {
       key: 'photos',
-      label: t('m.issues.photos'),
+      label: t('m.issues.photoRow'),
       value: report.photos.length > 0 ? t('m.issues.photoAttached', { count: report.photos.length }) : t('m.issues.noPhoto'),
     },
   ];
@@ -226,10 +229,16 @@ function DetailsCard({ report, options, locked }: { report: IssueDraft; options:
   return (
     <View style={styles.card}>
       <View style={styles.cardTop}>
-        <Label size={15} weight={700} color={colors.text} header style={styles.flex}>
+        <Label size={15} weight={700} color={identityColors.black} header style={styles.flex}>
           {t('m.issues.details')}
         </Label>
-        {locked ? null : <TextAction label={t('m.issues.editReport')} size={13} onPress={editReport} />}
+        {locked ? null : (
+          <Pressable onPress={editReport} accessibilityRole="button" hitSlop={10} style={({ pressed }) => [styles.edit, pressed && styles.pressed]}>
+            <Label size={13} weight={700} color={identityColors.dropZoneEdge} align="right">
+              {t('m.issues.editReport')}
+            </Label>
+          </Pressable>
+        )}
       </View>
       <View style={styles.rows}>
         {rows.map((row, index) => (
@@ -245,7 +254,7 @@ function DetailsCard({ report, options, locked }: { report: IssueDraft; options:
             </View>
           </Fragment>
         ))}
-        <Label size={15} color={colors.text}>
+        <Label size={15} color={identityColors.black}>
           {report.description.trim()}
         </Label>
       </View>
@@ -256,12 +265,16 @@ function DetailsCard({ report, options, locked }: { report: IssueDraft; options:
 const styles = StyleSheet.create({
   loading: { paddingVertical: 48, alignItems: 'center' },
   flex: { flex: 1 },
-  top: { gap: 16 },
+  pressed: { opacity: 0.8 },
   cover: { width: '100%', height: 131, borderRadius: 15, backgroundColor: colors.surfaceVariant },
+  // Figma's placeholder for the photo, kept when the member adds none.
+  noCover: { backgroundColor: identityColors.coverCoral },
+  middle: { gap: 26 },
+  edit: { width: 61, height: 24, alignItems: 'flex-end', justifyContent: 'center' },
   card: { gap: 10, padding: 10, borderRadius: 15, borderWidth: 1, borderColor: identityColors.cardEdgeStrong, backgroundColor: colors.card },
-  cardTop: { flexDirection: 'row', alignItems: 'center', minHeight: 24 },
+  cardTop: { flexDirection: 'row', alignItems: 'center', height: 24 },
   rows: { gap: 13 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
   block: { gap: 16 },
-  declare: { gap: 8, marginTop: -6 },
+  declare: { gap: 8 },
 });

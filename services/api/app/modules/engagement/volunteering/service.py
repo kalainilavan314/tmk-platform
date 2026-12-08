@@ -45,12 +45,14 @@ def profile(db: Session, member_id: uuid.UUID) -> repository.Profile | None:
 
 
 def save_profile(db: Session, member_id: uuid.UUID, *, skills: list[str], availability: list[str], travel_area: str,
-                 consent: bool, ip: str) -> repository.Profile:
-    known = {skill.key for skill in repository.skills(db)}
+                 notes: str | None, consent: bool, ip: str) -> repository.Profile:
+    current = repository.find_profile(db, member_id)
+    known = {skill.key for skill in repository.skills(db, keep=current.skills if current else None)}
     problems = rules.check_profile(consent=consent, skills=skills, known_skills=known)
     if problems:
         raise VolunteerRefused(problems)
-    repository.save_profile(db, member_id, sorted(set(skills)), sorted(set(availability)), travel_area, rules.CONSENT_VERSION)
+    repository.save_profile(db, member_id, sorted(set(skills)), sorted(set(availability)), travel_area,
+                            notes.strip() if notes and notes.strip() else None, rules.CONSENT_VERSION)
     audit.record(db, actor_id=member_id, action="volunteer.profile.saved", target_type="volunteer_profile",
                  target_id=str(member_id), details={"skills": len(skills), "consent": rules.CONSENT_VERSION}, ip=ip)
     db.commit()

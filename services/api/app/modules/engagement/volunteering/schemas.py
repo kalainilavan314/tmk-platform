@@ -22,6 +22,7 @@ class VolunteerProfileOut(CamelModel):
     skills: list[str]
     availability: list[Availability]
     travel_area: TravelArea
+    notes: str | None
     consented_at: datetime
     updated_at: datetime
 
@@ -31,6 +32,7 @@ class VolunteerProfileOut(CamelModel):
             skills=profile.skills,
             availability=profile.availability,  # type: ignore[arg-type]
             travel_area=profile.travel_area,  # type: ignore[arg-type]
+            notes=profile.notes,
             consented_at=profile.consented_at,
             updated_at=profile.updated_at,
         )
@@ -48,6 +50,7 @@ class VolunteerProfileIn(CamelModel):
     skills: list[str] = Field(min_length=1, max_length=10)
     availability: list[Availability] = Field(min_length=1, max_length=5)
     travel_area: TravelArea
+    notes: str | None = Field(default=None, max_length=500, description='H10 "Anything we should know?"; shared like the rest')
     consent: bool = Field(description="Agreement to share these with authorised volunteer coordinators (FR-VOL-003)")
 
 
@@ -310,3 +313,4 @@ class VolunteerCardOut(CamelModel):
     skills: list[str]
     availability: list[str]
     travel_area: str
+    notes: str | None

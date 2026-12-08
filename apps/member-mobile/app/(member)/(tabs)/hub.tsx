@@ -6,7 +6,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors } from '@my-people/design-tokens/mobile';
-import { useApiQuery } from '@my-people/mobile-ui';
+import { useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { RedHeader } from '@/components/RedHeader';
@@ -29,8 +29,13 @@ const MAIN: (string | [string, string])[] = [
   'invite',
 ];
 
-/** Screens with no Home key of their own; each says "not open yet" while its switch is off. */
+/**
+ * Screens with no Home key of their own; each says "not open yet" while its switch is off. My reports
+ * and the area scorecard sit here because Figma's H05 has no place for them.
+ */
 const EXTRA: { key: string; icon: IconName; label: string; hint: string; href: Href }[] = [
+  { key: 'my_reports', icon: 'document-text-outline', label: 'm.issues.myReports', hint: 'm.issues.myReportsHint', href: '/issues/mine' },
+  { key: 'scorecards', icon: 'stats-chart-outline', label: 'm.scorecards.title', hint: 'm.scorecards.linkHint', href: '/promises/scorecard' },
   { key: 'town_halls', icon: 'mic-outline', label: 'm.townHalls.askTheLeader', hint: 'm.townHalls.linkHint', href: '/town-halls' },
   { key: 'official_updates', icon: 'document-text-outline', label: 'm.official.updatesTitle', hint: 'm.official.updatesHint', href: '/official/updates' },
   { key: 'official', icon: 'shield-checkmark-outline', label: 'm.official.title', hint: 'm.official.hubHint', href: '/official' },
@@ -106,9 +111,13 @@ function ServiceTile({ feature, tone }: { feature: Feature; tone: 'amber' | 'blu
   const { t } = useTranslation();
   const lockReason = useLock()(feature);
   const route = FEATURE_ROUTES[feature.key];
+  const openSurveys = useOpenSurveys(feature.key === 'surveys' && lockReason === null);
   // Figma names a few services differently here ("Report a concern").
   const label = t(`m.hub.label_${feature.key}`, { defaultValue: t(`m.home.feature_${feature.key}`, { defaultValue: feature.key }) });
-  const hint = lockReason ?? t(`m.hub.hint_${feature.key}`, { defaultValue: '' });
+  // Figma: Surveys says how many are waiting for the member ("1 open for you").
+  const hint =
+    lockReason ??
+    (openSurveys > 0 ? t('m.hub.surveysOpen', { count: openSurveys }) : t(`m.hub.hint_${feature.key}`, { defaultValue: '' }));
   const amber = tone === 'amber';
   return (
     <Pressable
@@ -137,6 +146,13 @@ function ServiceTile({ feature, tone }: { feature: Feature; tone: 'amber' | 'blu
       ) : null}
     </Pressable>
   );
+}
+
+/** Open surveys the member has not answered yet; 0 while surveys are off or the list fails. */
+function useOpenSurveys(enabled: boolean): number {
+  const surveys = useApiQuery(async () => (enabled ? api().listSurveys() : []), [enabled]);
+  useReloadOnFocus(surveys.reload);
+  return (surveys.data ?? []).filter((survey) => survey.receipt === null).length;
 }
 
 function MoreServices({ rest }: { rest: Feature[] }) {
@@ -189,9 +205,9 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   content: { paddingHorizontal: 29, paddingTop: 43, paddingBottom: 32 },
   column: { width: '100%', maxWidth: 382, alignSelf: 'center', gap: 15 },
-  // Figma: 177 px tiles, 24 px apart across and 15 px down.
-  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 15 },
-  tile: { flexBasis: '45%', flexGrow: 1, gap: 8, padding: 10, borderRadius: 15, backgroundColor: colors.card },
+  // Figma: 177 x 113 tiles, 24 px apart across and 17 px down.
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 17 },
+  tile: { flexBasis: '45%', flexGrow: 1, minHeight: 113, gap: 8, padding: 10, borderRadius: 15, backgroundColor: colors.card },
   tileTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   pressed: { opacity: 0.8 },
   moreButton: {

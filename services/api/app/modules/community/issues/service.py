@@ -44,6 +44,7 @@ class ReportingOptions:
     allowed: bool
     reason: str | None
     has_area: bool
+    gn_code: str | None
     gn_name_en: str | None
     gn_name_ta: str | None
 
@@ -71,7 +72,7 @@ def reporting_options(db: Session, member_id: uuid.UUID) -> ReportingOptions:
     name_en, name_ta = _gn_names(db, place.gn_code)
     return ReportingOptions(
         allowed=reason is None, reason=reason, has_area=path != (PLATFORM,) and place.gn_code is not None,
-        gn_name_en=name_en, gn_name_ta=name_ta,
+        gn_code=place.gn_code, gn_name_en=name_en, gn_name_ta=name_ta,
     )
 
 
@@ -206,9 +207,11 @@ def _codes(path: AreaPath) -> tuple[str | None, str | None, str | None]:
 class IssueView:
     issue: StoredIssue
     view_stage: str  # the parent's stage for a linked report
-    steps: list[tuple[int, datetime | None]]
+    steps: list[tuple[int, datetime | None, str | None]]  # member stage, when reached, the stage behind its note
     mine: bool
     following: bool
+    followers: int
+    can_withdraw: bool
     can_follow: bool
     can_add_information: bool
     community_updates: list[repository.StoredAddition]
@@ -221,14 +224,16 @@ class IssueView:
     addition_appeals: dict[uuid.UUID, StoredAppeal]  # their appeals against a rejection, open or decided (D12)
 
 
-def _steps(db: Session, issue: StoredIssue, view_stage: str) -> list[tuple[int, datetime | None]]:
+def _steps(db: Session, issue: StoredIssue, view_stage: str) -> list[tuple[int, datetime | None, str | None]]:
     source = issue.parent_id if issue.stage == "linked" and issue.parent_id else issue.id
     entries = repository.stage_entries(db, source)
     current = rules.MEMBER_STAGE.get(view_stage, 1)
-    steps: list[tuple[int, datetime | None]] = [(1, issue.created_at)]
+    steps: list[tuple[int, datetime | None, str | None]] = [(1, issue.created_at, rules.step_note(1, entries, view_stage))]
     for stage in (2, 3, 4):
         reached = [entries[name] for name in rules.STAGE_ENTRIES[stage] if name in entries]
-        steps.append((stage, min(reached) if reached and stage <= current else None))
+        passed = bool(reached) and stage <= current
+        note = rules.step_note(stage, entries, view_stage) if stage <= current else None
+        steps.append((stage, min(reached) if passed else None, note))
     return steps
 
 
@@ -267,6 +272,8 @@ def _view(db: Session, issue: StoredIssue, member_id: uuid.UUID) -> IssueView:
         steps=_steps(db, issue, view_stage),
         mine=mine,
         following=repository.is_following(db, issue.id, member_id),
+        followers=repository.follower_count(db, issue.id),
+        can_withdraw=mine and rules.check_withdraw(stage=issue.stage) is None,
         can_follow=not mine and issue.public_state == "published",
         can_add_information=may_take_part and open_stage and (mine or issue.public_state == "published"),
         community_updates=repository.additions(db, issue.id, approved_only=True) if issue.public_state == "published" else [],
@@ -295,6 +302,9 @@ class MyArea:
     issues: list[StoredIssue]
     projects: list[StoredIssue]
     following: frozenset[uuid.UUID]
+    followers: dict[uuid.UUID, int]
+    # The division's code, for H05's map button (the outline comes from /v1/places).
+    gn_code: str | None = None
 
 
 def my_area(db: Session, member_id: uuid.UUID) -> MyArea:
@@ -302,7 +312,7 @@ def my_area(db: Session, member_id: uuid.UUID) -> MyArea:
     place = repository.member_place(db, member_id)
     name_en, name_ta = _gn_names(db, place.gn_code)
     if not place.gn_code:
-        return MyArea(False, None, None, [], [], [], frozenset())
+        return MyArea(False, None, None, [], [], [], frozenset(), {})
     issues = repository.list_public_in_gn(db, place.gn_code, ("gn", "returned", "ds", "district", "regional", "executive"))
     projects = repository.list_public_in_gn(db, place.gn_code, ("implementation", "resolved"))
     following = frozenset(
@@ -316,6 +326,8 @@ def my_area(db: Session, member_id: uuid.UUID) -> MyArea:
         issues=issues,
         projects=projects,
         following=following,
+        followers=repository.follower_counts(db, [issue.id for issue in [*issues, *projects]]),
+        gn_code=place.gn_code,
     )
 
 
@@ -396,6 +408,31 @@ def respond_to_closure(
     )
     db.commit()
     return _view(db, issue, member_id)
+
+
+def withdraw(db: Session, member_id: uuid.UUID, issue_id: uuid.UUID, ip: str) -> IssueView:
+    """H09 "Withdraw report": the reporter takes a report back while it is still with the GN collector.
+    The case closes but stays on record, with its history, for the team."""
+    issue = repository.find_issue(db, issue_id, lock=True)
+    if issue is None or issue.reporter_id != member_id:
+        raise IssueNotFound()
+    problem = rules.check_withdraw(stage=issue.stage)
+    if problem:
+        raise IssueRefused(problem)
+    now = datetime.now(UTC)
+    repository.update_issue(
+        db, issue_id, stage="withdrawn", stage_entered_at=now, stage_due_at=None, breach_alerted_at=None, closed_at=now
+    )
+    repository.insert_action(db, issue_id, "withdrawn", actor_id=member_id, from_stage=issue.stage, to_stage="withdrawn")
+    notices.withdrawn(db, issue)
+    audit.record(
+        db, actor_id=member_id, action="issue.withdrawn", target_type="issue", target_id=str(issue_id),
+        area_path=issue_path(issue), details={"from_stage": issue.stage}, ip=ip,
+    )
+    db.commit()
+    withdrawn = repository.find_issue(db, issue_id)
+    assert withdrawn is not None
+    return _view(db, withdrawn, member_id)
 
 
 def issue_path(issue: StoredIssue) -> AreaPath:

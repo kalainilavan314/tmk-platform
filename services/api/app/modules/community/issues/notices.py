@@ -60,6 +60,13 @@ def reporter_replied(db: Session, issue: StoredIssue) -> None:
         notifications.notify(db, issue.owner_id, "case_reporter_replied", issue.id)
 
 
+def withdrawn(db: Session, issue: StoredIssue) -> None:
+    """The reporter took the report back: nothing more is asked of them, and its owner stops work on it."""
+    notifications.complete_action(db, "issue", issue.id, issue.reporter_id)
+    if issue.owner_id is not None:
+        notifications.notify(db, issue.owner_id, "case_withdrawn", issue.id)
+
+
 def closure_challenged(db: Session, issue: StoredIssue) -> None:
     """The challenge reaches the closing tier (FR-RPT-016): the person who closed it and the district."""
     told: set[uuid.UUID] = set()

@@ -2627,6 +2627,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/issues/{issue_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw Report
+         * @description H09 "Withdraw report": the reporter takes a report back while it is still with the GN collector.
+         */
+        post: operations["withdraw_report_v1_issues__issue_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/issues/{issue_id}/closure-response": {
         parameters: {
             query?: never;
@@ -12133,7 +12153,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "received" | "needs_details" | "under_review" | "in_progress" | "resolved" | "declined";
+            status: "received" | "needs_details" | "under_review" | "in_progress" | "resolved" | "declined" | "withdrawn";
             /**
              * At
              * Format: date-time
@@ -18483,7 +18503,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "received" | "needs_details" | "under_review" | "in_progress" | "resolved" | "declined";
+            status: "received" | "needs_details" | "under_review" | "in_progress" | "resolved" | "declined" | "withdrawn";
             /** Stage */
             stage: number;
             /** Responsibletier */
@@ -18497,6 +18517,11 @@ export interface components {
             mine: boolean;
             /** Following */
             following: boolean;
+            /**
+             * Followers
+             * @description How many members follow the issue; a count only, never who
+             */
+            followers: number;
             /** Summaryen */
             summaryEn: string | null;
             /** Summaryta */
@@ -18507,6 +18532,11 @@ export interface components {
             canFollow: boolean;
             /** Canaddinformation */
             canAddInformation: boolean;
+            /**
+             * Canwithdraw
+             * @description The reporter may still withdraw the report (H09)
+             */
+            canWithdraw: boolean;
             /** Communityupdates */
             communityUpdates: components["schemas"]["CommunityUpdateOut"][];
             /** Myadditions */
@@ -18576,6 +18606,11 @@ export interface components {
             stage: number;
             /** Reachedat */
             reachedAt: string | null;
+            /**
+             * Note
+             * @description The internal stage behind the step's short note (for example ds, implementation, withdrawn); null when not reached
+             */
+            note: string | null;
         };
         /** IssueSummaryOut */
         IssueSummaryOut: {
@@ -18599,7 +18634,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "received" | "needs_details" | "under_review" | "in_progress" | "resolved" | "declined";
+            status: "received" | "needs_details" | "under_review" | "in_progress" | "resolved" | "declined" | "withdrawn";
             /** Stage */
             stage: number;
             /** Responsibletier */
@@ -18613,6 +18648,11 @@ export interface components {
             mine: boolean;
             /** Following */
             following: boolean;
+            /**
+             * Followers
+             * @description How many members follow the issue; a count only, never who
+             */
+            followers: number;
         };
         /** KbDecisionIn */
         KbDecisionIn: {
@@ -19940,6 +19980,11 @@ export interface components {
         MyAreaOut: {
             /** Hasarea */
             hasArea: boolean;
+            /**
+             * Gncode
+             * @description The member's own GN division, for H05's map button
+             */
+            gnCode?: string | null;
             /** Gnnameen */
             gnNameEn: string | null;
             /** Gnnameta */
@@ -24522,6 +24567,11 @@ export interface components {
              * @description The member's profile names a GN division, which every report needs (W03)
              */
             hasArea: boolean;
+            /**
+             * Gncode
+             * @description Their own GN division, for H07's outline map; the member's own data only
+             */
+            gnCode: string | null;
             /** Gnnameen */
             gnNameEn: string | null;
             /** Gnnameta */
@@ -27520,6 +27570,8 @@ export interface components {
             availability: string[];
             /** Travelarea */
             travelArea: string;
+            /** Notes */
+            notes: string | null;
         };
         /**
          * VolunteerOfferItemOut
@@ -27545,6 +27597,11 @@ export interface components {
              */
             travelArea: "my_gn" | "my_ds";
             /**
+             * Notes
+             * @description H10 "Anything we should know?"; shared like the rest
+             */
+            notes?: string | null;
+            /**
              * Consent
              * @description Agreement to share these with authorised volunteer coordinators (FR-VOL-003)
              */
@@ -27561,6 +27618,8 @@ export interface components {
              * @enum {string}
              */
             travelArea: "my_gn" | "my_ds";
+            /** Notes */
+            notes: string | null;
             /**
              * Consentedat
              * Format: date-time
@@ -33057,6 +33116,44 @@ export interface operations {
             };
         };
     };
+    withdraw_report_v1_issues__issue_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueDetailOut"];
+                };
+            };
+            /** @description not_found: no such issue, or not visible to this member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     respond_to_closure_v1_issues__issue_id__closure_response_post: {
         parameters: {
             query?: never;
@@ -33102,7 +33199,7 @@ export interface operations {
     list_cases_v1_cases_get: {
         parameters: {
             query?: {
-                stage?: ("gn" | "returned" | "ds" | "district" | "regional" | "executive" | "implementation" | "resolved" | "declined" | "linked")[] | null;
+                stage?: ("gn" | "returned" | "ds" | "district" | "regional" | "executive" | "implementation" | "resolved" | "declined" | "linked" | "withdrawn")[] | null;
                 mine?: boolean;
                 overdue?: boolean;
                 districtClosures?: boolean;

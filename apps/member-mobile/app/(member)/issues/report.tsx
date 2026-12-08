@@ -1,18 +1,16 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import type { IssueCategory, IssueReportingOptions } from '@my-people/api-client';
 import * as Crypto from 'expo-crypto';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
 import {
+  BareTextInput,
   Button,
-  confirmAction,
+  fontFamilyFor,
   Notice,
-  SegmentedControl,
-  TextField,
   useApiAction,
   useApiQuery,
   useLanguage,
@@ -23,9 +21,10 @@ import {
 
 import { FieldError } from '@/components/FieldError';
 import { StepScreen } from '@/components/StepScreen';
-import { Label, TextAction } from '@/features/identity/parts';
+import { GnOutlineMap } from '@/features/area/GnOutlineMap';
+import { Label } from '@/features/identity/parts';
 import { pickImage } from '@/features/identity/pickImage';
-import { resetDraft, updateDraft, useIssueDraft, type IssueDraft } from '@/features/issues/draft';
+import { updateDraft, useIssueDraft, type IssueDraft } from '@/features/issues/draft';
 import { forgetPhoto, keepPhoto, photoUri } from '@/features/issues/draftPhotos';
 import { draftProblems } from '@/features/issues/draftProblems';
 import { issueErrorMessage } from '@/features/issues/issueErrors';
@@ -33,23 +32,21 @@ import { IssuesQueryView } from '@/features/issues/IssuesQueryView';
 import { LIMITS } from '@/features/issues/labels';
 import { NoAreaNotice } from '@/features/issues/NoAreaNotice';
 import { PhotoThumb } from '@/features/issues/PhotoThumb';
+import { CameraIcon, LocationIcon, PhoneIcon } from '@/features/issues/ReportIcons';
 import { ReportingLocked } from '@/features/issues/ReportingLocked';
-import { VoiceInput } from '@/features/voice/VoiceInput';
-import { appendTranscript } from '@/features/voice/voiceTypes';
 import { api } from '@/lib/api';
-import { useFeatureEnabled } from '@/lib/useFeatureEnabled';
+
+// Figma's order: Roads, Water, Lighting, Waste; the server's other categories follow, reached by
+// scrolling the row sideways.
+const CATEGORY_ORDER: IssueCategory[] = ['road', 'water', 'electricity', 'waste', 'agriculture', 'environment', 'public_facility', 'other'];
 
 /**
- * H07 Report a concern, as Figma draws it: the emergency numbers first, then category, location,
- * what is happening and a photo, with Review report fixed at the bottom. Only Verified and Active
- * members with a GN division on their profile see the form (FR-RPT-017); without one, the no-area
- * notice sends them to set it, because every case starts with their GN coordinator (W03), whatever
- * place the report describes. Every change is saved on the phone at once (FR-RPT-010); Review report
- * checks the fields first and shows what is missing beside each one (FR-RPT-008).
- *
- * Figma's map is left out: the phone's location is never asked for, and there are no GN boundaries
- * to draw, so a map would only pretend to know the place. The title field stays because every case
- * needs one.
+ * H07 Report a concern, exactly as Figma draws it: the emergency numbers, Category, Location with
+ * the map of the member's GN division, What is happening? with its counter, and Add a photo; Review
+ * report is fixed at the bottom. Only Verified and Active members with a GN division see the form
+ * (FR-RPT-017). Every change is saved on the phone at once (FR-RPT-010). An empty Location means the
+ * member's own GN division; typed words describe the place. The phone's location is never asked for:
+ * the map is drawn from the division on the profile.
  */
 export default function ReportIssueScreen() {
   const { t } = useTranslation();
@@ -77,7 +74,7 @@ export default function ReportIssueScreen() {
       steps={0}
       current={0}
       panelTop={36}
-      gap={18}
+      gap={13}
       onBack={back}
       footer={ready && draft ? <Button label={t('m.issues.reviewReport')} onPress={review} /> : undefined}>
       <IssuesQueryView query={options}>
@@ -102,61 +99,91 @@ type FormProps = { options: IssueReportingOptions; draft: IssueDraft; lostPhotos
 
 function ReportForm({ options, draft, lostPhotos, showErrors }: FormProps) {
   const { t } = useTranslation();
+  const localized = useLocalized();
+  const language = useLanguage();
   const problems = showErrors ? draftProblems(draft, options.descriptionMin) : [];
+  const gnName = options.gnNameEn ? localized(options.gnNameEn, options.gnNameTa ?? '') : '';
 
   return (
     <>
       <View style={styles.danger} accessible>
-        <Ionicons name="call-outline" size={18} color={colors.primary} accessible={false} />
+        <PhoneIcon color={colors.primary} />
         <Label size={13} weight={600} color={colors.primary} style={styles.flex}>
           {t('m.issues.dangerFirst')}
         </Label>
       </View>
 
-      <View style={styles.block}>
-        <Label size={15} weight={700} color={colors.textSecondary}>
-          {t('m.issues.category')}
-        </Label>
-        <CategoryChips
-          categories={options.categories}
-          selected={draft.category}
-          onSelect={(category) => updateDraft((current) => ({ ...current, category }))}
-        />
-        {problems.includes('category') ? <FieldError text={t('m.issues.categoryError')} /> : null}
+      <View style={styles.topBlock}>
+        <View style={styles.block}>
+          <Label size={15} weight={700} color={colors.textSecondary} header>
+            {t('m.issues.category')}
+          </Label>
+          <CategoryChips
+            categories={CATEGORY_ORDER.filter((category) => options.categories.includes(category))}
+            selected={draft.category}
+            onSelect={(category) => updateDraft((current) => ({ ...current, category }))}
+          />
+          {problems.includes('category') ? <FieldError text={t('m.issues.categoryError')} /> : null}
+        </View>
+
+        <View style={styles.field}>
+          <Label size={15} weight={700} color={colors.textSecondary} header>
+            {t('m.issues.place')}
+          </Label>
+          <View style={[styles.locationBox, problems.includes('place') && styles.invalid]}>
+            <BareTextInput
+              value={draft.locationText}
+              placeholder={gnName}
+              placeholderTextColor={colors.textMuted}
+              maxLength={LIMITS.placeMax}
+              label={t('m.issues.place')}
+              hint={t('m.issues.placeEmptyMeansGn', { name: gnName })}
+              invalid={problems.includes('place')}
+              onChangeText={(locationText) =>
+                // Empty means the member's own GN division; any words describe the place.
+                updateDraft((current) => ({ ...current, locationText, locationKind: locationText.trim() ? 'text' : 'my_gn' }))
+              }
+              style={[styles.locationInput, { fontFamily: fontFamilyFor(language, 500) }]}
+            />
+            <LocationIcon color={colors.primary} />
+          </View>
+          {problems.includes('place') ? <FieldError text={t('m.issues.placeError')} /> : null}
+        </View>
+
+        <GnOutlineMap gnCode={options.gnCode} label={t('m.issues.mapLabel', { name: gnName })} />
       </View>
 
-      <TextField
-        label={t('m.issues.titleLabel')}
-        placeholder={t('m.issues.titlePlaceholder')}
-        value={draft.title}
-        maxLength={LIMITS.titleMax}
-        onChangeText={(title) => updateDraft((current) => ({ ...current, title }))}
-        error={problems.includes('title') ? t('m.issues.titleError') : null}
-      />
+      <View style={styles.bottomBlock}>
+        <View style={styles.block}>
+          <View style={styles.describe}>
+            <Label size={15} weight={700} color={colors.textSecondary} header>
+              {t('m.issues.descriptionLabel')}
+            </Label>
+            <BareTextInput
+              value={draft.description}
+              multiline
+              textAlignVertical="top"
+              maxLength={LIMITS.descriptionMax}
+              label={t('m.issues.descriptionLabel')}
+              invalid={problems.includes('description')}
+              onChangeText={(description) => updateDraft((current) => ({ ...current, description }))}
+              style={[
+                styles.descriptionBox,
+                { fontFamily: fontFamilyFor(language, 400) },
+                problems.includes('description') && styles.invalid,
+              ]}
+            />
+          </View>
+          <Label size={13} color={colors.textMuted}>
+            {t('m.issues.descriptionCounter', { count: draft.description.length, max: LIMITS.descriptionMax })}
+          </Label>
+          {problems.includes('description') ? (
+            <FieldError text={t('m.issues.descriptionError', { min: options.descriptionMin })} />
+          ) : null}
+        </View>
 
-      <PlaceBlock draft={draft} options={options} error={problems.includes('place')} />
-
-      <View style={styles.block}>
-        <TextField
-          label={t('m.issues.descriptionLabel')}
-          placeholder={t('m.issues.descriptionHint', { min: options.descriptionMin })}
-          value={draft.description}
-          multiline
-          textAlignVertical="top"
-          maxLength={LIMITS.descriptionMax}
-          onChangeText={(description) => updateDraft((current) => ({ ...current, description }))}
-          error={problems.includes('description') ? t('m.issues.descriptionError', { min: options.descriptionMin }) : null}
-        />
-        <Label size={13} color={colors.textMuted}>
-          {t('m.issues.descriptionCounter', { count: draft.description.trim().length, max: LIMITS.descriptionMax.toLocaleString('en') })}
-        </Label>
-        <VoiceReport />
+        <PhotoBlock draft={draft} maxPhotos={options.maxPhotos} lostPhotos={lostPhotos} />
       </View>
-
-      <PhotoBlock draft={draft} maxPhotos={options.maxPhotos} lostPhotos={lostPhotos} />
-
-      {problems.length > 0 ? <Notice tone="error">{t('m.issues.fixErrors')}</Notice> : null}
-      <DiscardDraft draft={draft} />
     </>
   );
 }
@@ -173,7 +200,12 @@ function CategoryChips({
 }) {
   const { t } = useTranslation();
   return (
-    <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t('m.issues.category')}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.chips}
+      accessibilityRole="radiogroup"
+      accessibilityLabel={t('m.issues.category')}>
       {categories.map((category) => {
         const chosen = category === selected;
         return (
@@ -184,97 +216,26 @@ function CategoryChips({
             accessibilityState={{ checked: chosen }}
             aria-checked={chosen}
             style={({ pressed }) => [styles.chip, chosen ? styles.chipOn : styles.chipOff, pressed && styles.pressed]}>
-            <Label size={15} weight={600} color={chosen ? colors.onPrimary : colors.text}>
+            <Label size={15} weight={600} color={chosen ? colors.onPrimary : identityColors.black}>
               {t(`m.issues.category_${category}`)}
             </Label>
           </Pressable>
         );
       })}
-    </View>
+    </ScrollView>
   );
 }
 
 /**
- * Where the problem is: the member's GN division, a landmark, or typed words, in Figma's location
- * box with the red pin. The phone's location is never asked for.
- */
-function PlaceBlock({ draft, options, error }: { draft: IssueDraft; options: IssueReportingOptions; error: boolean }) {
-  const { t } = useTranslation();
-  const localized = useLocalized();
-  // The form is shown only with a GN division on the profile (hasArea), so "my GN division" is always a choice.
-  const gnName = options.gnNameEn ? localized(options.gnNameEn, options.gnNameTa ?? '') : '';
-  const landmark = draft.locationKind === 'landmark';
-  const pin = <Ionicons name="location-outline" size={16} color={colors.primary} accessible={false} />;
-
-  return (
-    <View style={styles.block}>
-      <Label size={15} weight={700} color={colors.textSecondary}>
-        {t('m.issues.place')}
-      </Label>
-      <SegmentedControl
-        label={t('m.issues.place')}
-        selected={draft.locationKind}
-        onSelect={(locationKind) => updateDraft((current) => ({ ...current, locationKind }))}
-        options={[
-          { key: 'my_gn', label: t('m.issues.placeMyGn') },
-          { key: 'landmark', label: t('m.issues.placeLandmark') },
-          { key: 'text', label: t('m.issues.placeText') },
-        ]}
-      />
-      {draft.locationKind === 'my_gn' ? (
-        <View style={styles.placeBox} accessible accessibilityLabel={t('m.issues.placeMyGnBody', { name: gnName })}>
-          <Label size={15} weight={500} color={colors.text} style={styles.flex}>
-            {gnName}
-          </Label>
-          {pin}
-        </View>
-      ) : (
-        <TextField
-          label={landmark ? t('m.issues.landmarkLabel') : t('m.issues.placeTextLabel')}
-          placeholder={landmark ? t('m.issues.landmarkPlaceholder') : t('m.issues.placeTextPlaceholder')}
-          value={draft.locationText}
-          maxLength={LIMITS.placeMax}
-          onChangeText={(locationText) => updateDraft((current) => ({ ...current, locationText }))}
-          trailing={pin}
-          error={error ? t('m.issues.placeError') : null}
-        />
-      )}
-    </View>
-  );
-}
-
-/**
- * M43 voice report (FR-VOI-001): speak the description in Tamil or English; the words are added to the
- * box for the member to check and correct before review. Shown only while voice_reports is on; typing
- * always works (BR-144), and no audio leaves the device.
- */
-function VoiceReport() {
-  const on = useFeatureEnabled('voice_reports');
-  const language = useLanguage();
-  if (!on) return null;
-  return (
-    <VoiceInput
-      language={language}
-      onTranscript={(spoken) =>
-        updateDraft((current) => ({
-          ...current,
-          description: appendTranscript(current.description, spoken).slice(0, LIMITS.descriptionMax),
-        }))
-      }
-    />
-  );
-}
-
-/**
- * Figma's dashed "Add a photo" box opens the camera; "Choose a photo" under it picks one already on
- * the phone. Up to maxPhotos, each copied into the app's own storage until the report is sent.
+ * Figma's dashed "Add a photo" box: it opens the camera (or, on the web, the file picker). Added
+ * photos show above it, each with a remove button; at the limit the box goes.
  */
 function PhotoBlock({ draft, maxPhotos, lostPhotos }: { draft: IssueDraft; maxPhotos: number; lostPhotos: number }) {
   const { t } = useTranslation();
   const [denied, setDenied] = useState(false);
-  const add = useApiAction(async (source: 'camera' | 'library') => {
+  const add = useApiAction(async () => {
     setDenied(false);
-    const picked = await pickImage(source);
+    const picked = await pickImage('camera');
     if ('denied' in picked) {
       setDenied(true);
       return;
@@ -290,7 +251,6 @@ function PhotoBlock({ draft, maxPhotos, lostPhotos }: { draft: IssueDraft; maxPh
     forgetPhoto(key);
     updateDraft((current) => ({ ...current, photos: current.photos.filter((photo) => photo.key !== key) }));
   };
-  const full = draft.photos.length >= maxPhotos;
 
   return (
     <View style={styles.block}>
@@ -308,96 +268,78 @@ function PhotoBlock({ draft, maxPhotos, lostPhotos }: { draft: IssueDraft; maxPh
           ))}
         </View>
       ) : null}
-      {full ? (
-        <Label size={13} color={colors.textMuted}>
-          {t('m.issues.photosFull')}
-        </Label>
-      ) : (
-        <>
-          <Pressable
-            onPress={() => {
-              if (!add.busy) void add.run('camera');
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={t('m.issues.addPhoto')}
-            accessibilityHint={t('m.issues.photosHint', { max: maxPhotos })}
-            accessibilityState={{ busy: add.busy }}
-            style={({ pressed }) => [styles.drop, pressed && styles.pressed]}>
-            {add.busy ? (
-              <ActivityIndicator color={identityColors.dropZoneEdge} />
-            ) : (
-              <Ionicons name="camera-outline" size={22} color={identityColors.dropZoneEdge} accessible={false} />
-            )}
-            <Label size={15} weight={600} align="center" color={identityColors.dropZoneEdge}>
-              {t('m.issues.addPhoto')}
-            </Label>
-          </Pressable>
-          <View style={styles.photoLine}>
-            <Label size={13} color={colors.textMuted} style={styles.flex}>
-              {t('m.issues.photosHint', { max: maxPhotos })}
-            </Label>
-            <TextAction label={t('m.issues.choosePhoto')} size={13} onPress={() => void add.run('library')} />
-          </View>
-        </>
-      )}
+      {draft.photos.length < maxPhotos ? (
+        <Pressable
+          onPress={() => {
+            if (!add.busy) void add.run();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={t('m.issues.addPhoto')}
+          accessibilityHint={t('m.issues.photosHint', { max: maxPhotos })}
+          accessibilityState={{ busy: add.busy }}
+          style={({ pressed }) => [styles.drop, pressed && styles.pressed]}>
+          {add.busy ? <ActivityIndicator color={identityColors.dropZoneEdge} /> : <CameraIcon color={identityColors.dropZoneEdge} />}
+          <Label size={15} weight={600} align="center" color={identityColors.dropZoneEdge}>
+            {t('m.issues.addPhoto')}
+          </Label>
+        </Pressable>
+      ) : null}
       {denied ? <Notice tone="warning">{t('m.issues.cameraDenied')}</Notice> : null}
       {add.error ? <Notice tone="error">{issueErrorMessage(t, add.error)}</Notice> : null}
     </View>
   );
 }
 
-function DiscardDraft({ draft }: { draft: IssueDraft }) {
-  const { t } = useTranslation();
-  const started = Boolean(
-    draft.category || draft.title.trim() || draft.description.trim() || draft.locationText.trim() || draft.photos.length,
-  );
-  if (!started) return null;
-  const discard = async () => {
-    const confirmed = await confirmAction({
-      title: t('m.issues.discardTitle'),
-      message: t('m.issues.discardBody'),
-      confirmLabel: t('m.issues.discardDraft'),
-      cancelLabel: t('m.common.cancel'),
-      destructive: true,
-    });
-    if (confirmed) resetDraft();
-  };
-  return <TextAction label={t('m.issues.discardDraft')} align="center" onPress={() => void discard()} />;
-}
-
 const styles = StyleSheet.create({
   loading: { paddingVertical: 48, alignItems: 'center' },
   flex: { flex: 1 },
   pressed: { opacity: 0.8 },
+  // Figma 62:1720: 65 tall, 10 padding, the phone icon 18 from the words.
   danger: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 18,
     minHeight: 65,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    padding: 10,
     borderRadius: 10,
-    backgroundColor: colors.primaryContainer,
+    backgroundColor: identityColors.dangerPanel,
+    marginBottom: 2,
   },
+  topBlock: { gap: 13 },
+  bottomBlock: { gap: 22 },
   block: { gap: 13 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 10 },
-  chip: { minHeight: 44, minWidth: 68, paddingHorizontal: 14, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  field: { gap: 8 },
+  describe: { gap: 10 },
+  chips: { flexDirection: 'row', gap: 16 },
+  chip: { minWidth: 68, padding: 10, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   chipOn: { backgroundColor: colors.primary },
   chipOff: { borderWidth: 1, borderColor: identityColors.cardEdgeStrong, backgroundColor: colors.card },
-  placeBox: {
+  locationBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    minHeight: 50,
+    height: 50,
     padding: 10,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
   },
+  locationInput: { flex: 1, fontSize: 15, color: colors.text, padding: 0 },
+  descriptionBox: {
+    height: 77,
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: identityColors.cardEdgeStrong,
+    backgroundColor: colors.card,
+    fontSize: 13,
+    color: identityColors.black,
+  },
+  invalid: { borderColor: colors.error },
   thumbs: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   drop: {
-    minHeight: 92,
+    height: 92,
     padding: 10,
     gap: 7,
     borderRadius: 15,
@@ -408,5 +350,4 @@ const styles = StyleSheet.create({
     borderColor: identityColors.dropZoneEdge,
     backgroundColor: identityColors.dropZone,
   },
-  photoLine: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

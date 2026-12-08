@@ -19,7 +19,6 @@ export type IssueDraft = {
   /** Made once per draft, so sending it again returns the first receipt instead of a second case (FR-RPT-013). */
   clientReference: string;
   category: IssueCategory | null;
-  title: string;
   description: string;
   locationKind: IssueLocationKind;
   locationText: string;
@@ -57,7 +56,6 @@ function newDraft(memberId: string): IssueDraft {
     memberId,
     clientReference: Crypto.randomUUID(),
     category: null,
-    title: '',
     description: '',
     locationKind: 'my_gn',
     locationText: '',
@@ -83,7 +81,6 @@ function parse(saved: string | null): IssueDraft | null {
       memberId: value.memberId,
       clientReference: value.clientReference,
       category: value.category ?? null,
-      title: text(value.title),
       description: text(value.description),
       locationKind: value.locationKind ?? 'my_gn',
       locationText: text(value.locationText),

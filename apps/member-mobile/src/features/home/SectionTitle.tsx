@@ -4,11 +4,14 @@ import { colors } from '@my-people/design-tokens/mobile';
 
 import { Label } from '@/features/identity/parts';
 
-/** A Home section's bold 15 px title, with an optional red 13 px link on the right ("All events", "See all"). */
-export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+/**
+ * A section's bold 15 px title, with an optional red 13 px link on the right ("All events", "See all").
+ * H03 draws "Earlier" in red, hence the colour.
+ */
+export function SectionTitle({ title, action, onAction, color }: { title: string; action?: string; onAction?: () => void; color?: string }) {
   return (
     <View style={styles.row}>
-      <Label size={15} weight={700} header style={styles.title}>
+      <Label size={15} weight={700} color={color} header style={styles.title}>
         {title}
       </Label>
       {action && onAction ? (

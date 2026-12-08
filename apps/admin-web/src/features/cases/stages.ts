@@ -14,6 +14,7 @@ export const CASE_STAGES = [
   'resolved',
   'declined',
   'linked',
+  'withdrawn',
 ] as const;
 export type CaseStageCode = (typeof CASE_STAGES)[number];
 
@@ -28,6 +29,7 @@ export const STAGE_LABELS: Record<CaseStageCode, BilingualText> = {
   resolved: { ta: 'தீர்க்கப்பட்டது', en: 'Resolved' },
   declined: { ta: 'நிராகரிக்கப்பட்டது', en: 'Declined' },
   linked: { ta: 'இணைக்கப்பட்டது', en: 'Linked' },
+  withdrawn: { ta: 'முறைப்பாட்டாளர் மீளப் பெற்றார்', en: 'Withdrawn by the reporter' },
 };
 
 export const OPEN_STAGES: ReadonlySet<string> = new Set(['gn', 'returned', 'ds', 'district', 'regional', 'executive', 'implementation']);

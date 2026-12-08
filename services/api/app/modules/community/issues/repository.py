@@ -499,6 +499,20 @@ def is_following(db: Session, issue_id: uuid.UUID, member_id: uuid.UUID) -> bool
     )
 
 
+def follower_count(db: Session, issue_id: uuid.UUID) -> int:
+    return int(db.scalar(text("SELECT count(*) FROM community.issue_follow WHERE issue_id = :id"), {"id": issue_id}) or 0)
+
+
+def follower_counts(db: Session, issue_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
+    if not issue_ids:
+        return {}
+    rows = db.execute(
+        text("SELECT issue_id, count(*) AS n FROM community.issue_follow WHERE issue_id = ANY(:ids) GROUP BY issue_id"),
+        {"ids": issue_ids},
+    )
+    return {row.issue_id: row.n for row in rows}
+
+
 def followers(db: Session, issue_id: uuid.UUID) -> list[uuid.UUID]:
     return list(db.scalars(text("SELECT member_id FROM community.issue_follow WHERE issue_id = :id"), {"id": issue_id}))
 

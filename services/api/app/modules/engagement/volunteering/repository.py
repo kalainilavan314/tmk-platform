@@ -16,8 +16,13 @@ class Skill:
     name_ta: str
 
 
-def skills(db: Session) -> list[Skill]:
-    rows = db.execute(text("SELECT key, name_en, name_ta FROM engagement.volunteer_skill WHERE active ORDER BY position"))
+def skills(db: Session, keep: list[str] | None = None) -> list[Skill]:
+    """The active skills, plus any retired ones in `keep` (a member's own), so a retired skill stays
+    on the profile of someone who already chose it until they take it off."""
+    rows = db.execute(
+        text("SELECT key, name_en, name_ta FROM engagement.volunteer_skill WHERE active OR key = ANY(:keep) ORDER BY position"),
+        {"keep": keep or []},
+    )
     return [Skill(row.key, row.name_en, row.name_ta) for row in rows]
 
 
@@ -27,6 +32,7 @@ class Profile:
     skills: list[str]
     availability: list[str]
     travel_area: str
+    notes: str | None
     consent_version: str
     consented_at: datetime
     updated_at: datetime
@@ -35,7 +41,7 @@ class Profile:
 def find_profile(db: Session, member_id: uuid.UUID) -> Profile | None:
     row = db.execute(
         text(
-            """SELECT member_id, skills, availability, travel_area, consent_version, consented_at, updated_at
+            """SELECT member_id, skills, availability, travel_area, notes, consent_version, consented_at, updated_at
                FROM engagement.volunteer_profile WHERE member_id = :id"""
         ),
         {"id": member_id},
@@ -44,18 +50,20 @@ def find_profile(db: Session, member_id: uuid.UUID) -> Profile | None:
 
 
 def save_profile(db: Session, member_id: uuid.UUID, skills: list[str], availability: list[str], travel_area: str,
-                 consent_version: str) -> None:
+                 notes: str | None, consent_version: str) -> None:
     db.execute(
         text(
             """
-            INSERT INTO engagement.volunteer_profile (member_id, skills, availability, travel_area, consent_version, consented_at)
-            VALUES (:id, :skills, :availability, :travel, :consent, clock_timestamp())
+            INSERT INTO engagement.volunteer_profile
+                (member_id, skills, availability, travel_area, notes, consent_version, consented_at)
+            VALUES (:id, :skills, :availability, :travel, :notes, :consent, clock_timestamp())
             ON CONFLICT (member_id) DO UPDATE SET skills = EXCLUDED.skills, availability = EXCLUDED.availability,
-                travel_area = EXCLUDED.travel_area, consent_version = EXCLUDED.consent_version,
+                travel_area = EXCLUDED.travel_area, notes = EXCLUDED.notes, consent_version = EXCLUDED.consent_version,
                 consented_at = EXCLUDED.consented_at, updated_at = clock_timestamp()
             """
         ),
-        {"id": member_id, "skills": skills, "availability": availability, "travel": travel_area, "consent": consent_version},
+        {"id": member_id, "skills": skills, "availability": availability, "travel": travel_area, "notes": notes,
+         "consent": consent_version},
     )
 
 
@@ -389,6 +397,7 @@ class VolunteerCard:
     skills: list[str]
     availability: list[str]
     travel_area: str
+    notes: str | None
     area_path: list[str]
 
 
@@ -406,7 +415,7 @@ def consented_volunteers(db: Session, area_keys: list[str] | None, skill: str | 
         text(
             f"""
             SELECT p.member_id, COALESCE(dn.display_name, m.full_name) AS name, m.member_code, p.skills,
-                   p.availability, p.travel_area,
+                   p.availability, p.travel_area, p.notes,
                    ARRAY_REMOVE(ARRAY['platform', 'province:' || d.province_code, 'district:' || m.district_code,
                                       'ds:' || m.ds_code, 'gn:' || m.gs_code], NULL) AS area_path
             FROM engagement.volunteer_profile p
