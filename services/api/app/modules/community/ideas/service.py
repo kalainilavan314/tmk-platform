@@ -73,14 +73,14 @@ def _require_active(db: Session, member_id: uuid.UUID) -> None:
         raise IdeaRefused("membership_not_active")
 
 
-def submit(db: Session, member_id: uuid.UUID, title: str, benefit: str, ip: str) -> Idea:
+def submit(db: Session, member_id: uuid.UUID, title: str, benefit: str, ip: str, category: str = "other") -> Idea:
     _require_active(db, member_id)
     path = access_repository.member_area_path(db, member_id)
     if path == (PLATFORM,):
         raise IdeaRefused("no_area_on_profile")
     if repository.count_recent(db, member_id) >= IDEAS_PER_DAY:
         raise IdeaRefused("too_many_ideas_today")
-    idea_id = repository.insert(db, member_id, title.strip(), benefit.strip(), path[-1].key, [a.key for a in path])
+    idea_id = repository.insert(db, member_id, title.strip(), benefit.strip(), path[-1].key, [a.key for a in path], category)
     audit.record(db, actor_id=member_id, action="idea.submitted", target_type="idea", target_id=str(idea_id),
                  area_path=path, ip=ip)
     db.commit()

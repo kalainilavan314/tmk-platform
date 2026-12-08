@@ -18085,6 +18085,13 @@ export interface components {
              * @description The local benefit
              */
             benefit: string;
+            /**
+             * Category
+             * @description H13: what the idea is about
+             * @default other
+             * @enum {string}
+             */
+            category: "education" | "livelihood" | "environment" | "health" | "roads" | "water" | "other";
         };
         /** IdeaModerationIn */
         IdeaModerationIn: {
@@ -18112,6 +18119,11 @@ export interface components {
             id: string;
             /** Idearef */
             ideaRef: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "education" | "livelihood" | "environment" | "health" | "roads" | "water" | "other";
             /**
              * Title
              * @description The author sees what they wrote; everyone else the published (possibly edited) version

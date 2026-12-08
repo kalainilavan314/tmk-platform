@@ -151,10 +151,28 @@ export function TextAction({ label, onPress, size = 15, align }: { label: string
   );
 }
 
-/** The white 50 px button with a red label under the main button ("Use my NIC instead", "Finish later"). */
-export function PlainButton({ label, onPress, icon, color = colors.primary }: { label: string; onPress: () => void; icon?: IconName; color?: string }) {
+/**
+ * The white 50 px button with a red label under the main button ("Use my NIC instead", "Finish later").
+ * `onPage` drops the white box where Figma puts the label straight on the page (H21).
+ */
+export function PlainButton({
+  label,
+  onPress,
+  icon,
+  color = colors.primary,
+  onPage = false,
+}: {
+  label: string;
+  onPress: () => void;
+  icon?: IconName;
+  color?: string;
+  onPage?: boolean;
+}) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.plain, pressed && styles.plainPressed]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.plain, onPage && styles.plainOnPage, pressed && styles.plainPressed]}>
       {icon ? <Ionicons name={icon} size={20} color={color} accessible={false} /> : null}
       <Label size={18} weight={700} color={color}>
         {label}
@@ -184,6 +202,7 @@ const styles = StyleSheet.create({
   tick: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 32 },
   textAction: { minHeight: 32, justifyContent: 'center' },
   pressed: { opacity: 0.7 },
+  plainOnPage: { backgroundColor: 'transparent' },
   plain: { height: 50, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   plainPressed: { backgroundColor: colors.surfaceVariant },
   avatar: {

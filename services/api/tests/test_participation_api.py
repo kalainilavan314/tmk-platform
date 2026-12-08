@@ -60,6 +60,20 @@ def test_an_idea_is_seen_by_others_only_after_moderation_and_support_never_chang
     assert notices(db_session, author, "idea_published") == 1
 
 
+def test_an_idea_keeps_its_category_and_older_apps_get_other(client, auth, member_in, area):
+    # H13: "Education · 3 days ago" on the card; an app that sends no category files the idea as "other".
+    author = member_in(area, verified=True, active=True)
+    filed = client.post("/v1/ideas", json={"title": "Evening study room", "benefit": "Students study after dark.",
+                                           "category": "education"}, headers=auth(author))
+    plain = client.post("/v1/ideas", json={"title": "Tree shade at the bus stop", "benefit": "Shade while waiting."},
+                        headers=auth(author))
+    unknown = client.post("/v1/ideas", json={"title": "Night market", "benefit": "Evening trade for families.",
+                                             "category": "politics"}, headers=auth(author))
+    assert filed.json()["category"] == "education"
+    assert plain.json()["category"] == "other"
+    assert unknown.status_code == 422
+
+
 def test_a_rejected_idea_tells_its_author_why(client, auth, member_in, area, moderator):
     author = member_in(area, verified=True, active=True)
     idea_id = client.post("/v1/ideas", json={"title": "Paint the bus stop", "benefit": "A brighter bus stop."},

@@ -24,9 +24,14 @@ class IdeaAppealOut(CamelModel):
                    decided_at=appeal.decided_at)
 
 
+# H13: what an idea is about, shown on its card ("Education · 3 days ago").
+IdeaCategory = Literal["education", "livelihood", "environment", "health", "roads", "water", "other"]
+
+
 class IdeaOut(CamelModel):
     id: uuid.UUID
     idea_ref: str
+    category: IdeaCategory
     title: str = Field(description="The author sees what they wrote; everyone else the published (possibly edited) version")
     benefit: str
     state: Literal["pending", "published", "rejected", "withdrawn"]
@@ -45,7 +50,7 @@ class IdeaOut(CamelModel):
         mine = idea.author_id == viewer
         edited = idea.published_title is not None or idea.published_benefit is not None
         return cls(
-            id=idea.id, idea_ref=idea.idea_ref,
+            id=idea.id, idea_ref=idea.idea_ref, category=idea.category,  # type: ignore[arg-type]
             title=idea.title if mine else idea.published_title or idea.title,
             benefit=idea.benefit if mine else idea.published_benefit or idea.benefit,
             state=idea.state,  # type: ignore[arg-type]
@@ -66,6 +71,7 @@ class IdeaBoardOut(CamelModel):
 class IdeaIn(CamelModel):
     title: str = Field(min_length=5, max_length=80)
     benefit: str = Field(min_length=10, max_length=1000, description="The local benefit")
+    category: IdeaCategory = Field(default="other", description="H13: what the idea is about")
 
 
 class SupportIn(CamelModel):

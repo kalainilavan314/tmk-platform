@@ -36,6 +36,7 @@ const MAIN: (string | [string, string])[] = [
 const EXTRA: { key: string; icon: IconName; label: string; hint: string; href: Href }[] = [
   { key: 'my_reports', icon: 'document-text-outline', label: 'm.issues.myReports', hint: 'm.issues.myReportsHint', href: '/issues/mine' },
   { key: 'scorecards', icon: 'stats-chart-outline', label: 'm.scorecards.title', hint: 'm.scorecards.linkHint', href: '/promises/scorecard' },
+  { key: 'proposals', icon: 'document-attach-outline', label: 'm.ideas.tabProposals', hint: 'm.ideas.proposalsHint', href: '/ideas/proposals' },
   { key: 'town_halls', icon: 'mic-outline', label: 'm.townHalls.askTheLeader', hint: 'm.townHalls.linkHint', href: '/town-halls' },
   { key: 'official_updates', icon: 'document-text-outline', label: 'm.official.updatesTitle', hint: 'm.official.updatesHint', href: '/official/updates' },
   { key: 'official', icon: 'shield-checkmark-outline', label: 'm.official.title', hint: 'm.official.hubHint', href: '/official' },

@@ -48,7 +48,7 @@ function targetRoute(item: NotificationItem): Href | null {
     case 'issue':
       return item.targetId ? { pathname: '/issues/[id]', params: { id: item.targetId } } : '/issues';
     case 'volunteer_offer':
-      return '/volunteer/assignments';
+      return item.targetId ? { pathname: '/volunteer/assignment/[id]', params: { id: item.targetId } } : '/volunteer/assignments';
     case 'volunteer_contact':
       return '/staff/volunteers';
     case 'idea':
@@ -56,7 +56,7 @@ function targetRoute(item: NotificationItem): Href | null {
     case 'proposal':
       return item.targetId
         ? { pathname: '/ideas/proposals/[id]', params: { id: item.targetId } }
-        : { pathname: '/ideas', params: { tab: 'proposals' } };
+        : '/ideas/proposals';
     case 'support_request':
       return item.targetId ? { pathname: '/support/[id]', params: { id: item.targetId } } : '/support';
     case 'townhall':

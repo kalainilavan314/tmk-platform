@@ -16,6 +16,7 @@ class Idea:
     author_id: uuid.UUID
     title: str
     benefit: str
+    category: str
     # D12: the moderator's edited (redacted) version, shown to everyone but the author.
     published_title: str | None
     published_benefit: str | None
@@ -30,7 +31,7 @@ class Idea:
 
 
 _SELECT = """
-    SELECT i.id, i.idea_ref, i.author_id, i.title, i.benefit, i.published_title, i.published_benefit, i.area_key, i.area_path, i.state, i.moderation_reason,
+    SELECT i.id, i.idea_ref, i.author_id, i.title, i.benefit, i.category, i.published_title, i.published_benefit, i.area_key, i.area_path, i.state, i.moderation_reason,
            i.created_at, i.updated_at,
            (SELECT count(*) FROM community.idea_support s WHERE s.idea_id = i.id) AS supports,
            EXISTS (SELECT 1 FROM community.idea_support s WHERE s.idea_id = i.id AND s.member_id = :viewer) AS supported
@@ -76,13 +77,15 @@ def count_recent(db: Session, author_id: uuid.UUID) -> int:
     ) or 0
 
 
-def insert(db: Session, author_id: uuid.UUID, title: str, benefit: str, area_key: str, area_path: list[str]) -> uuid.UUID:
+def insert(db: Session, author_id: uuid.UUID, title: str, benefit: str, area_key: str, area_path: list[str],
+           category: str = "other") -> uuid.UUID:
     return db.scalar(
         text(
-            """INSERT INTO community.idea (author_id, title, benefit, area_key, area_path)
-               VALUES (:author, :title, :benefit, :area_key, :area_path) RETURNING id"""
+            """INSERT INTO community.idea (author_id, title, benefit, category, area_key, area_path)
+               VALUES (:author, :title, :benefit, :category, :area_key, :area_path) RETURNING id"""
         ),
-        {"author": author_id, "title": title, "benefit": benefit, "area_key": area_key, "area_path": area_path},
+        {"author": author_id, "title": title, "benefit": benefit, "category": category, "area_key": area_key,
+         "area_path": area_path},
     )
 
 

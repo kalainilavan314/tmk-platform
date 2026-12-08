@@ -53266,6 +53266,21 @@
             "minLength": 10,
             "title": "Benefit",
             "description": "The local benefit"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "education",
+              "livelihood",
+              "environment",
+              "health",
+              "roads",
+              "water",
+              "other"
+            ],
+            "title": "Category",
+            "description": "H13: what the idea is about",
+            "default": "other"
           }
         },
         "type": "object",
@@ -53338,6 +53353,19 @@
           "ideaRef": {
             "type": "string",
             "title": "Idearef"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "education",
+              "livelihood",
+              "environment",
+              "health",
+              "roads",
+              "water",
+              "other"
+            ],
+            "title": "Category"
           },
           "title": {
             "type": "string",
@@ -53432,6 +53460,7 @@
         "required": [
           "id",
           "ideaRef",
+          "category",
           "title",
           "benefit",
           "state",

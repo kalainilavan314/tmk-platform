@@ -3,8 +3,10 @@ import type { SurveyAnswerValue, SurveyQuestion } from '@my-people/api-client';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, control, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
+import { colors, control, iconSize, identityColors, radius, spacing } from '@my-people/design-tokens/mobile';
 import { AppText, Checkbox, TextField, useLocalized } from '@my-people/mobile-ui';
+
+import { Label } from '@/features/identity/parts';
 
 import { PREFER_NOT_TO_SAY } from './answers';
 
@@ -33,7 +35,7 @@ export function QuestionInput({ question, value, onChange, label }: Props) {
 
   if (question.kind === 'single') {
     return (
-      <View style={styles.group} accessibilityRole="radiogroup" accessibilityLabel={label}>
+      <View style={styles.options} accessibilityRole="radiogroup" accessibilityLabel={label}>
         {question.options.map((option) => (
           <Radio key={option.key} label={localized(option.en, option.ta)} checked={value === option.key} onPress={() => onChange(option.key)} />
         ))}
@@ -119,7 +121,10 @@ export function QuestionInput({ question, value, onChange, label }: Props) {
   );
 }
 
-/** One choice of a single-choice question, a radio button with a 44-point target. */
+/**
+ * One choice of a single-choice question as Figma H14 draws it: a card with a grey ring, and once
+ * chosen a red edge and a red dot.
+ */
 function Radio({ label, checked, onPress }: { label: string; checked: boolean; onPress: () => void }) {
   return (
     <Pressable
@@ -128,23 +133,25 @@ function Radio({ label, checked, onPress }: { label: string; checked: boolean; o
       accessibilityLabel={label}
       accessibilityState={{ checked }}
       aria-checked={checked}
-      style={styles.radio}>
-      <Ionicons
-        accessible={false}
-        name={checked ? 'radio-button-on' : 'radio-button-off'}
-        size={iconSize.action}
-        color={checked ? colors.primary : colors.controlBorder}
-      />
-      <AppText step="body" style={styles.flex}>
+      style={({ pressed }) => [styles.option, checked ? styles.optionOn : styles.optionOff, pressed && styles.pressed]}>
+      <View style={styles.ring}>{checked ? <View style={styles.dot} /> : null}</View>
+      <Label size={15} weight={600} color={identityColors.black} style={styles.flex}>
         {label}
-      </AppText>
+      </Label>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   group: { gap: spacing[1] },
-  radio: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: control.height, paddingVertical: spacing[2] },
+  // Figma 67:3187: 68 px cards, 16 apart; the ring 19 in, the words 15 after it.
+  options: { gap: 16 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 15, minHeight: 68, paddingHorizontal: 19, paddingVertical: 9, borderRadius: 12, borderWidth: 1, backgroundColor: colors.card },
+  optionOn: { borderColor: colors.primary },
+  optionOff: { borderColor: identityColors.cardEdgeStrong },
+  pressed: { opacity: 0.85 },
+  ring: { width: 20, height: 20, borderRadius: 10, borderWidth: 1, borderColor: identityColors.radioRing, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 13, height: 13, borderRadius: 6.5, backgroundColor: colors.primary },
   flex: { flex: 1 },
   scale: { flexDirection: 'row', gap: spacing[2] },
   scaleStep: {

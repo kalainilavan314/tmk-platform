@@ -76,13 +76,14 @@ export default function MemberLayout() {
       <Stack.Screen name="volunteer/skills" options={{ title: t('m.volunteer.mySkills'), headerShown: false }} />
       <Stack.Screen name="volunteer/assignments" options={{ title: t('m.volunteer.myAssignments') }} />
       <Stack.Screen name="volunteer/assignment/[id]" options={{ title: t('m.volunteer.myAssignments'), headerShown: false }} />
-      <Stack.Screen name="ideas/index" options={{ title: t('m.ideas.title') }} />
+      <Stack.Screen name="ideas/index" options={{ title: t('m.ideas.title'), headerShown: false }} />
+      <Stack.Screen name="ideas/proposals" options={{ title: t('m.ideas.tabProposals') }} />
       <Stack.Screen name="ideas/new" options={{ title: t('m.ideas.newTitle') }} />
       <Stack.Screen name="ideas/proposals/new" options={{ title: t('m.proposals.newTitle') }} />
       <Stack.Screen name="ideas/proposals/[id]" options={{ title: t('m.proposals.detailTitle') }} />
       <Stack.Screen name="surveys/index" options={{ title: t('m.surveys.title') }} />
-      <Stack.Screen name="surveys/[id]" options={{ title: t('m.surveys.surveyTitle') }} />
-      <Stack.Screen name="surveys/[id]/done" options={{ title: t('m.surveys.doneTitle') }} />
+      <Stack.Screen name="surveys/[id]" options={{ title: t('m.surveys.surveyTitle'), headerShown: false }} />
+      <Stack.Screen name="surveys/[id]/done" options={{ title: t('m.surveys.doneTitle'), headerShown: false }} />
       <Stack.Screen name="learning/index" options={{ title: t('m.learning.title') }} />
       <Stack.Screen name="learning/[course]" options={{ title: t('m.learning.courseTitle') }} />
       <Stack.Screen name="learning/[course]/[lesson]" options={{ title: t('m.learning.lessonTitle') }} />

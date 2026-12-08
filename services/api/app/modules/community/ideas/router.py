@@ -58,7 +58,7 @@ def read_board(member: CurrentMember, db: Db) -> IdeaBoardOut:
 def submit_idea(body: IdeaIn, member: CurrentMember, request: Request, db: Db) -> IdeaOut:
     """FR-IDEA-002: a receipt; shown to others only after moderation."""
     with _answers():
-        return IdeaOut.build(service.submit(db, member.id, body.title, body.benefit, client_ip(request)), member.id)
+        return IdeaOut.build(service.submit(db, member.id, body.title, body.benefit, client_ip(request), body.category), member.id)
 
 
 @router.put("/{idea_id}/support", response_model=IdeaOut)

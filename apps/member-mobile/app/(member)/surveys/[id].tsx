@@ -1,29 +1,39 @@
 import type { SurveyDetail } from '@my-people/api-client';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { formatDateTime, Notice, Screen, useApiQuery, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { formatDateTime, Notice, useApiQuery, useLanguage, useLocalized } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { ReceiptCard } from '@/components/ReceiptCard';
+import { StepScreen } from '@/components/StepScreen';
 import { SurveyForm } from '@/features/surveys/SurveyForm';
 import { api } from '@/lib/api';
 
 /**
- * H14 Survey. While it can be answered the form opens (with the earlier answers when changes are
- * allowed); once answered without changes allowed, or once it closed, the receipt shows instead
+ * H14 Take a survey. While it can be answered the form opens (with the earlier answers when changes
+ * are allowed); once answered without changes allowed, or once it closed, the receipt shows instead
  * (FR-SRV-005).
  */
 export default function SurveyScreen() {
+  const { t } = useTranslation();
+  const localized = useLocalized();
   const { id } = useLocalSearchParams<{ id: string }>();
   const survey = useApiQuery(() => api().getSurvey(id), [id]);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/surveys'));
+
+  if (survey.data?.canAnswer) return <SurveyForm survey={survey.data} onLeave={back} />;
   return (
-    <Screen edges={['bottom']} maxContentWidth={720}>
+    <StepScreen
+      title={survey.data ? localized(survey.data.titleEn, survey.data.titleTa) : t('m.surveys.title')}
+      steps={0}
+      current={0}
+      onBack={back}>
       <FeatureQueryView feature="surveys" query={survey}>
-        {(data) => (data.canAnswer ? <SurveyForm survey={data} /> : <SurveyAnswered survey={data} />)}
+        {(data) => <SurveyAnswered survey={data} />}
       </FeatureQueryView>
-    </Screen>
+    </StepScreen>
   );
 }
 
