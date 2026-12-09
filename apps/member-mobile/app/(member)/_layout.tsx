@@ -87,8 +87,8 @@ export default function MemberLayout() {
       <Stack.Screen name="learning/index" options={{ title: t('m.learning.title'), headerShown: false }} />
       <Stack.Screen name="learning/[course]" options={{ title: t('m.learning.courseTitle') }} />
       <Stack.Screen name="learning/[course]/[lesson]" options={{ title: t('m.learning.lessonTitle'), headerShown: false }} />
-      <Stack.Screen name="referrals/invite" options={{ title: t('m.referrals.inviteTitle') }} />
-      <Stack.Screen name="referrals/index" options={{ title: t('m.referrals.title') }} />
+      <Stack.Screen name="referrals/invite" options={{ title: t('m.referrals.inviteTitle'), headerShown: false }} />
+      <Stack.Screen name="referrals/index" options={{ title: t('m.referrals.title'), headerShown: false }} />
       <Stack.Screen name="promises/index" options={{ title: t('m.promises.title') }} />
       <Stack.Screen name="promises/[id]" options={{ title: t('m.promises.detailTitle') }} />
       <Stack.Screen name="promises/scorecard" options={{ title: t('m.scorecards.title') }} />

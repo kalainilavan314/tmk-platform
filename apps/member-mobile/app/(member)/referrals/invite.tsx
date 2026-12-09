@@ -1,56 +1,52 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  Notice,
-  Screen,
-  SegmentedControl,
-  SurfaceCard,
-  useApiAction,
-  useApiQuery,
-  useLanguage,
-  type AppLanguage,
-} from '@my-people/mobile-ui';
+import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
+import { Button, Notice, useApiAction, useApiQuery, useLanguage } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { StepScreen } from '@/components/StepScreen';
+import { Label, PlainButton } from '@/features/identity/parts';
 import { copyText, shareText, type ShareOutcome } from '@/features/referrals/copyOrShare';
+import { QrCode } from '@/features/referrals/QrCode';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
 /**
- * H19 Invite a member: the member's referral code to copy in one tap, and an invitation in Tamil or
- * English to preview in full and then share through the phone's share sheet (FR-REF-001 to 004).
- * The preview makes nothing: the invitation and its opaque link are made only as the member shares,
- * so My invitations never lists one that was only previewed (H20). The app never asks for contacts.
+ * H19 Invite a member, exactly as Figma draws it: the gold card with the party emblem, the member's
+ * referral code and Copy code; the QR a neighbour can scan; the line that each person verifies their
+ * own identity; Share invitation and See my referrals. An invitation and its opaque link are made
+ * only when the member shares or taps Show QR (the owner's choice, 9 Dec 2026), so opening this screen
+ * creates nothing (FR-REF-001 to 004). The invitation is in the app's language; the share sheet shows
+ * its full text before it is sent. The app never asks for contacts.
  */
 export default function InviteScreen() {
   const referrals = useApiQuery(() => api().getMyReferrals());
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/hub'));
   return (
-    <Screen edges={['bottom']} maxContentWidth={720}>
-      <FeatureQueryView feature="referrals" query={referrals}>
-        {(data) => <InviteBody code={data.referralCode} onShared={referrals.reload} />}
-      </FeatureQueryView>
-    </Screen>
+    <FeatureQueryView feature="referrals" query={referrals}>
+      {(data) => <InviteBody code={data.referralCode} onMade={referrals.reload} onBack={back} />}
+    </FeatureQueryView>
   );
 }
 
 type Shared = { outcome: ShareOutcome; number: number };
 
-function InviteBody({ code, onShared }: { code: string; onShared: () => void }) {
+function InviteBody({ code, onMade, onBack }: { code: string; onMade: () => void; onBack: () => void }) {
   const { t } = useTranslation();
-  const appLanguage = useLanguage();
-  const [language, setLanguage] = useState<AppLanguage>(appLanguage);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [shared, setShared] = useState<Shared | null>(null);
+  const language = useLanguage();
   const [copied, setCopied] = useState<boolean | null>(null);
+  const [qr, setQr] = useState<{ url: string; number: number } | null>(null);
+  const [shared, setShared] = useState<Shared | null>(null);
+  const number = (n: number) => String(n).padStart(2, '0');
 
-  const showPreview = useApiAction(async () => {
-    setPreview((await api().previewInvitation(language)).preview);
+  const showQr = useApiAction(async () => {
+    const made = await api().createInvitation(language);
+    setQr({ url: made.url, number: made.number });
+    onMade();
   });
   const share = useApiAction(async () => {
     setShared(null);
@@ -64,96 +60,113 @@ function InviteBody({ code, onShared }: { code: string; onShared: () => void }) 
       }
     }
     setShared({ outcome, number: made.number });
-    onShared();
+    onMade();
   });
-  const error = showPreview.error ?? share.error;
-  const number = (n: number) => String(n).padStart(2, '0');
+  const error = showQr.error ?? share.error;
 
   return (
-    <View style={styles.body}>
-      <SurfaceCard style={styles.card}>
-        <AppText step="label">{t('m.referrals.yourCode')}</AppText>
-        <AppText step="page" mono selectable>
-          {code}
-        </AppText>
-        <AppText step="secondary" tone="muted">
-          {t('m.referrals.codeHint')}
-        </AppText>
-        <Button
-          label={t('m.referrals.copyCode')}
-          variant="secondary"
-          icon="copy-outline"
+    <StepScreen
+      title={t('m.referrals.inviteTitle')}
+      steps={0}
+      current={0}
+      panelTop={60}
+      gap={16}
+      onBack={onBack}
+      footer={
+        <>
+          <Button label={t('m.referrals.shareInvitation')} icon="share-social-outline" busy={share.busy} onPress={() => void share.run()} />
+          <PlainButton label={t('m.referrals.seeMyReferrals')} onPress={() => router.push('/referrals')} />
+        </>
+      }>
+      <View style={styles.codeCard}>
+        <Image source={require('../../../assets/brand/logo.png')} style={styles.logo} resizeMode="contain" accessible={false} />
+        <View style={styles.codeText}>
+          <Label size={15} color={colors.textMuted} align="center">
+            {t('m.referrals.yourCode')}
+          </Label>
+          <Label size={24} weight={700} color={identityColors.black} align="center">
+            {code}
+          </Label>
+        </View>
+        <Pressable
           onPress={() => void copyText(code).then(setCopied)}
-        />
-        {copied !== null ? (
-          <AppText step="secondary" tone={copied ? 'success' : 'error'} accessibilityLiveRegion="polite">
-            {copied ? t('m.referrals.copied') : t('m.referrals.copyFailed')}
-          </AppText>
+          accessibilityRole="button"
+          accessibilityLabel={t('m.referrals.copyCode')}
+          style={({ pressed }) => [styles.copy, pressed && styles.pressed]}>
+          <Label size={11} weight={600} color={identityColors.black}>
+            {copied ? t('m.referrals.copied') : t('m.referrals.copyCode')}
+          </Label>
+        </Pressable>
+        {copied === false ? (
+          <Label size={13} color={colors.error}>
+            {t('m.referrals.copyFailed')}
+          </Label>
         ) : null}
-      </SurfaceCard>
+      </View>
 
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.referrals.invitation')}
-        </AppText>
-        <SegmentedControl
-          label={t('m.referrals.language')}
-          selected={language}
-          onSelect={(next) => {
-            if (next === language) return;
-            setLanguage(next);
-            setPreview(null);
-            setShared(null);
-            showPreview.clearError();
-            share.clearError();
-          }}
-          options={[
-            { key: 'ta', label: 'தமிழ்' },
-            { key: 'en', label: 'English' },
-          ]}
-        />
-        {preview ? (
-          <View style={styles.preview} accessible accessibilityLabel={`${t('m.referrals.preview')}. ${preview}`}>
-            <AppText step="caption" tone="primary">
-              {t('m.referrals.preview')}
-            </AppText>
-            <AppText step="body" selectable>
-              {preview}
-            </AppText>
-            <AppText step="secondary" tone="muted">
-              {t('m.referrals.previewLinkNote')}
-            </AppText>
-          </View>
-        ) : (
-          <Button
-            label={t('m.referrals.previewInvitation')}
-            variant="secondary"
-            icon="eye-outline"
-            busy={showPreview.busy}
-            onPress={() => void showPreview.run()}
-          />
-        )}
-        {error ? <Notice tone="error">{errorMessage(t, error, 'referrals')}</Notice> : null}
-        <Button label={t('m.referrals.shareInvitation')} icon="share-social-outline" busy={share.busy} onPress={() => void share.run()} />
-        {shared ? (
-          <Notice tone={shared.outcome === 'dismissed' ? 'info' : 'success'}>
-            {shared.outcome === 'shared'
-              ? t('m.referrals.sharedNumber', { number: number(shared.number) })
-              : shared.outcome === 'copied'
-                ? t('m.referrals.copiedInvitation', { number: number(shared.number) })
-                : t('m.referrals.notShared')}
-          </Notice>
-        ) : null}
-      </SurfaceCard>
+      <View style={styles.qrBlock}>
+        <View style={styles.qrBox}>
+          {qr ? (
+            <QrCode value={qr.url} size={140} label={t('m.referrals.qrLabel', { number: number(qr.number) })} />
+          ) : (
+            <Pressable
+              onPress={() => void showQr.run()}
+              disabled={showQr.busy}
+              accessibilityRole="button"
+              accessibilityHint={t('m.referrals.showQrHint')}
+              style={({ pressed }) => [styles.showQr, pressed && styles.pressed]}>
+              <Ionicons name="qr-code-outline" size={44} color={identityColors.black} />
+              <Label size={13} weight={700} color={colors.primary}>
+                {t('m.referrals.showQr')}
+              </Label>
+            </Pressable>
+          )}
+        </View>
+        <Label size={15} color={colors.textMuted} align="center">
+          {t('m.referrals.scanLine')}
+        </Label>
+      </View>
 
-      <Notice tone="info">{t('m.referrals.noRewards')}</Notice>
-      <Button label={t('m.referrals.myInvitations')} variant="quiet" icon="list-outline" onPress={() => router.push('/referrals')} />
-    </View>
+      <View style={styles.note}>
+        <Ionicons name="information-circle-outline" size={20} color={homeColors.shortcutBlueIcon} />
+        <Label size={13} color={homeColors.shortcutBlueIcon} style={styles.flex}>
+          {t('m.referrals.ownIdentity')}
+        </Label>
+      </View>
+      {shared ? (
+        <Notice tone={shared.outcome === 'dismissed' ? 'info' : 'success'}>
+          {shared.outcome === 'shared'
+            ? t('m.referrals.sharedNumber', { number: number(shared.number) })
+            : shared.outcome === 'copied'
+              ? t('m.referrals.copiedInvitation', { number: number(shared.number) })
+              : t('m.referrals.notShared')}
+        </Notice>
+      ) : null}
+      {error ? <Notice tone="error">{errorMessage(t, error, 'referrals')}</Notice> : null}
+    </StepScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { gap: spacing[4] },
-  card: { gap: spacing[3] },
-  preview: { gap: spacing[1] },
+  flex: { flex: 1 },
+  pressed: { opacity: 0.8 },
+  // Figma 97:147: the gold card, the emblem over "Your referral code", Copy code at the bottom left.
+  codeCard: {
+    minHeight: 234,
+    gap: 10,
+    padding: 12,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: homeColors.nextEdge,
+    backgroundColor: homeColors.nextPanel,
+  },
+  logo: { width: 93, height: 93, alignSelf: 'center' },
+  codeText: { gap: 4 },
+  copy: { alignSelf: 'flex-start', height: 34, minWidth: 79, paddingHorizontal: 11, borderRadius: 10, borderWidth: 1, borderColor: identityColors.cardEdgeStrong, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
+  // Figma 97:184: the 173 × 172 white box around the QR, the line 15 under it.
+  qrBlock: { alignItems: 'center', gap: 15 },
+  qrBox: { width: 173, height: 172, borderRadius: 12, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
+  showQr: { alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: '100%' },
+  // Figma 97:186: the light blue note.
+  note: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 15, borderRadius: 15, backgroundColor: homeColors.shortcutBlue },
 });
