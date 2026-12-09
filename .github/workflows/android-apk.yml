@@ -7,10 +7,19 @@
 # not for the Play Store, which needs our own upload key (and EAS or a keystore secret) first.
 # Run it from the Actions tab or `gh workflow run android-apk.yml`; the release record in
 # deployment/README.md says where the downloaded APKs are published.
+#
+# Size: a default build carries native code for four processor types and stores it uncompressed,
+# which made the APK 128 MB. Real phones are ARM, so the APK holds only ARM code (64-bit, plus
+# 32-bit for older and Android Go phones) and compresses it; x86 is only for emulators and
+# Chromebooks. The last step fails the build if the APK is not that, or is 40 MB or more.
 name: Android APKs
 
 on:
   workflow_dispatch:
+    inputs:
+      abis:
+        description: Processor types to include (comma-separated)
+        default: arm64-v8a,armeabi-v7a
 
 permissions:
   contents: read
@@ -42,13 +51,36 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: ${{ matrix.api }}
         run: npx expo prebuild --platform android --no-install
+      - name: Compress the native code in the APK
+        working-directory: apps/${{ matrix.app }}/android
+        run: |
+          grep -q "expo.useLegacyPackaging" app/build.gradle || { echo "The template no longer reads expo.useLegacyPackaging"; exit 1; }
+          echo "expo.useLegacyPackaging=true" >> gradle.properties
       - name: Build the release APK
         working-directory: apps/${{ matrix.app }}/android
         env:
           EXPO_PUBLIC_API_URL: ${{ matrix.api }}
           NODE_ENV: production
-        run: ./gradlew assembleRelease --no-daemon
+          ABIS: ${{ inputs.abis || 'arm64-v8a,armeabi-v7a' }}
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures="$ABIS"
       - run: cp apps/${{ matrix.app }}/android/app/build/outputs/apk/release/app-release.apk ${{ matrix.file }}
+      - name: Check the APK's size and contents
+        env:
+          ABIS: ${{ inputs.abis || 'arm64-v8a,armeabi-v7a' }}
+        run: |
+          python3 - "${{ matrix.file }}" <<'PY'
+          import os, sys, zipfile
+          path = sys.argv[1]
+          libs = [i for i in zipfile.ZipFile(path).infolist() if i.filename.startswith('lib/')]
+          found = sorted({i.filename.split('/')[1] for i in libs})
+          wanted = sorted(os.environ['ABIS'].split(','))
+          size = os.path.getsize(path)
+          packed = sum(i.compress_size for i in libs) / max(1, sum(i.file_size for i in libs))
+          print(f"{path}: {size / 1e6:.1f} MB, processor types {found}, native code packed to {packed:.0%}")
+          if found != wanted: sys.exit(f"expected processor types {wanted}")
+          if packed > 0.8: sys.exit("native code is not compressed")
+          if size >= 40e6: sys.exit("the APK is 40 MB or more")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.file }}
