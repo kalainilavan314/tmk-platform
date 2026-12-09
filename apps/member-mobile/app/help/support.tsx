@@ -1,11 +1,11 @@
 import type { PublicSupportForm } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, LanguageToggle, Screen, SurfaceCard, useApiQuery, useLanguage } from '@my-people/mobile-ui';
+import { AppText, Button, LanguageToggle, Screen, SurfaceCard, useApiQuery, useLanguage, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { ReceiptCard } from '@/components/ReceiptCard';
@@ -105,7 +105,7 @@ function PublicSupport({ form }: { form: PublicSupportForm }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   language: { alignItems: 'flex-end' },
   card: { gap: spacing[3] },
   members: { gap: spacing[1] },

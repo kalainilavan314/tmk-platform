@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, radius, spacing } from '@my-people/design-tokens/mobile';
@@ -17,6 +17,7 @@ import {
   useLanguage,
   useLocalized,
   useRotatingCode,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -86,7 +87,7 @@ export default function EventPassScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   qr: {
     alignItems: 'center',
     justifyContent: 'center',

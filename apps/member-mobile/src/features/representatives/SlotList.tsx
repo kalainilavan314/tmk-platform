@@ -1,9 +1,9 @@
 import type { AppointmentSlot } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatSpan, MenuRow, SurfaceCard, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { AppText, formatSpan, MenuRow, SurfaceCard, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { slotsByDay } from './labels';
 
@@ -48,7 +48,7 @@ export function SlotList({ slots, onChoose }: { slots: readonly AppointmentSlot[
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   days: { gap: spacing[4] },
   day: { gap: spacing[2] },
   rows: { paddingVertical: 0 },

@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
 
 import { Label } from '@/features/identity/parts';
+import { figmaStyles } from '@my-people/mobile-ui';
 
 type Option<Key extends string> = { key: Key; label: string };
 
@@ -42,7 +43,7 @@ export function PanelTabs<Key extends string>({ label, options, selected, onSele
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   track: { minHeight: 50, flexDirection: 'row', alignItems: 'center', padding: 4, borderRadius: 10, backgroundColor: colors.track },
   tab: { flex: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderRadius: 5 },
   active: { backgroundColor: colors.card },

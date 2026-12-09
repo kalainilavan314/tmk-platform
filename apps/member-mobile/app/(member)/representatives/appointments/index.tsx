@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Screen, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
+import { AppText, Button, Screen, useApiQuery, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { AppointmentCard } from '@/features/representatives/AppointmentCard';
@@ -74,4 +74,4 @@ export default function MyAppointmentsScreen() {
   );
 }
 
-const styles = StyleSheet.create({ section: { gap: spacing[3] } });
+const styles = figmaStyles({ section: { gap: spacing[3] } });

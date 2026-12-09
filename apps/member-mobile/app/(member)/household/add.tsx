@@ -1,6 +1,6 @@
 import type { HouseholdMember } from '@my-people/api-client';
 import { useLayoutEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -15,6 +15,7 @@ import {
   TextField,
   useApiAction,
   useApiQuery,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -143,7 +144,7 @@ function ChildForm({ child }: { child: HouseholdMember | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
   form: { gap: spacing[4], marginTop: spacing[2] },
   field: { gap: spacing[1] },

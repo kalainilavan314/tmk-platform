@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, radius, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, figmaStyles } from '@my-people/mobile-ui';
 
 import { useVoiceInput } from './useVoiceInput';
 import type { VoiceLanguage, VoiceProblem } from './voiceTypes';
@@ -93,7 +93,7 @@ export function VoiceInput({ language, onTranscript }: { language: VoiceLanguage
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   box: { gap: spacing[2] },
   listening: {
     gap: spacing[2],

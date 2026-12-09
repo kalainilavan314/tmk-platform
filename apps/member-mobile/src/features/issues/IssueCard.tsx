@@ -1,10 +1,10 @@
 import type { IssueSummary } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { formatDayMonth, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { formatDayMonth, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { Label } from '@/features/identity/parts';
 import { useTimeAgo } from '@/lib/useTimeAgo';
@@ -64,7 +64,7 @@ export function IssueCard({ issue }: { issue: IssueSummary }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   // Figma 61:1458: 129 tall, the 343 px content centred in it.
   card: {
     minHeight: 129,

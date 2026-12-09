@@ -1,9 +1,9 @@
 import type { CommitteeManage } from '@my-people/api-client';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native';
+import {  } from 'react-native';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Screen, StatusTag, SurfaceCard, useApiQuery, useLocalized, useReloadOnFocus } from '@my-people/mobile-ui';
+import { AppText, Screen, StatusTag, SurfaceCard, useApiQuery, useLocalized, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { api } from '@/lib/api';
@@ -68,6 +68,6 @@ function Tools({ data, reload }: { data: CommitteeManage; reload: () => void }) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
 });

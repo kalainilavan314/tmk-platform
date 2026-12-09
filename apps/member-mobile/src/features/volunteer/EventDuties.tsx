@@ -1,5 +1,5 @@
 import type { VolunteerAssignment } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -14,6 +14,7 @@ import {
   useLanguage,
   useLocalized,
   type Loaded,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -95,7 +96,7 @@ export function EventDuties({ query }: { query: Loaded<VolunteerAssignment[]> })
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   list: { gap: spacing[3] },
   card: { gap: spacing[2] },
 });

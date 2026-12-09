@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { VolunteerOffer, VolunteerOpportunity } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
@@ -15,6 +15,8 @@ import {
   useLanguage,
   useLocalized,
   useReloadOnFocus,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -214,7 +216,7 @@ function BriefingRow({ icon, title, detail, right }: { icon: IconName; title: st
   return (
     <View style={styles.row} accessible accessibilityLabel={[title, detail].filter(Boolean).join('. ')}>
       <View style={styles.tile}>
-        <Ionicons name={icon} size={22} color={homeColors.shortcutAmberIcon} />
+        <Ionicons name={icon} size={px(22)} color={homeColors.shortcutAmberIcon} />
       </View>
       <View style={styles.rowText}>
         <Label size={15} weight={700} color={colors.text}>
@@ -236,7 +238,7 @@ function MatchPill() {
   const { t } = useTranslation();
   return (
     <View style={styles.match}>
-      <Ionicons name="checkmark" size={12} color={homeColors.shortcutGreenIcon} />
+      <Ionicons name="checkmark" size={px(12)} color={homeColors.shortcutGreenIcon} />
       <Label size={13} weight={500} color={homeColors.shortcutGreenIcon}>
         {t('m.volunteer.match')}
       </Label>
@@ -244,7 +246,7 @@ function MatchPill() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   share: { width: 45, height: 41, borderRadius: 15, overflow: 'hidden', backgroundColor: colors.page },
   sharePressed: { backgroundColor: colors.track },
   // Figma 63:2317: 113 tall, the pill 12 in and 11 down.

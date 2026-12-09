@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, Notice, useApiAction, useApiQuery, useLanguage } from '@my-people/mobile-ui';
+import { Button, Notice, useApiAction, useApiQuery, useLanguage, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { StepScreen } from '@/components/StepScreen';
@@ -115,7 +115,7 @@ function InviteBody({ code, onMade, onBack }: { code: string; onMade: () => void
               accessibilityRole="button"
               accessibilityHint={t('m.referrals.showQrHint')}
               style={({ pressed }) => [styles.showQr, pressed && styles.pressed]}>
-              <Ionicons name="qr-code-outline" size={44} color={identityColors.black} />
+              <Ionicons name="qr-code-outline" size={px(44)} color={identityColors.black} />
               <Label size={13} weight={700} color={colors.primary}>
                 {t('m.referrals.showQr')}
               </Label>
@@ -128,7 +128,7 @@ function InviteBody({ code, onMade, onBack }: { code: string; onMade: () => void
       </View>
 
       <View style={styles.note}>
-        <Ionicons name="information-circle-outline" size={20} color={homeColors.shortcutBlueIcon} />
+        <Ionicons name="information-circle-outline" size={px(20)} color={homeColors.shortcutBlueIcon} />
         <Label size={13} color={homeColors.shortcutBlueIcon} style={styles.flex}>
           {t('m.referrals.ownIdentity')}
         </Label>
@@ -147,7 +147,7 @@ function InviteBody({ code, onMade, onBack }: { code: string; onMade: () => void
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1 },
   pressed: { opacity: 0.8 },
   // Figma 97:147: the gold card, the emblem over "Your referral code", Copy code at the bottom left.

@@ -1,6 +1,6 @@
 import type { Household, HouseholdMember } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -18,6 +18,7 @@ import {
   useApiAction,
   useApiQuery,
   useLocalized,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -485,7 +486,7 @@ function ChildRow({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   sectionContainer: { gap: spacing[4] },
   voluntaryBanner: { backgroundColor: colors.surfaceVariant },
   voluntaryTag: { fontWeight: '700', color: colors.primary, marginBottom: spacing[1] },

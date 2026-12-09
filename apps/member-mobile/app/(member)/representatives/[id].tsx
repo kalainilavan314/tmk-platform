@@ -1,6 +1,6 @@
 import type { RepresentativeDetail } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -15,6 +15,7 @@ import {
   useApiQuery,
   useLocalized,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
@@ -138,7 +139,7 @@ function Profile({ representative }: { representative: RepresentativeDetail }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   header: { gap: spacing[3] },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   headerText: { flex: 1, minWidth: 0, gap: 2 },

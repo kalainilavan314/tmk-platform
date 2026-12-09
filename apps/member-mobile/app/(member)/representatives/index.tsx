@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, MenuRow, Notice, Screen, SurfaceCard, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
+import { AppText, MenuRow, Notice, Screen, SurfaceCard, useApiQuery, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { RepresentativeCard } from '@/features/representatives/RepresentativeCard';
@@ -80,7 +80,7 @@ export default function RepresentativesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   rows: { paddingVertical: 0 },
   section: { gap: spacing[3] },
 });

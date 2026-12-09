@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { colors, radius, spacing } from '@my-people/design-tokens/mobile';
 
 import { AppText } from './AppText';
+import { figmaStyles } from '../lib/figmaScale';
 
 type Language = 'ta' | 'en';
 
@@ -48,7 +49,7 @@ export function LanguageToggle({ value, onChange, label }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   pill: {
     flexDirection: 'row',
     alignSelf: 'flex-start',

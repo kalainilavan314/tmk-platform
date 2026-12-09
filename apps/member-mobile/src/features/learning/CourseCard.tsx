@@ -1,10 +1,10 @@
 import type { CourseCard as Course } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { formatDayMonth, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { formatDayMonth, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { Label } from '@/features/identity/parts';
 
@@ -44,7 +44,7 @@ export function CourseRow({ course }: { course: Course }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   // Figma 67:3364: 89 tall, 10 in, the 131 × 69 cover and the words 18 after it.
   row: { flexDirection: 'row', alignItems: 'center', gap: 18, minHeight: 89, padding: 10, borderRadius: 15, backgroundColor: colors.card },
   pressed: { opacity: 0.85 },

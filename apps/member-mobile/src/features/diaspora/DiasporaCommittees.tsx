@@ -1,8 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, useApiQuery } from '@my-people/mobile-ui';
+import { AppText, useApiQuery, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { CommitteeCard } from '@/features/committees/CommitteeCard';
@@ -43,7 +43,7 @@ export function DiasporaCommittees({ registered }: { registered: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   section: { gap: spacing[3] },
   list: { gap: spacing[3] },
 });

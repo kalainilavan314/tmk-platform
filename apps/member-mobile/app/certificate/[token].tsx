@@ -1,6 +1,6 @@
 import { ApiError, type PublicCertificate } from '@my-people/api-client';
 import { useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -15,6 +15,7 @@ import {
   SurfaceCard,
   useApiQuery,
   useLanguage,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
@@ -82,7 +83,7 @@ function CheckResult({ result }: { result: PublicCertificate }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   language: { alignItems: 'flex-end' },
   details: { gap: spacing[2] },
 });

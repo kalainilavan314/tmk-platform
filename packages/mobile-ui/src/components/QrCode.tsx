@@ -4,6 +4,8 @@ import Svg, { Path, Rect } from 'react-native-svg';
 
 import { colors } from '@my-people/design-tokens/mobile';
 
+import { px } from '../lib/figmaScale';
+
 const QUIET_ZONE = 4; // modules of white around the code, as scanners expect
 
 type Props = { value: string; size: number; label: string };
@@ -26,7 +28,7 @@ export function QrCode({ value, size, label }: Props) {
   }, [value]);
 
   return (
-    <Svg width={size} height={size} viewBox={`0 0 ${count} ${count}`} accessibilityLabel={label} accessibilityRole="image">
+    <Svg width={px(size)} height={px(size)} viewBox={`0 0 ${count} ${count}`} accessibilityLabel={label} accessibilityRole="image">
       <Rect width={count} height={count} fill={colors.card} />
       <Path d={path} fill={colors.text} />
     </Svg>

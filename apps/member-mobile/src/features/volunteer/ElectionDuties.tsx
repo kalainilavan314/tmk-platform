@@ -1,6 +1,6 @@
 import type { MyRosterShift } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -18,6 +18,7 @@ import {
   useLocalized,
   type Loaded,
   type Tone,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
@@ -126,7 +127,7 @@ function ShiftCard({ item, reload }: { item: MyRosterShift; reload: () => void }
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   list: { gap: spacing[3] },
   card: { gap: spacing[2] },
 });

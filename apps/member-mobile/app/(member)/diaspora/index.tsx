@@ -1,6 +1,6 @@
 import type { DiasporaMe } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -15,6 +15,7 @@ import {
   useApiAction,
   useApiQuery,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -138,7 +139,7 @@ function DiasporaView({ me, reload }: { me: DiasporaMe; reload: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
   section: { gap: spacing[3] },
   rowCard: { paddingVertical: 0 },

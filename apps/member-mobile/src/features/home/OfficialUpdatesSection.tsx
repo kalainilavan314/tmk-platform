@@ -1,11 +1,11 @@
 import type { OfficialStatement } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors } from '@my-people/design-tokens/mobile';
-import { useApiQuery, useLocalized, useReloadOnFocus } from '@my-people/mobile-ui';
+import { useApiQuery, useLocalized, useReloadOnFocus, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { Label } from '@/features/identity/parts';
 import { api } from '@/lib/api';
@@ -70,7 +70,7 @@ function UpdateRow({ statement }: { statement: OfficialStatement }) {
 /** Figma 59:215 (icon-park speaker-one), 19 px, red. */
 function SpeakerIcon() {
   return (
-    <Svg width={19} height={19} viewBox="0 0 19 19">
+    <Svg width={px(19)} height={px(19)} viewBox="0 0 19 19">
       <Path
         d="M5.9375 5.9375H1.58333V13.0625H5.9375M5.9375 5.9375V13.0625M5.9375 5.9375L13.0625 3.16667V15.8333L5.9375 13.0625M15.8333 6.72917H16.625M15.4375 9.89583H17.4167M15.8333 13.0625H16.625"
         stroke={colors.primary}
@@ -86,7 +86,7 @@ function SpeakerIcon() {
 /** Figma 59:214: the green shield with a tick, shown only when the signature verifies. */
 function ShieldIcon() {
   return (
-    <Svg width={23} height={26} viewBox="0 0 23 26">
+    <Svg width={px(23)} height={px(26)} viewBox="0 0 23 26">
       <Path
         d="M15.4375 10.3333L10.1875 15.6667L7.5625 13M1 3.66667V13.0743C1 17.1145 3.24703 20.808 6.80426 22.6148L11.5 25L16.1957 22.6148C19.753 20.808 22 17.1145 22 13.0743V3.66667L21.0852 3.76992C17.8711 4.13271 14.6385 3.27736 12.007 1.36792L11.5 1L10.993 1.36792C8.36152 3.27736 5.12881 4.13271 1.9148 3.76992L1 3.66667Z"
         stroke={colors.successText}
@@ -99,7 +99,7 @@ function ShieldIcon() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   section: { gap: 8 },
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 15, backgroundColor: colors.card },
   pressed: { opacity: 0.85 },

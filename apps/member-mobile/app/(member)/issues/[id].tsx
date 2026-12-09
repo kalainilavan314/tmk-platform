@@ -1,11 +1,11 @@
 import type { IssueDetail } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, confirmAction, Notice, useApiAction, useApiQuery, useLocalized, useReloadOnFocus } from '@my-people/mobile-ui';
+import { Button, confirmAction, Notice, useApiAction, useApiQuery, useLocalized, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
 
 import { StepScreen } from '@/components/StepScreen';
 import { Label, PlainButton } from '@/features/identity/parts';
@@ -159,7 +159,7 @@ function SummaryCard({ issue }: { issue: IssueDetail }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   share: { width: 45, height: 41, borderRadius: 15, overflow: 'hidden', backgroundColor: colors.page },
   sharePressed: { backgroundColor: colors.track },
   cards: { gap: 24 },

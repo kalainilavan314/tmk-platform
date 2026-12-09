@@ -1,8 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { colors, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
-import { AppText } from '@my-people/mobile-ui';
+import { AppText, figmaStyles, px } from '@my-people/mobile-ui';
 
 type Props = { ok: boolean; title: string; name?: string | null; memberCode?: string | null };
 
@@ -19,7 +19,7 @@ export function ResultBanner({ ok, title, name, memberCode }: Props) {
       <View style={styles.titleRow}>
         <Ionicons
           name={ok ? 'checkmark-circle' : 'alert-circle'}
-          size={iconSize.action}
+          size={px(iconSize.action)}
           color={ok ? colors.success : colors.error}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
@@ -36,7 +36,7 @@ export function ResultBanner({ ok, title, name, memberCode }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   banner: { borderRadius: radius.card, borderWidth: 2, padding: spacing[4], gap: spacing[1] },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
   ok: { borderColor: colors.success, backgroundColor: colors.successBackground },

@@ -2,11 +2,11 @@ import type { Certificate } from '@my-people/api-client';
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState, type ElementRef } from 'react';
-import { Platform, Share, StyleSheet, View } from 'react-native';
+import { Platform, Share, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, Screen, SurfaceCard, useApiQuery } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, Screen, SurfaceCard, useApiQuery, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { CertificateDocument } from '@/features/renewal/CertificateDocument';
@@ -116,6 +116,6 @@ function CertificateView({ certificate }: { certificate: Certificate }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   slot: { width: '100%', alignItems: 'center', gap: spacing[2] },
 });

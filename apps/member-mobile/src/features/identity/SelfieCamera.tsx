@@ -13,6 +13,7 @@ import { errorMessage } from '@/lib/errors';
 import { Label } from './parts';
 import { discardFile, prepareImage } from './pickImage';
 import { useDocumentUpload } from './useDocumentUpload';
+import { figmaStyles, px } from '@my-people/mobile-ui';
 
 const FRAME_WIDTH = 300;
 const FRAME_HEIGHT = 380;
@@ -36,7 +37,7 @@ function OvalMask() {
   const cy = FRAME_HEIGHT / 2;
   const hole = `M${cx - OVAL_RX},${cy} a${OVAL_RX},${OVAL_RY} 0 1,0 ${OVAL_RX * 2},0 a${OVAL_RX},${OVAL_RY} 0 1,0 ${-OVAL_RX * 2},0 Z`;
   return (
-    <Svg width={FRAME_WIDTH} height={FRAME_HEIGHT} style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Svg width={px(FRAME_WIDTH)} height={px(FRAME_HEIGHT)} viewBox={`0 0 ${FRAME_WIDTH} ${FRAME_HEIGHT}`} style={StyleSheet.absoluteFill} pointerEvents="none">
       <Path d={`M0,0 H${FRAME_WIDTH} V${FRAME_HEIGHT} H0 Z ${hole}`} fill={identityColors.camera} fillRule="evenodd" />
       <Ellipse cx={cx} cy={cy} rx={OVAL_RX} ry={OVAL_RY} stroke={identityColors.cameraGuide} strokeWidth={3} fill="none" />
     </Svg>
@@ -108,7 +109,7 @@ export function SelfieCamera({ onClose, onTips, onDone, onFlagged, onCameraDenie
   } else if (!permission.granted) {
     frame = (
       <View style={[styles.frame, styles.askBox]}>
-        <Ionicons name="camera-outline" size={36} color={identityColors.cameraMuted} accessible={false} />
+        <Ionicons name="camera-outline" size={px(36)} color={identityColors.cameraMuted} accessible={false} />
         <Label size={15} color={identityColors.cameraMuted} align="center">
           {blocked ? t('m.verify.selfieDenied') : t('m.verify.cameraAsk')}
         </Label>
@@ -138,7 +139,7 @@ export function SelfieCamera({ onClose, onTips, onDone, onFlagged, onCameraDenie
     <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
       <View style={styles.header}>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('m.common.close')} style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
-          <Ionicons name="close" size={24} color={colors.onPrimary} />
+          <Ionicons name="close" size={px(24)} color={colors.onPrimary} />
         </Pressable>
         <View style={styles.titles}>
           <Label size={22} weight={700} color={colors.onPrimary} header>
@@ -149,14 +150,14 @@ export function SelfieCamera({ onClose, onTips, onDone, onFlagged, onCameraDenie
           </Label>
         </View>
         <Pressable onPress={onTips} accessibilityRole="button" accessibilityLabel={t('m.verify.selfieTips')} style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
-          <Ionicons name="bulb-outline" size={22} color={colors.onPrimary} />
+          <Ionicons name="bulb-outline" size={px(22)} color={colors.onPrimary} />
         </Pressable>
       </View>
 
       <View style={styles.body}>
         {shot ? (
           <View style={styles.badge}>
-            <Ionicons name="checkmark" size={12} color={colors.successText} accessible={false} />
+            <Ionicons name="checkmark" size={px(12)} color={colors.successText} accessible={false} />
             <Label size={13} weight={700} color={colors.successText}>
               {t('m.verify.photoTaken')}
             </Label>
@@ -226,7 +227,7 @@ export function SelfieCamera({ onClose, onTips, onDone, onFlagged, onCameraDenie
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: identityColors.camera },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 13, paddingHorizontal: 30, paddingTop: 22 },
   titles: { flex: 1 },

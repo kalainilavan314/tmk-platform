@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { CourseDetail } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, iconSize, spacing } from '@my-people/design-tokens/mobile';
@@ -17,6 +17,8 @@ import {
   useLocalized,
   useMember,
   useReloadOnFocus,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -103,7 +105,7 @@ function CourseBody({ course }: { course: CourseDetail }) {
               <Ionicons
                 accessible={false}
                 name={lesson.completed ? 'checkmark-circle' : 'ellipse-outline'}
-                size={iconSize.row}
+                size={px(iconSize.row)}
                 color={lesson.completed ? colors.successText : colors.controlBorder}
               />
               <View style={styles.flex}>
@@ -115,7 +117,7 @@ function CourseBody({ course }: { course: CourseDetail }) {
                   {`${t('m.learning.minutes', { minutes: lesson.minutes })} · ${state}`}
                 </AppText>
               </View>
-              <Ionicons accessible={false} name="chevron-forward" size={iconSize.chevron} color={colors.controlBorder} />
+              <Ionicons accessible={false} name="chevron-forward" size={px(iconSize.chevron)} color={colors.controlBorder} />
             </Pressable>
           );
         })}
@@ -128,7 +130,7 @@ function CourseBody({ course }: { course: CourseDetail }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   header: { gap: spacing[2] },
   list: { padding: 0, gap: 0, overflow: 'hidden' },
   listHeading: { padding: spacing[4], paddingBottom: spacing[2] },

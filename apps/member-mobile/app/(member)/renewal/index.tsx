@@ -1,7 +1,7 @@
 import type { MyRenewal, RenewalPhase } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -20,6 +20,7 @@ import {
   useApiQuery,
   useLanguage,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
@@ -227,7 +228,7 @@ function ConfirmForm({ data, onConfirmed }: { data: MyRenewal; onConfirmed: () =
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   rowCard: { paddingVertical: 0 },
   details: { gap: spacing[2] },
 });

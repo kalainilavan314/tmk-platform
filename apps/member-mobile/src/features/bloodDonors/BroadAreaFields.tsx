@@ -1,9 +1,9 @@
 import type { Place } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { SelectField, type SelectOption, useApiQuery, useLanguage } from '@my-people/mobile-ui';
+import { SelectField, type SelectOption, useApiQuery, useLanguage, figmaStyles } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 
@@ -47,4 +47,4 @@ export function BroadAreaFields({ value, onChange, error }: { value: BroadArea; 
   );
 }
 
-const styles = StyleSheet.create({ group: { gap: spacing[3] } });
+const styles = figmaStyles({ group: { gap: spacing[3] } });

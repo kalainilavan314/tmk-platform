@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, useWindowDimensions, View, Platform } from 'react-native';
+import { Image, Pressable, useWindowDimensions, View, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, control, iconSize, iconTile, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, fontFamilyFor, useApiQuery, useLanguage, useReloadOnFocus } from '@my-people/mobile-ui';
+import { AppText, fontFamilyFor, useApiQuery, useLanguage, useReloadOnFocus, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 import { useFeatureEnabled } from '@/lib/useFeatureEnabled';
@@ -40,7 +40,7 @@ export function MemberTopBar() {
           style={styles.action}>
           {({ pressed }) => (
             <View style={[styles.circle, pressed && styles.pressed]}>
-              <Ionicons name="person-outline" size={iconSize.header} color={colors.primaryDark} />
+              <Ionicons name="person-outline" size={px(iconSize.header)} color={colors.primaryDark} />
             </View>
           )}
         </Pressable>
@@ -75,7 +75,7 @@ export function MemberTopBar() {
             style={styles.action}>
             {({ pressed }) => (
               <View style={[styles.circle, pressed && styles.pressed]}>
-                <Ionicons name="sparkles-outline" size={iconSize.header} color={colors.primaryDark} />
+                <Ionicons name="sparkles-outline" size={px(iconSize.header)} color={colors.primaryDark} />
               </View>
             )}
           </Pressable>
@@ -93,7 +93,7 @@ export function MemberTopBar() {
           style={styles.action}>
           {({ pressed }) => (
             <View style={[styles.circle, pressed && styles.pressed]}>
-              <Ionicons name="notifications-outline" size={iconSize.header} color={colors.primaryDark} />
+              <Ionicons name="notifications-outline" size={px(iconSize.header)} color={colors.primaryDark} />
               {unread > 0 ? <View style={styles.unread} /> : null}
             </View>
           )}
@@ -103,7 +103,7 @@ export function MemberTopBar() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   // The sticky header is frosted charcoal (a 12 px blur on the web; nearly solid elsewhere) with a fine edge.
   safeArea: {
     backgroundColor: colors.glass,

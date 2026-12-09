@@ -1,10 +1,10 @@
 import type { Place } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
 
-import { SelectField, type SelectOption, useApiQuery, useLanguage } from '@my-people/mobile-ui';
+import { SelectField, type SelectOption, useApiQuery, useLanguage, figmaStyles } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 
@@ -64,4 +64,4 @@ export function AreaFields({ value, onChange, error }: Props) {
 }
 
 // Figma keeps the three lists close together (A14).
-const styles = StyleSheet.create({ group: { gap: spacing[2] } });
+const styles = figmaStyles({ group: { gap: spacing[2] } });

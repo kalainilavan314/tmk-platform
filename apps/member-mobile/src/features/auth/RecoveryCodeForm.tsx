@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, Notice, TextField, useApiAction } from '@my-people/mobile-ui';
+import { Button, Notice, TextField, useApiAction, figmaStyles } from '@my-people/mobile-ui';
 
 import { Card, IconRow, IconTile, Panel, TextAction } from '@/features/identity/parts';
 import { api } from '@/lib/api';
@@ -132,7 +132,7 @@ export function RecoveryCodeForm({ onAssisted }: { onAssisted: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   group: { gap: 16 },
   help: { borderColor: identityColors.cardEdgeStrong, padding: 20, gap: 16, backgroundColor: colors.card },
 });

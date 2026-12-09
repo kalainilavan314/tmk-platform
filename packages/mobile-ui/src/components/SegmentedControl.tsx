@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { colors, radius, spacing } from '@my-people/design-tokens/mobile';
 
 import { AppText } from './AppText';
+import { figmaStyles } from '../lib/figmaScale';
 
 type Option<K extends string> = { key: K; label: string };
 
@@ -42,7 +43,7 @@ export function SegmentedControl<K extends string>({ options, selected, onSelect
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   // Figma's NIC / Passport switch: a 50 px warm grey track, the choice on a white pill.
   track: { flexDirection: 'row', backgroundColor: colors.track, borderRadius: 10, padding: 4, gap: 4, minHeight: 50 },
   segment: {

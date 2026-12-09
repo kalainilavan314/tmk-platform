@@ -1,9 +1,9 @@
 import type { OfficialRevision } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDateTime, StatusTag, SurfaceCard, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { AppText, formatDateTime, StatusTag, SurfaceCard, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
 
@@ -64,7 +64,7 @@ export function RevisionHistory({ revisions }: { revisions: OfficialRevision[] }
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   revision: { gap: spacing[2], paddingTop: spacing[3] },
   divider: { borderTopWidth: 1, borderTopColor: colors.divider },

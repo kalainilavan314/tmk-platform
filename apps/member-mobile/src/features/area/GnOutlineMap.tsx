@@ -1,10 +1,10 @@
 import type { GnOutline } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { useApiQuery } from '@my-people/mobile-ui';
+import { useApiQuery, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 
@@ -33,7 +33,7 @@ function project(outline: GnOutline, width: number, focus: { x: number; y: numbe
   const xScale = Math.cos((middleLat * Math.PI) / 180);
   const spanX = Math.max((east - west) * xScale, 1e-4) * ZOOM_OUT;
   const spanY = Math.max(north - south, 1e-4) * ZOOM_OUT;
-  const scale = Math.min(width / spanX, MAP_HEIGHT / spanY);
+  const scale = Math.min(width / spanX, px(MAP_HEIGHT) / spanY);
   const centreX = ((west + east) / 2) * xScale;
   const centreY = (south + north) / 2;
   const point = ([lng, lat]: number[]) =>
@@ -52,7 +52,7 @@ export function GnOutlineMap({ gnCode, label }: { gnCode: string | null; label: 
   const outline = useApiQuery(async () => (gnCode ? api().getGnOutline(gnCode) : null), [gnCode]);
   const pinLeft = width * PIN_LEFT;
   const drawn =
-    outline.data && width > 0 ? project(outline.data, width, { x: pinLeft + PIN_POINT.x, y: PIN_TOP + PIN_POINT.y }) : null;
+    outline.data && width > 0 ? project(outline.data, width, { x: pinLeft + px(PIN_POINT.x), y: px(PIN_TOP) + px(PIN_POINT.y) }) : null;
 
   return (
     <View
@@ -62,8 +62,8 @@ export function GnOutlineMap({ gnCode, label }: { gnCode: string | null; label: 
       accessibilityRole="image"
       accessibilityLabel={label}>
       {width > 0 ? (
-        <Svg width={width} height={MAP_HEIGHT}>
-          <Rect x={0} y={0} width={width} height={MAP_HEIGHT} fill="#EEF1EA" />
+        <Svg width={width} height={px(MAP_HEIGHT)}>
+          <Rect x={0} y={0} width={width} height={px(MAP_HEIGHT)} fill="#EEF1EA" />
           {drawn ? (
             <>
               {drawn.neighbours.map((d, index) => (
@@ -76,7 +76,7 @@ export function GnOutlineMap({ gnCode, label }: { gnCode: string | null; label: 
       ) : null}
       {width > 0 ? (
         <View style={[styles.pin, { left: pinLeft }]} pointerEvents="none">
-          <Svg width={PIN_WIDTH} height={PIN_HEIGHT} viewBox={`0 0 ${PIN_WIDTH} ${PIN_HEIGHT}`}>
+          <Svg width={px(PIN_WIDTH)} height={px(PIN_HEIGHT)} viewBox={`0 0 ${PIN_WIDTH} ${PIN_HEIGHT}`}>
             <Path d={PIN_PATH} fill={colors.primary} stroke={colors.onPrimary} strokeWidth={1.5} />
           </Svg>
         </View>
@@ -85,7 +85,7 @@ export function GnOutlineMap({ gnCode, label }: { gnCode: string | null; label: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   map: { height: MAP_HEIGHT, borderRadius: 15, overflow: 'hidden', backgroundColor: colors.card },
   pin: { position: 'absolute', top: PIN_TOP },
 });

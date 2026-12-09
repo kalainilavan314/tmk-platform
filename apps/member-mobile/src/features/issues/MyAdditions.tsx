@@ -1,6 +1,6 @@
 import type { MyIssueAddition } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -14,6 +14,7 @@ import {
   TextField,
   useApiAction,
   useLanguage,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
@@ -149,7 +150,7 @@ function AppealForm({ additionId, onSent }: { additionId: string; onSent: () => 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   list: { padding: 0, gap: 0, overflow: 'hidden' },
   item: { padding: spacing[4], gap: spacing[2] },
   divider: { borderTopWidth: 1, borderTopColor: colors.divider },

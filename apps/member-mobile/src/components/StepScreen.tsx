@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { fontFamilyFor, useLanguage } from '@my-people/mobile-ui';
+import { fontFamilyFor, useLanguage, figmaStyles, px } from '@my-people/mobile-ui';
 
 type Props = {
   title: string;
@@ -47,7 +47,7 @@ export function StepScreen({ title, subtitle, steps, current, onBack, footer, pr
           accessibilityLabel={t('m.common.back')}
           hitSlop={4}
           style={({ pressed }) => [styles.back, pressed && styles.backPressed]}>
-          <Ionicons name="chevron-back" size={22} color={colors.text} />
+          <Ionicons name="chevron-back" size={px(22)} color={colors.text} />
         </Pressable>
         <View style={[styles.titles, !subtitle && styles.titleOnly]}>
           <Text style={[styles.title, font(700)]} accessibilityRole="header">
@@ -86,7 +86,7 @@ export function StepScreen({ title, subtitle, steps, current, onBack, footer, pr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.card },
   flex: { flex: 1 },
   header: {

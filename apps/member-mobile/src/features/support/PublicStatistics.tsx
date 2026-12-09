@@ -1,9 +1,9 @@
 import type { Place, PublicSupportStatistics } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, SurfaceCard, useApiQuery, useLanguage } from '@my-people/mobile-ui';
+import { AppText, SurfaceCard, useApiQuery, useLanguage, figmaStyles } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 
@@ -76,7 +76,7 @@ export function PublicStatistics() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   group: { gap: spacing[1], borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: spacing[3] },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },

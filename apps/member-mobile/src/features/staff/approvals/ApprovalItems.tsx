@@ -16,6 +16,7 @@ import {
   useApiAction,
   useLanguage,
   useLocalized,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
@@ -181,7 +182,7 @@ export function RemovalItem({ request, onDone }: { request: QueuedRemoval } & Do
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   proof: { width: '100%', height: 240, borderRadius: radius.control },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
   photo: { width: 72, height: 72, borderRadius: radius.control, overflow: 'hidden' },

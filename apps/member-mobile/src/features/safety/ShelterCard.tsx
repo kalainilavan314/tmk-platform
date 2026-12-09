@@ -1,9 +1,9 @@
 import type { Shelter } from '@my-people/api-client';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, formatDateTime, StatusTag, SurfaceCard, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { AppText, Button, formatDateTime, StatusTag, SurfaceCard, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { SHELTER_TONES } from './labels';
 
@@ -49,7 +49,7 @@ export function ShelterCard({ shelter }: { shelter: Shelter }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
 });

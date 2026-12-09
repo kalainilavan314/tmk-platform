@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colors, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
 
 import { AppText } from './AppText';
+import { figmaStyles, px } from '../lib/figmaScale';
 
 type Tone = 'info' | 'warning' | 'error' | 'success';
 
@@ -25,7 +26,7 @@ export function Notice({ tone = 'info', title, children }: Props) {
       style={[styles.box, { backgroundColor: style.background, borderColor: style.border }]}
       accessibilityRole={tone === 'error' ? 'alert' : undefined}
       accessibilityLiveRegion={tone === 'info' ? undefined : 'polite'}>
-      <Ionicons name={style.icon} size={iconSize.row} color={style.color} />
+      <Ionicons name={style.icon} size={px(iconSize.row)} color={style.color} />
       <View style={styles.text}>
         {title ? (
           <AppText step="card" tone="default">
@@ -44,7 +45,7 @@ export function Notice({ tone = 'info', title, children }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   box: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3], padding: spacing[4], borderWidth: 1, borderRadius: radius.card },
   text: { flex: 1, gap: spacing[1] },
 });

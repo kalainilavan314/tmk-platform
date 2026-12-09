@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { colors, radius, spacing } from '@my-people/design-tokens/mobile';
 
-import { AppText, ChipRow, formatDate, Screen, useApiQuery, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { AppText, ChipRow, formatDate, Screen, useApiQuery, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { GalleryImage } from '@/components/GalleryImage';
 import { PhotoBackdrop } from '@/components/PhotoBackdrop';
@@ -92,7 +92,7 @@ function AlbumCard({ album }: { album: AlbumSummary }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[3] },
   card: {
     flexBasis: '47%',

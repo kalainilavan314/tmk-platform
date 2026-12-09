@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -11,6 +11,7 @@ import {
   useApiQuery,
   useLanguage,
   useLocalized,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -90,7 +91,7 @@ export function InternationalEvents({ registered }: { registered: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   section: { gap: spacing[3] },
   list: { gap: spacing[3] },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] },

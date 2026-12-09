@@ -2,11 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { Idea } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { BareTextInput, Button, fontFamilyFor, useApiQuery, useLanguage, useReloadOnFocus } from '@my-people/mobile-ui';
+import { BareTextInput, Button, fontFamilyFor, useApiQuery, useLanguage, useReloadOnFocus, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { StepScreen } from '@/components/StepScreen';
@@ -62,13 +62,13 @@ export default function IdeasScreen() {
           accessibilityState={{ expanded: searching }}
           hitSlop={4}
           style={({ pressed }) => [styles.headerTile, (pressed || searching) && styles.headerTileOn]}>
-          <Ionicons name="search" size={22} color={identityColors.black} />
+          <Ionicons name="search" size={px(22)} color={identityColors.black} />
         </Pressable>
       }
       footer={<Button label={t('m.ideas.suggestIdea')} onPress={() => router.push('/ideas/new')} />}>
       {searching ? (
         <View style={styles.searchBox}>
-          <Ionicons name="search" size={18} color={colors.textMuted} />
+          <Ionicons name="search" size={px(18)} color={colors.textMuted} />
           <BareTextInput
             value={words}
             onChangeText={setWords}
@@ -121,7 +121,7 @@ export default function IdeasScreen() {
                 </View>
               )}
               <View style={styles.note} accessible accessibilityRole="text">
-                <Ionicons name="information-circle-outline" size={20} color={colors.textSecondary} />
+                <Ionicons name="information-circle-outline" size={px(20)} color={colors.textSecondary} />
                 <Label size={13} color={colors.textMuted} style={styles.flex}>
                   {t('m.ideas.moderationNotice')}
                 </Label>
@@ -134,7 +134,7 @@ export default function IdeasScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1 },
   pressed: { opacity: 0.8 },
   headerTile: { width: 45, height: 41, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page },

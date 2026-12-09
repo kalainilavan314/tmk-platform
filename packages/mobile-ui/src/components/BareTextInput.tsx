@@ -1,4 +1,5 @@
-import { Platform, StyleSheet, TextInput, type TextInputProps } from 'react-native';
+import { Platform, TextInput, type TextInputProps } from 'react-native';
+import { figmaStyles } from '../lib/figmaScale';
 
 type Props = Omit<TextInputProps, 'accessibilityLabel' | 'aria-label' | 'accessibilityHint' | 'aria-invalid'> & {
   /** Spoken for the field; the screen draws the visible label above the box itself (WCAG 3.3.2). */
@@ -25,7 +26,7 @@ export function BareTextInput({ label, hint, invalid = false, style, ...input }:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   // The screen's box shows focus; on the web the browser would draw its own ring inside it too.
   input: Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {},
 });

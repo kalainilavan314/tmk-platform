@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, control, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
-import { AppText } from '@my-people/mobile-ui';
+import { AppText, figmaStyles, px } from '@my-people/mobile-ui';
 
 type Props = {
   /** This device's copy; null when only the server still has it. */
@@ -23,7 +23,7 @@ export function PhotoThumb({ uri, number, uploaded = false, onRemove }: Props) {
         <Image source={{ uri }} style={styles.image} resizeMode="cover" accessibilityLabel={label} />
       ) : (
         <View style={styles.placeholder} accessible accessibilityRole="image" accessibilityLabel={label}>
-          <Ionicons name="image-outline" size={iconSize.action} color={colors.textMuted} />
+          <Ionicons name="image-outline" size={px(iconSize.action)} color={colors.textMuted} />
         </View>
       )}
       {uploaded ? (
@@ -38,7 +38,7 @@ export function PhotoThumb({ uri, number, uploaded = false, onRemove }: Props) {
           accessibilityLabel={t('m.issues.removePhoto', { number })}
           hitSlop={4}
           style={styles.remove}>
-          <Ionicons name="close" size={iconSize.chevron} color={colors.onPrimary} />
+          <Ionicons name="close" size={px(iconSize.chevron)} color={colors.onPrimary} />
         </Pressable>
       ) : null}
     </View>
@@ -47,7 +47,7 @@ export function PhotoThumb({ uri, number, uploaded = false, onRemove }: Props) {
 
 const SIZE = 96;
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   thumb: { width: SIZE, gap: spacing[1] },
   image: { width: SIZE, height: SIZE, borderRadius: radius.card, backgroundColor: colors.surfaceVariant },
   placeholder: {

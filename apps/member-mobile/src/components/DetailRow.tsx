@@ -1,6 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { AppText } from '@my-people/mobile-ui';
+import { AppText, figmaStyles } from '@my-people/mobile-ui';
 
 /** One labelled detail: the label above, the value under it. */
 export function DetailRow({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
@@ -14,4 +14,4 @@ export function DetailRow({ label, value, mono = false }: { label: string; value
   );
 }
 
-const styles = StyleSheet.create({ detail: { gap: 2 } });
+const styles = figmaStyles({ detail: { gap: 2 } });

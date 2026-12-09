@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { SupportHome } from '@my-people/api-client';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, control, iconSize, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, SurfaceCard, useLocalized } from '@my-people/mobile-ui';
+import { AppText, SurfaceCard, useLocalized, figmaStyles, px } from '@my-people/mobile-ui';
 
 type Contact = SupportHome['emergencyContacts'][number];
 
@@ -18,7 +18,7 @@ export function EmergencyNumbers({ contacts, lead }: { contacts: Contact[]; lead
   return (
     <SurfaceCard style={styles.card}>
       <View style={styles.titleRow}>
-        <Ionicons accessible={false} name="call-outline" size={iconSize.row} color={colors.error} />
+        <Ionicons accessible={false} name="call-outline" size={px(iconSize.row)} color={colors.error} />
         <AppText step="section" accessibilityRole="header" style={styles.flex}>
           {t('m.support.emergencyTitle')}
         </AppText>
@@ -41,7 +41,7 @@ export function EmergencyNumbers({ contacts, lead }: { contacts: Contact[]; lead
             <AppText step="section" tone="primary" mono>
               {contact.number}
             </AppText>
-            <Ionicons accessible={false} name="call" size={iconSize.row} color={colors.primary} />
+            <Ionicons accessible={false} name="call" size={px(iconSize.row)} color={colors.primary} />
           </Pressable>
         );
       })}
@@ -49,7 +49,7 @@ export function EmergencyNumbers({ contacts, lead }: { contacts: Contact[]; lead
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2], borderColor: colors.errorBorder },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
   flex: { flex: 1 },

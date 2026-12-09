@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps, ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { colors, iconSize, iconTile, radius, spacing, tints, type Tint } from '@my-people/design-tokens/mobile';
 
 import { AppText } from './AppText';
+import { figmaStyles, px } from '../lib/figmaScale';
 
 type Props = {
   icon: ComponentProps<typeof Ionicons>['name'];
@@ -25,7 +26,7 @@ export function MenuRow({ icon, label, hint, onPress, trailing, first = false, t
   const content = (
     <>
       <View style={[styles.tile, { backgroundColor: tints[tint].background }]}>
-        <Ionicons name={icon} size={iconSize.row} color={tints[tint].icon} />
+        <Ionicons name={icon} size={px(iconSize.row)} color={tints[tint].icon} />
       </View>
       <View style={styles.text}>
         <AppText step="card" weight={400}>{label}</AppText>
@@ -37,7 +38,7 @@ export function MenuRow({ icon, label, hint, onPress, trailing, first = false, t
       </View>
       {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
       {!trailing && onPress ? (
-        <Ionicons name="chevron-forward" size={iconSize.chevron} color={colors.controlBorder} style={styles.trailing} />
+        <Ionicons name="chevron-forward" size={px(iconSize.chevron)} color={colors.controlBorder} style={styles.trailing} />
       ) : null}
     </>
   );
@@ -53,7 +54,7 @@ export function MenuRow({ icon, label, hint, onPress, trailing, first = false, t
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: spacing[3] },
   // The tile and the chevron never shrink, so a long Tamil label wraps inside its own column instead.
   tile: {

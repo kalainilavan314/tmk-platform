@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { identityColors } from '@my-people/design-tokens/mobile';
-import { Button } from '@my-people/mobile-ui';
+import { Button, figmaStyles } from '@my-people/mobile-ui';
 
 import { StepScreen } from '@/components/StepScreen';
 
@@ -67,7 +67,7 @@ export function SelfieTips({ onBack, onOpenCamera, onHelp, helpCause }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   hero: { alignItems: 'center', gap: 20, marginTop: 18 },
   tips: { paddingHorizontal: 23, paddingVertical: 10, gap: 13 },
   after: { gap: 16 },

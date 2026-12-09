@@ -2,11 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { HomeView } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors } from '@my-people/design-tokens/mobile';
-import { formatDate, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { formatDate, useLanguage, useLocalized, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { Label } from '@/features/identity/parts';
 
@@ -57,7 +57,7 @@ export function NextStepCard({ step }: { step: NextStep }) {
       </Label>
       <View style={styles.row}>
         <View style={styles.tile} accessible={false}>
-          <Ionicons name={ICONS[step.kind]} size={22} color={homeColors.nextText} />
+          <Ionicons name={ICONS[step.kind]} size={px(22)} color={homeColors.nextText} />
         </View>
         <View style={styles.text}>
           <Label size={15} weight={700} color={colors.textSecondary}>
@@ -81,7 +81,7 @@ export function NextStepCard({ step }: { step: NextStep }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: {
     minHeight: 110,
     gap: 12,

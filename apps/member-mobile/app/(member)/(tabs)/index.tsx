@@ -1,11 +1,11 @@
 import type { HomeView } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, useApiQuery, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { ElectionBanner } from '@/features/election/ElectionBanner';
@@ -101,7 +101,7 @@ function ActiveHome({ data }: { data: HomeView }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.page },
   body: { flex: 1 },
   content: { paddingHorizontal: 28, paddingTop: 34, paddingBottom: 32 },

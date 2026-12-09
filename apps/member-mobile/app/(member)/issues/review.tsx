@@ -1,11 +1,11 @@
 import { ApiError, type IssueReportingOptions } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { Fragment, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, Notice, useApiAction, useApiQuery, useLocalized, useMember } from '@my-people/mobile-ui';
+import { Button, Notice, useApiAction, useApiQuery, useLocalized, useMember, figmaStyles } from '@my-people/mobile-ui';
 
 import { FieldError } from '@/components/FieldError';
 import { StepScreen } from '@/components/StepScreen';
@@ -262,7 +262,7 @@ function DetailsCard({ report, options, locked }: { report: IssueDraft; options:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   loading: { paddingVertical: 48, alignItems: 'center' },
   flex: { flex: 1 },
   pressed: { opacity: 0.8 },

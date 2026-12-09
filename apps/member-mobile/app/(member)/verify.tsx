@@ -1,10 +1,10 @@
 import type { IdentityDocument, IdentityReview, RegistrationProgress } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { useApiQuery, useSession } from '@my-people/mobile-ui';
+import { useApiQuery, useSession, figmaStyles } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { DocumentChoice } from '@/features/identity/DocumentChoice';
@@ -201,6 +201,6 @@ function VerifyFlow({ data, reload, asked }: { data: Loaded; reload: () => void;
   }
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.page },
 });

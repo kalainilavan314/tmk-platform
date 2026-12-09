@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Notice, SurfaceCard, type OfflineCardPreview } from '@my-people/mobile-ui';
+import { AppText, Notice, SurfaceCard, type OfflineCardPreview, figmaStyles } from '@my-people/mobile-ui';
 
 /** A saved visual copy without a QR. A coordinator must check current status online. */
 export function OfflineCard({ preview }: { preview: OfflineCardPreview }) {
@@ -32,4 +32,4 @@ export function OfflineCard({ preview }: { preview: OfflineCardPreview }) {
   );
 }
 
-const styles = StyleSheet.create({ content: { gap: spacing[3] } });
+const styles = figmaStyles({ content: { gap: spacing[3] } });

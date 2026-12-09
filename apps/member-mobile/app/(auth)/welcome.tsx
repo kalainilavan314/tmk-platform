@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -15,6 +15,8 @@ import {
   type OfflineCardPreview,
   useLanguage,
   useSession,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { ZigzagEdge } from '@/components/ZigzagEdge';
@@ -40,8 +42,18 @@ const FEATURES: { key: 'featureVerified' | 'featureEvents' | 'featureHelp'; icon
  * the TMK emblem and names, the gold zig-zag edge; then the tagline, three promises and the two
  * buttons. Sizes, weights and colours are Figma's; "My People" is TMK.
  */
+/**
+ * Figma draws A01 for a tall phone (440 × 956); laid out in full it needs about 960 Figma points with
+ * the status bar. On a phone shorter than that (iPhone SE, 16:9 and many 18.5:9 Androids) the emblem
+ * and the space around it shrink instead of the text, so the screen still fits without scrolling and
+ * every line stays readable.
+ */
+const FULL_LAYOUT_HEIGHT = 960;
+
 export default function WelcomeScreen() {
   const { t } = useTranslation();
+  const window = useWindowDimensions();
+  const short = window.width < 600 && window.height < px(FULL_LAYOUT_HEIGHT);
   const language = useLanguage();
   const { state, retry } = useSession();
   const [offlineCard, setOfflineCard] = useState<OfflineCardPreview | null>(null);
@@ -77,10 +89,10 @@ export default function WelcomeScreen() {
                 })}
               </View>
             </View>
-            <View style={styles.brand}>
-              <View style={styles.emblem} accessible={false}>
-                <View style={styles.emblemDisc} />
-                <Image source={require('../../assets/brand/logo.png')} style={styles.emblemImage} resizeMode="contain" accessible={false} />
+            <View style={[styles.brand, short && styles.brandShort]}>
+              <View style={[styles.emblem, short && styles.emblemShort]} accessible={false}>
+                <View style={[styles.emblemDisc, short && styles.emblemDiscShort]} />
+                <Image source={require('../../assets/brand/logo.png')} style={[styles.emblemImage, short && styles.emblemShort]} resizeMode="contain" accessible={false} />
               </View>
               <Text style={[styles.name, language === 'ta' && styles.nameTamil, font(800)]} accessibilityRole="header">
                 {t('m.welcome.title')}
@@ -91,7 +103,7 @@ export default function WelcomeScreen() {
         </View>
         <ZigzagEdge />
 
-        <View style={styles.body}>
+        <View style={[styles.body, short && styles.bodyShort]}>
           <Text style={[styles.tagline, font(700)]}>{`${t('m.welcome.taglineOne')}\n${t('m.welcome.taglineTwo')}`}</Text>
           <Text style={[styles.intro, font(500)]}>{t('m.welcome.intro')}</Text>
 
@@ -99,7 +111,7 @@ export default function WelcomeScreen() {
             {FEATURES.map((feature) => (
               <View key={feature.key} style={styles.feature}>
                 <View style={[styles.featureTile, { backgroundColor: feature.tile }]} accessible={false}>
-                  <Ionicons name={feature.icon} size={24} color={feature.ink} />
+                  <Ionicons name={feature.icon} size={px(24)} color={feature.ink} />
                 </View>
                 <Text style={[styles.featureLabel, font(700)]}>{t(`m.welcome.${feature.key}`)}</Text>
               </View>
@@ -116,7 +128,7 @@ export default function WelcomeScreen() {
             </View>
           ) : null}
 
-          <SafeAreaView edges={['bottom']} style={styles.actions}>
+          <SafeAreaView edges={['bottom']} style={[styles.actions, short && styles.actionsShort]}>
             <Pressable
               onPress={() => router.push('/register')}
               disabled={notConfigured}
@@ -132,7 +144,7 @@ export default function WelcomeScreen() {
               <Text style={[styles.secondaryText, font(700)]}>{t('m.welcome.signInLink')}</Text>
             </Pressable>
             {/* S11: Community Support needs no account; kept as a quiet link under the Figma buttons. */}
-            <Pressable onPress={() => router.push('/help/support')} disabled={notConfigured} accessibilityRole="link" style={styles.helpLink}>
+            <Pressable onPress={() => router.push('/help/support')} disabled={notConfigured} accessibilityRole="link" hitSlop={12} style={styles.helpLink}>
               <AppText step="secondary" tone="primary" style={styles.centred}>
                 {t('m.support.welcomeLink')}
               </AppText>
@@ -144,7 +156,7 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.page },
   scroll: { flexGrow: 1 },
   // The red top: Figma's 440 × 497 frame, its content laid out in flow so it fits every phone.
@@ -159,19 +171,26 @@ const styles = StyleSheet.create({
   emblem: { width: 204, height: 204, alignItems: 'center', justifyContent: 'center' },
   emblemDisc: { position: 'absolute', width: 198, height: 198, borderRadius: 99, backgroundColor: colors.card },
   emblemImage: { width: 204, height: 204 },
+  brandShort: { marginTop: 20 },
+  emblemShort: { width: 140, height: 140 },
+  emblemDiscShort: { width: 136, height: 136, borderRadius: 68 },
   name: { color: colors.onPhoto, fontSize: 38, lineHeight: 46, textAlign: 'center' },
   // The Tamil name is long; one size down keeps it on one line on a 360 px phone.
   nameTamil: { fontSize: 28, lineHeight: 40 },
   nameOther: { color: colors.onPhoto, fontSize: 20, lineHeight: 30, textAlign: 'center', marginTop: -6 },
   body: { flex: 1, paddingHorizontal: 27, paddingTop: 42, gap: 20 },
+  bodyShort: { paddingTop: 24, gap: 14 },
   tagline: { color: '#000000', fontSize: 20, lineHeight: 26, textAlign: 'center' },
   intro: { color: '#6B5D60', fontSize: 16, lineHeight: 22, textAlign: 'center', marginTop: -6, paddingHorizontal: 8 },
   features: { flexDirection: 'row', justifyContent: 'center', gap: 28, marginTop: 14 },
   feature: { width: 94, alignItems: 'center', gap: 10 },
   featureTile: { width: 70, height: 65, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  featureLabel: { color: '#000000', fontSize: 12, lineHeight: 16, textAlign: 'center' },
+  // Figma's labels run a little past their 94 px column ("Verified Members" is one line), so the
+  // label may use the gap beside it instead of wrapping on narrow phones.
+  featureLabel: { color: '#000000', fontSize: 12, lineHeight: 16, textAlign: 'center', marginHorizontal: -12 },
   gap: { gap: spacing[3] },
-  actions: { marginTop: 'auto', paddingTop: 28, paddingBottom: 20, gap: 14 },
+  actions: { marginTop: 'auto', paddingTop: 28, paddingBottom: 12, gap: 14 },
+  actionsShort: { paddingTop: 16 },
   primary: { height: 50, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   primaryPressed: { backgroundColor: colors.primaryDark },
   primaryText: { color: colors.onPrimary, fontSize: 16 },
@@ -179,6 +198,7 @@ const styles = StyleSheet.create({
   secondaryPressed: { backgroundColor: colors.surfaceVariant },
   secondaryText: { color: colors.text, fontSize: 16 },
   disabled: { opacity: 0.45 },
-  helpLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  // Not in the Figma frame, so it takes only its line of text; hitSlop keeps the tap area 44 pt tall.
+  helpLink: { alignItems: 'center', justifyContent: 'center', marginTop: -4 },
   centred: { textAlign: 'center' },
 });

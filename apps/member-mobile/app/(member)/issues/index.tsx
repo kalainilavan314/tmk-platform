@@ -1,12 +1,12 @@
 import type { AreaUpdate, IssueSummary, MyArea } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, formatDateTime, useApiQuery, useLanguage, useLocalized, useReloadOnFocus } from '@my-people/mobile-ui';
+import { Button, formatDateTime, useApiQuery, useLanguage, useLocalized, useReloadOnFocus, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { PanelTabs } from '@/components/PanelTabs';
 import { StepScreen } from '@/components/StepScreen';
@@ -114,7 +114,7 @@ function MapButton({ open, onPress }: { open: boolean; onPress: () => void }) {
       accessibilityState={{ expanded: open }}
       hitSlop={4}
       style={({ pressed }) => [styles.mapButton, (pressed || open) && styles.mapButtonOn]}>
-      <Svg width={20} height={19.78} viewBox="0 0 20 19.7831">
+      <Svg width={px(20)} height={px(19.78)} viewBox="0 0 20 19.7831">
         <Path
           d="M6.368 2.68165L3.632 1.76865C3.33133 1.66851 3.01118 1.64125 2.69791 1.68911C2.38464 1.73698 2.08723 1.8586 1.83019 2.04396C1.57315 2.22932 1.36383 2.47311 1.21949 2.75523C1.07516 3.03736 0.999924 3.34974 1 3.66665V15.4496C0.999899 15.8696 1.13198 16.2789 1.37752 16.6195C1.62305 16.9602 1.96959 17.2149 2.368 17.3476L6.368 18.6806C6.77825 18.8173 7.22175 18.8173 7.632 18.6806L12.368 17.1026C12.7786 16.9658 13.2224 16.9658 13.633 17.1026L16.368 18.0146C16.6687 18.1148 16.9888 18.1421 17.3021 18.0942C17.6154 18.0463 17.9128 17.9247 18.1698 17.7393C18.4269 17.554 18.6362 17.3102 18.7805 17.0281C18.9248 16.7459 19.0001 16.4336 19 16.1166V4.33365C19.0002 3.91384 18.8682 3.50463 18.6229 3.16398C18.3775 2.82333 18.0312 2.56852 17.633 2.43565L13.633 1.10265C13.2224 0.965784 12.7786 0.965784 12.368 1.10265L7.631 2.68065C7.22074 2.81729 6.77725 2.81729 6.367 2.68065"
           stroke={identityColors.black}
@@ -198,7 +198,7 @@ function UpdateList({ updates }: { updates: AreaUpdate[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   top: { gap: 20 },
   stats: { flexDirection: 'row', gap: 11 },
   mapButton: { width: 45, height: 41, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page },

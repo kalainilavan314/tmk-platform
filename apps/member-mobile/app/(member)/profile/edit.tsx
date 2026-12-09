@@ -1,6 +1,6 @@
 import type { ProfileView } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -18,6 +18,7 @@ import {
   useApiQuery,
   useLanguage,
   useSession,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -112,4 +113,4 @@ function EditForm({ profile }: { profile: ProfileView }) {
   );
 }
 
-const styles = StyleSheet.create({ locked: { gap: 2, paddingVertical: spacing[1] } });
+const styles = figmaStyles({ locked: { gap: 2, paddingVertical: spacing[1] } });

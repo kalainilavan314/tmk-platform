@@ -2,11 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { AssistantMessage, AssistantRating } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, iconSize, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, ChipRow, Notice, SurfaceCard, TextField, useApiAction } from '@my-people/mobile-ui';
+import { AppText, Button, ChipRow, Notice, SurfaceCard, TextField, useApiAction, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { ReadAloudButton } from '@/features/voice/ReadAloudButton';
 import type { VoiceLanguage } from '@/features/voice/voiceTypes';
@@ -38,7 +38,7 @@ export function AnswerCard({
   return (
     <SurfaceCard style={styles.card}>
       <View style={styles.head}>
-        <Ionicons name="sparkles-outline" size={iconSize.chevron} color={colors.primary} style={styles.noShrink} />
+        <Ionicons name="sparkles-outline" size={px(iconSize.chevron)} color={colors.primary} style={styles.noShrink} />
         <AppText step="label" tone="primary" style={styles.flex}>
           {t('m.assistant.aiExplanation')}
         </AppText>
@@ -112,7 +112,7 @@ function ReportError({ message, onChanged }: { message: AssistantMessage; onChan
   if (message.reported) {
     return (
       <View style={styles.reported}>
-        <Ionicons name="checkmark-circle-outline" size={iconSize.chevron} color={colors.primary} style={styles.noShrink} />
+        <Ionicons name="checkmark-circle-outline" size={px(iconSize.chevron)} color={colors.primary} style={styles.noShrink} />
         <AppText step="secondary" tone="secondary" style={styles.flex}>
           {`${t('m.assistant.reported')}. ${t('m.assistant.reportSent')}`}
         </AppText>
@@ -153,7 +153,7 @@ function ReportError({ message, onChanged }: { message: AssistantMessage; onChan
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing[1] },
   noShrink: { flexShrink: 0 },

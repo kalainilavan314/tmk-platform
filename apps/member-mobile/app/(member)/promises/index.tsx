@@ -1,7 +1,7 @@
 import type { PromiseStatus, PromiseTheme } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -13,6 +13,7 @@ import {
   SurfaceCard,
   useApiQuery,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -127,7 +128,7 @@ export default function PromisesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   rowCard: { paddingVertical: 0 },
   filters: { gap: spacing[2] },
   list: { gap: spacing[3] },

@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, iconSize } from '@my-people/design-tokens/mobile';
+import { figmaStyles, px } from '@my-people/mobile-ui';
 
 /**
  * Leaves the Staff section for the member screens. The section is one screen on top of the
@@ -24,11 +25,11 @@ export function LeaveStaffButton() {
       accessibilityLabel={t('s.common.backToApp')}
       hitSlop={8}
       style={styles.button}>
-      <Ionicons name="chevron-back" size={iconSize.header} color={colors.text} />
+      <Ionicons name="chevron-back" size={px(iconSize.header)} color={colors.text} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   button: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
 });

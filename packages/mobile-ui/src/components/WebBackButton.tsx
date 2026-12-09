@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, px } from '../lib/figmaScale';
 
 /**
  * The header's back button as the Figma design draws it: a 45 × 41 warm grey tile with a dark
@@ -16,12 +17,12 @@ export function WebBackButton({ label }: { label: string }) {
       accessibilityLabel={label}
       hitSlop={4}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-      <Ionicons name="chevron-back" size={22} color={colors.text} />
+      <Ionicons name="chevron-back" size={px(22)} color={colors.text} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   button: {
     width: 45,
     height: 41,

@@ -2,12 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { RegistrationProgress } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { Fragment, type ComponentProps } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, confirmAction, useApiQuery, useMember, useSession } from '@my-people/mobile-ui';
+import { Button, confirmAction, useApiQuery, useMember, useSession, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { ZigzagEdge } from '@/components/ZigzagEdge';
@@ -127,7 +127,7 @@ function ResumeSetup({ progress }: { progress: RegistrationProgress }) {
                   tile={<IconTile icon={ICONS[next.key]} background={colors.primary} color={colors.onPrimary} size={18} />}
                   title={t(`m.setup.group_${next.key}`)}
                   detail={next.key === 'update' ? t('m.setup.updateDetail') : t('m.setup.nextIn', { count: next.minutes })}
-                  right={<Ionicons name="chevron-forward" size={18} color={colors.primary} accessible={false} />}
+                  right={<Ionicons name="chevron-forward" size={px(18)} color={colors.primary} accessible={false} />}
                 />
               </Pressable>
             ) : null}
@@ -158,7 +158,7 @@ function ResumeSetup({ progress }: { progress: RegistrationProgress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.page },
   flex: { flex: 1 },
   hero: { backgroundColor: colors.primary, paddingHorizontal: 31, paddingTop: 22, paddingBottom: 22 },

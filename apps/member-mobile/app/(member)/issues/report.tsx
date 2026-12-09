@@ -2,7 +2,7 @@ import type { IssueCategory, IssueReportingOptions } from '@my-people/api-client
 import * as Crypto from 'expo-crypto';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
@@ -17,6 +17,7 @@ import {
   useLocalized,
   useMember,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FieldError } from '@/components/FieldError';
@@ -290,7 +291,7 @@ function PhotoBlock({ draft, maxPhotos, lostPhotos }: { draft: IssueDraft; maxPh
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   loading: { paddingVertical: 48, alignItems: 'center' },
   flex: { flex: 1 },
   pressed: { opacity: 0.8 },

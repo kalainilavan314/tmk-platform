@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { iconSize, iconTile, radius, tints, type Tint } from '@my-people/design-tokens/mobile';
+import { figmaStyles, px } from '../lib/figmaScale';
 
 type Props = {
   icon: ComponentProps<typeof Ionicons>['name'];
@@ -18,12 +19,12 @@ export function IconTile({ icon, tint = 'blue', size = 48 }: Props) {
     <View
       accessible={false}
       importantForAccessibility="no-hide-descendants"
-      style={[styles.tile, { width: size, height: size, backgroundColor: colours.background }]}>
-      <Ionicons name={icon} size={size === iconTile.action ? iconSize.action : iconSize.row} color={colours.icon} />
+      style={[styles.tile, { width: px(size), height: px(size), backgroundColor: colours.background }]}>
+      <Ionicons name={icon} size={px(size === iconTile.action ? iconSize.action : iconSize.row)} color={colours.icon} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   tile: { borderRadius: radius.tile, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 });

@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { Idea } from '@my-people/api-client';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
-import { confirmAction, Notice, useApiAction } from '@my-people/mobile-ui';
+import { confirmAction, Notice, useApiAction, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { Label, PlainButton } from '@/features/identity/parts';
 import { api } from '@/lib/api';
@@ -59,7 +59,7 @@ export function IdeaCard({ idea, onChanged }: { idea: Idea; onChanged: () => voi
     <View style={styles.card}>
       <View style={styles.top}>
         <View style={styles.tile}>
-          <Ionicons name="bulb-outline" size={22} color={homeColors.shortcutAmberIcon} />
+          <Ionicons name="bulb-outline" size={px(22)} color={homeColors.shortcutAmberIcon} />
         </View>
         <View style={styles.text}>
           <Label size={15} weight={700} color={identityColors.black}>
@@ -81,7 +81,7 @@ export function IdeaCard({ idea, onChanged }: { idea: Idea; onChanged: () => voi
             accessibilityHint={canSupport ? t('m.ideas.supportHint') : undefined}
             accessibilityState={{ disabled: !canSupport, selected: idea.supported }}
             style={({ pressed }) => [styles.support, idea.supported ? styles.supportOn : styles.supportOff, pressed && styles.pressed]}>
-            <Ionicons name="heart-outline" size={16} color={idea.supported ? colors.onPrimary : identityColors.black} />
+            <Ionicons name="heart-outline" size={px(16)} color={idea.supported ? colors.onPrimary : identityColors.black} />
             <Label size={15} weight={500} color={idea.supported ? colors.onPrimary : identityColors.black}>
               {supportLabel}
             </Label>
@@ -115,7 +115,7 @@ export function IdeaCard({ idea, onChanged }: { idea: Idea; onChanged: () => voi
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   pressed: { opacity: 0.8 },
   // Figma 67:2896: 10 in on every side, the button row 12 under the title.
   card: { gap: 12, padding: 10, borderRadius: 15, backgroundColor: colors.card },

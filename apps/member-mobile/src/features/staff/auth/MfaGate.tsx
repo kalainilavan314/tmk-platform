@@ -1,6 +1,6 @@
 import type { MfaStatus, TotpEnrolment } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -13,6 +13,7 @@ import {
   SurfaceCard,
   TextField,
   useApiAction,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
@@ -94,4 +95,4 @@ export function MfaGate({ status, onVerified }: Props) {
   );
 }
 
-const styles = StyleSheet.create({ qr: { alignItems: 'center', paddingVertical: spacing[2] } });
+const styles = figmaStyles({ qr: { alignItems: 'center', paddingVertical: spacing[2] } });

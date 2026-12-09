@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { PrivacyRequest } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
@@ -19,6 +19,8 @@ import {
   useApiQuery,
   useLanguage,
   useLocalized,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -55,7 +57,7 @@ export default function PrivacyScreen() {
                 <View style={styles.itemIcon}>
                   <Ionicons
                     name={DATA_ICONS[index] ?? 'document-text-outline'}
-                    size={iconSize.action}
+                    size={px(iconSize.action)}
                     color={colors.primary}
                     accessibilityElementsHidden
                     importantForAccessibility="no"
@@ -92,7 +94,7 @@ export default function PrivacyScreen() {
           list.length === 0 ? (
             <SurfaceCard style={styles.emptyState}>
               <View style={styles.itemIcon}>
-                <Ionicons name="document-text-outline" size={iconSize.action} color={colors.primary} />
+                <Ionicons name="document-text-outline" size={px(iconSize.action)} color={colors.primary} />
               </View>
               <AppText step="secondary" tone="secondary" style={styles.flex}>
                 {t('m.common.empty')}
@@ -116,7 +118,7 @@ function RequestCard({ request }: { request: PrivacyRequest }) {
         <View style={styles.itemIcon}>
           <Ionicons
             name={request.kind === 'copy' ? 'download-outline' : 'close-circle-outline'}
-            size={iconSize.action}
+            size={px(iconSize.action)}
             color={colors.primary}
           />
         </View>
@@ -210,7 +212,7 @@ function ClosureRequest({ onSent }: { onSent: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   sectionTitle: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
   dataCard: { padding: 0, gap: 0, overflow: 'hidden' },
   item: {

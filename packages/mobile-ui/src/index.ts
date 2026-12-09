@@ -10,6 +10,7 @@ export {
   type TextSize,
 } from './display/DisplayPreferences';
 export { tabIcon } from './tabIcon';
+export { FIGMA_FRAME_WIDTH, figmaFactor, figmaStyles, fontPx, px, textPx } from './lib/figmaScale';
 
 export { ActionTile } from './components/ActionTile';
 export { AppText } from './components/AppText';

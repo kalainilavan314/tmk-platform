@@ -1,6 +1,6 @@
 import type { IssueVisibility } from '@my-people/api-client';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
@@ -8,6 +8,7 @@ import { colors, identityColors } from '@my-people/design-tokens/mobile';
 import { Label } from '@/features/identity/parts';
 
 import { GlobeIcon, LockIcon } from './ReportIcons';
+import { figmaStyles, px } from '@my-people/mobile-ui';
 
 type Props = { value: IssueVisibility; onChange: (value: IssueVisibility) => void; disabled?: boolean };
 
@@ -19,7 +20,7 @@ const OPTIONS: Option[] = [
   {
     key: 'team',
     icon: (
-      <View style={{ width: 39, height: 38, borderRadius: 10, backgroundColor: colors.surfaceVariant, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: px(39), height: px(38), borderRadius: px(10), backgroundColor: colors.surfaceVariant, alignItems: 'center', justifyContent: 'center' }}>
         <LockIcon color={colors.textSecondary} />
       </View>
     ),
@@ -65,7 +66,7 @@ export function VisibilityChoice({ value, onChange, disabled = false }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   group: { gap: 16 },
   option: {
     flexDirection: 'row',

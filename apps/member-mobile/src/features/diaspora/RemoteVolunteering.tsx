@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, iconSize, spacing } from '@my-people/design-tokens/mobile';
@@ -13,6 +13,8 @@ import {
   useApiQuery,
   useLanguage,
   useLocalized,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -66,7 +68,7 @@ export function RemoteVolunteering({ registered }: { registered: boolean }) {
                       <Ionicons
                         accessible={false}
                         name="chevron-forward"
-                        size={iconSize.row}
+                        size={px(iconSize.row)}
                         color={colors.textMuted}
                         style={styles.arrow}
                       />
@@ -87,7 +89,7 @@ export function RemoteVolunteering({ registered }: { registered: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   section: { gap: spacing[3] },
   list: { gap: spacing[3] },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },

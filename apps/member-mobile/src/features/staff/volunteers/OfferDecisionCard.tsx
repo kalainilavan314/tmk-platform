@@ -1,6 +1,6 @@
 import type { VolunteerOfferCard } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -14,6 +14,7 @@ import {
   TextField,
   useApiAction,
   useLanguage,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
@@ -216,7 +217,7 @@ function Line({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
   form: { gap: spacing[3], paddingTop: spacing[2] },
   line: { gap: 2 },

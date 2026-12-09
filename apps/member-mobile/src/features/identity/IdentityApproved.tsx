@@ -1,11 +1,11 @@
 import type { IdentityReview } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { Button, formatDate, useLanguage, useMember } from '@my-people/mobile-ui';
+import { Button, formatDate, useLanguage, useMember, figmaStyles } from '@my-people/mobile-ui';
 
 import { AvatarMark, Card, Divider, Label, Pill, PlainButton } from './parts';
 
@@ -73,7 +73,7 @@ export function IdentityApproved({ review }: { review: IdentityReview | null }) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.page },
   flex: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 29, paddingVertical: 32 },

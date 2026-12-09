@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -10,6 +10,7 @@ import { stringsFor } from '../strings';
 
 import { Button } from './Button';
 import { Notice } from './Notice';
+import { figmaStyles } from '../lib/figmaScale';
 
 type Props<T> = {
   query: Loaded<T>;
@@ -50,7 +51,7 @@ export function createQueryView(describeError: (t: ReturnType<typeof useTranslat
   };
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   loading: { paddingVertical: spacing[8], alignItems: 'center' },
   error: { gap: spacing[3] },
 });

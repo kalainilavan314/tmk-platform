@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colors, radius } from '@my-people/design-tokens/mobile';
 
@@ -6,6 +6,7 @@ import { useLanguage } from '../hooks/useLanguage';
 import { dateBadgeParts } from '../lib/format';
 
 import { AppText } from './AppText';
+import { figmaStyles } from '../lib/figmaScale';
 
 /** A navy 48 × 56 date tile; the full date is its accessible name. */
 export function DateBadge({ iso }: { iso: string }) {
@@ -23,7 +24,7 @@ export function DateBadge({ iso }: { iso: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   badge: {
     width: 48,
     minHeight: 56,

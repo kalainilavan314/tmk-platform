@@ -1,12 +1,12 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { useRef, useState, type ElementRef } from 'react';
-import { Platform, Share, StyleSheet, View } from 'react-native';
+import { Platform, Share, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { useTranslation } from 'react-i18next';
 
 import { colors, radius, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, Screen, SurfaceCard, useApiQuery } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, Screen, SurfaceCard, useApiQuery, figmaStyles } from '@my-people/mobile-ui';
 import { QueryView } from '@/components/QueryView';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
@@ -75,6 +75,6 @@ export default function ShareCardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   preview: { backgroundColor: colors.primaryDark, borderRadius: radius.card, padding: spacing[4], gap: spacing[2] },
 });

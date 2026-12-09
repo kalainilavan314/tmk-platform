@@ -1,7 +1,7 @@
 import type { BudgetCycle } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -20,6 +20,7 @@ import {
   useLocalized,
   useMember,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
@@ -224,7 +225,7 @@ function ResultsButton({ cycleId }: { cycleId: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   header: { gap: spacing[2] },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
   card: { gap: spacing[3] },

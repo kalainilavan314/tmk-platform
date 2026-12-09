@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ApiError } from '@my-people/api-client';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { AppText, CodeBoxes, TextField, fontFamilyFor, useLanguage } from '@my-people/mobile-ui';
+import { AppText, CodeBoxes, TextField, fontFamilyFor, useLanguage, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
@@ -94,7 +94,7 @@ export function SignUpPhone({ phone, onChangePhone, proof, onProof }: Props) {
   const readyToSend = !proof && !sentTo && phone.replace(/\D/g, '').length >= 9;
   const badge = proof ? (
     <View style={styles.badge} accessible accessibilityLabel={t('m.register.confirmed')}>
-      <Ionicons name="checkmark" size={13} color={colors.successText} />
+      <Ionicons name="checkmark" size={px(13)} color={colors.successText} />
       <Text style={[styles.badgeText, font(600)]}>{t('m.register.confirmed')}</Text>
     </View>
   ) : readyToSend ? (
@@ -157,7 +157,7 @@ export function SignUpPhone({ phone, onChangePhone, proof, onProof }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   group: { gap: 26 },
   badge: {
     flexDirection: 'row',

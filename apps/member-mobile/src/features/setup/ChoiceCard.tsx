@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { colors } from '@my-people/design-tokens/mobile';
 
 import { Label } from '@/features/identity/parts';
+import { figmaStyles } from '@my-people/mobile-ui';
 
 type Props = {
   label: string;
@@ -33,7 +34,7 @@ export function ChoiceCard({ label, selected, onSelect }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: {
     minHeight: 68,
     flexDirection: 'row',

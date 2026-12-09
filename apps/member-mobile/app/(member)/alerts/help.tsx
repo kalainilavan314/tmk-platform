@@ -1,7 +1,7 @@
 import type { SafetyHelpNeed, SafetyHelpReceipt } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -16,6 +16,7 @@ import {
   TextField,
   useApiAction,
   useMember,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { AreaFields, NO_AREA, type AreaChoice } from '@/features/area/AreaFields';
@@ -192,7 +193,7 @@ export default function EmergencyHelpScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   body: { gap: spacing[3] },
   card: { gap: spacing[3] },
 });

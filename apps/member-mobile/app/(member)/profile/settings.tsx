@@ -4,7 +4,7 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Platform, Pressable, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, control, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
@@ -20,6 +20,8 @@ import {
   useApiAction,
   useApiQuery,
   useLanguage,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -229,7 +231,7 @@ function ChoicesForm({ initial }: { initial: NotificationChoices }) {
               <View style={styles.topicIcon}>
                 <Ionicons
                   name={TOPIC_ICONS[item.topic] ?? 'notifications-outline'}
-                  size={iconSize.action}
+                  size={px(iconSize.action)}
                   color={colors.primary}
                   accessibilityElementsHidden
                   importantForAccessibility="no"
@@ -276,7 +278,7 @@ function ChoicesForm({ initial }: { initial: NotificationChoices }) {
           <View style={styles.topicIcon}>
             <Ionicons
               name="moon-outline"
-              size={iconSize.action}
+              size={px(iconSize.action)}
               color={colors.primary}
               accessibilityElementsHidden
               importantForAccessibility="no"
@@ -305,7 +307,7 @@ function ChoicesForm({ initial }: { initial: NotificationChoices }) {
           accessibilityRole="button"
           accessibilityLabel={t('m.profile.clearQuiet')}
           style={({ pressed }) => [styles.clearQuiet, pressed && styles.pressed]}>
-          <Ionicons name="information-circle-outline" size={iconSize.row} color={colors.primary} />
+          <Ionicons name="information-circle-outline" size={px(iconSize.row)} color={colors.primary} />
           <AppText step="label" tone="primary">
             {t('m.profile.clearQuiet')}
           </AppText>
@@ -319,7 +321,7 @@ function ChoicesForm({ initial }: { initial: NotificationChoices }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   sectionTitle: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
   responsiveSectionTitle: { fontSize: 18, lineHeight: 27 },
   languagePicker: {

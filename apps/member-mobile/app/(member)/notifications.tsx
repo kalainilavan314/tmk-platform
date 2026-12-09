@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { NotificationItem } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
 import { Fragment, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
@@ -14,6 +14,8 @@ import {
   useApiQuery,
   useLanguage,
   useLocalized,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { PanelTabs } from '@/components/PanelTabs';
@@ -222,7 +224,7 @@ function NoticeList({ items, today, onOpen }: { items: NotificationItem[]; today
               accessibilityLabel={spoken.join('. ')}
               style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
               <View style={styles.tile} accessible={false}>
-                <Ionicons name="checkmark" size={20} color={colors.successText} />
+                <Ionicons name="checkmark" size={px(20)} color={colors.successText} />
               </View>
               <View style={styles.text}>
                 {/* Figma draws every title medium and black; "unread" is still spoken first. */}
@@ -236,7 +238,7 @@ function NoticeList({ items, today, onOpen }: { items: NotificationItem[]; today
                   {time}
                 </Label>
               </View>
-              {route ? <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} accessible={false} /> : null}
+              {route ? <Ionicons name="chevron-forward" size={px(18)} color={colors.textSecondary} accessible={false} /> : null}
             </Pressable>
           </Fragment>
         );
@@ -245,7 +247,7 @@ function NoticeList({ items, today, onOpen }: { items: NotificationItem[]; today
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   groups: { gap: 20 },
   group: { gap: 16 },
   empty: { minHeight: 64, justifyContent: 'center', padding: 14 },

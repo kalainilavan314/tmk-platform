@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import {  } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, SurfaceCard, TextField } from '@my-people/mobile-ui';
+import { AppText, Button, SurfaceCard, TextField, figmaStyles } from '@my-people/mobile-ui';
 
 // The API reads the code out of whatever is pasted (a code, with or without dashes, or a check link).
 const INPUT_MAX = 500;
@@ -47,4 +47,4 @@ export function CheckForm({ onCheck, initial = '' }: { onCheck: (code: string) =
   );
 }
 
-const styles = StyleSheet.create({ card: { gap: spacing[3] } });
+const styles = figmaStyles({ card: { gap: spacing[3] } });

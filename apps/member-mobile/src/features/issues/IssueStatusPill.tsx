@@ -1,11 +1,12 @@
 import type { IssueStatus } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors } from '@my-people/design-tokens/mobile';
 
 import { Label } from '@/features/identity/parts';
+import { figmaStyles, px } from '@my-people/mobile-ui';
 
 /** Figma H05's pill colours: gold while work goes on, blue while reviewed, green words and tick on blue when resolved. */
 const PILL: Record<IssueStatus, { background: string; color: string }> = {
@@ -39,7 +40,7 @@ export function IssueStatusPill({ status, shape = 'list' }: { status: IssueStatu
 /** Figma 61:1509: the small hand-drawn tick before "Resolved". */
 function ResolvedTick({ color }: { color: string }) {
   return (
-    <Svg width={10.83} height={8.83} viewBox="0 0 10.8335 8.83354">
+    <Svg width={px(10.83)} height={px(8.83)} viewBox="0 0 10.8335 8.83354">
       <Path
         d="M0.75 5.7502C0.75 5.7502 1.75 5.7502 3.08333 8.08354C3.08333 8.08354 6.78933 1.9722 10.0833 0.750204"
         stroke={color}
@@ -52,7 +53,7 @@ function ResolvedTick({ color }: { color: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   pill: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 25, paddingLeft: 7, paddingRight: 10, borderRadius: 20, alignSelf: 'flex-start' },
   cover: { height: 24, minWidth: 88, paddingHorizontal: 12, borderRadius: 10, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
 });

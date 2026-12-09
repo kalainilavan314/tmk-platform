@@ -1,6 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colors, radius } from '@my-people/design-tokens/mobile';
+import { figmaStyles } from '@my-people/mobile-ui';
 
 /** A thin bar for "n of N"; the words beside it carry the same count (WCAG 1.4.1). */
 export function ProgressBar({ done, total, label }: { done: number; total: number; label: string }) {
@@ -17,7 +18,7 @@ export function ProgressBar({ done, total, label }: { done: number; total: numbe
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   track: { height: 8, overflow: 'hidden', borderRadius: radius.pill, backgroundColor: colors.surfaceVariant },
   fill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.primary },
 });

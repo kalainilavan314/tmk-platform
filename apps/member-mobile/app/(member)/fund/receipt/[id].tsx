@@ -2,12 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ContributionDetail, ContributionReceipt } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, type ComponentProps, type ElementRef } from 'react';
-import { ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ScrollView, Share, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, formatDayMonth, formatShortTime, Notice, useApiAction, useApiQuery, useLanguage } from '@my-people/mobile-ui';
+import { Button, formatDayMonth, formatShortTime, Notice, useApiAction, useApiQuery, useLanguage, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { saveReceiptPdf, type ReceiptText } from '@/features/fund/saveReceiptPdf';
@@ -91,7 +91,7 @@ function Receipt({ contribution, receipt }: Loaded) {
         <View ref={view} collapsable={false} style={styles.column}>
           <View style={styles.top}>
             <View style={styles.mark} accessible={false}>
-              <Ionicons name={MARK[stage]} size={44} color={homeColors.shortcutAmberIcon} />
+              <Ionicons name={MARK[stage]} size={px(44)} color={homeColors.shortcutAmberIcon} />
             </View>
             <Label size={26} weight={700} color={identityColors.black} align="center" header>
               {text.title}
@@ -151,7 +151,7 @@ function Receipt({ contribution, receipt }: Loaded) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.page },
   content: { flexGrow: 1, paddingTop: 72, paddingBottom: 24, paddingHorizontal: 30 },
   column: { width: '100%', maxWidth: 382, alignSelf: 'center', backgroundColor: colors.page },

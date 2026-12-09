@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import Svg, { Path } from 'react-native-svg';
 
 import { colors, spacing, staffGlow } from '@my-people/design-tokens/mobile';
-import { AppText, useLanguage } from '@my-people/mobile-ui';
+import { AppText, useLanguage, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { areaLabel, tierLabel } from '@/features/staff/areaLabel';
 import type { MyStaffRoles } from '@/features/staff/useMyStaffRoles';
@@ -119,7 +119,7 @@ export function StaffWorkspaceCard({ roles }: { roles: MyStaffRoles }) {
 
             <View style={[styles.card, reduceMotion && pressed && styles.pressedColour]}>
               <View style={styles.badge} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-                <Ionicons name="id-card-outline" size={26} color={colors.primary} />
+                <Ionicons name="id-card-outline" size={px(26)} color={colors.primary} />
               </View>
 
               <View style={styles.copy}>
@@ -137,7 +137,7 @@ export function StaffWorkspaceCard({ roles }: { roles: MyStaffRoles }) {
                 importantForAccessibility="no-hide-descendants"
                 accessibilityElementsHidden
                 style={{ transform: [{ translateX: press.interpolate({ inputRange: [0, 1], outputRange: [0, 4] }) }] }}>
-                <Ionicons name="chevron-forward" size={22} color={colors.textMuted} />
+                <Ionicons name="chevron-forward" size={px(22)} color={colors.textMuted} />
               </Animated.View>
             </View>
           </View>
@@ -156,7 +156,7 @@ export function StaffWorkspaceCard({ roles }: { roles: MyStaffRoles }) {
                 ],
               },
             ]}>
-            <Svg width={22} height={22} viewBox="0 0 24 24">
+            <Svg width={px(22)} height={px(22)} viewBox="0 0 24 24">
               <Path
                 d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z"
                 fill={colors.highlightGold}
@@ -171,7 +171,7 @@ export function StaffWorkspaceCard({ roles }: { roles: MyStaffRoles }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   outer: { position: 'relative' },
   // The soft coloured light round the card, like the reference video's glow.
   glow: {

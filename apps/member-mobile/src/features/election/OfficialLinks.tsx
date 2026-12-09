@@ -1,10 +1,10 @@
 import type { ElectionOfficialLinks } from '@my-people/api-client';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet } from 'react-native';
+import {  } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, iconSize, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, MenuRow, StatusTag, SurfaceCard, useLocalized } from '@my-people/mobile-ui';
+import { AppText, MenuRow, StatusTag, SurfaceCard, useLocalized, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { openOfficialLink } from './openOfficialLink';
 
@@ -32,7 +32,7 @@ export function OfficialLinks({ links }: { links: ElectionOfficialLinks }) {
           icon={link.key === 'polling_station' ? 'location-outline' : link.key === 'voter_registration' ? 'search-outline' : 'document-text-outline'}
           label={localized(link.labelEn, link.labelTa)}
           hint={localized(link.descriptionEn, link.descriptionTa)}
-          trailing={<Ionicons name="open-outline" size={iconSize.chevron} color={colors.controlBorder} />}
+          trailing={<Ionicons name="open-outline" size={px(iconSize.chevron)} color={colors.controlBorder} />}
           onPress={() => openOfficialLink(t, link.url)}
         />
       ))}
@@ -45,4 +45,4 @@ export function OfficialLinks({ links }: { links: ElectionOfficialLinks }) {
   );
 }
 
-const styles = StyleSheet.create({ card: { gap: spacing[3] } });
+const styles = figmaStyles({ card: { gap: spacing[3] } });

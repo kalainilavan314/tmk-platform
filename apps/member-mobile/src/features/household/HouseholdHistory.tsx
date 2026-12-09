@@ -1,9 +1,9 @@
 import type { HouseholdLogEntry } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDateTime, SurfaceCard, useApiQuery, useLanguage } from '@my-people/mobile-ui';
+import { AppText, formatDateTime, SurfaceCard, useApiQuery, useLanguage, figmaStyles } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { api } from '@/lib/api';
@@ -58,7 +58,7 @@ function HistoryRow({ entry, divided }: { entry: HouseholdLogEntry; divided: boo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
   row: { paddingVertical: spacing[2], gap: 2 },
   divider: { borderTopWidth: 1, borderTopColor: colors.divider },

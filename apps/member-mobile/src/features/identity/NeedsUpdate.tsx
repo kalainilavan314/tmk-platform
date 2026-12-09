@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { IdentityDocument, IdentityDocumentKind, IdentityReview, IdentityRoute } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, Notice, useApiAction } from '@my-people/mobile-ui';
+import { Button, Notice, useApiAction, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { StepScreen } from '@/components/StepScreen';
 import { api } from '@/lib/api';
@@ -106,14 +106,14 @@ export function NeedsUpdate({ review, route, documents, assistedOpen, onBack, on
             </View>
             {replaced('selfie') ? (
               <View style={[styles.box, styles.boxDone]}>
-                <Ionicons name="checkmark" size={30} color={colors.successText} accessible={false} />
+                <Ionicons name="checkmark" size={px(30)} color={colors.successText} accessible={false} />
                 <Label size={15} weight={600} color={colors.successText}>
                   {t('m.verify.received')}
                 </Label>
               </View>
             ) : (
               <Pressable onPress={onSelfie} accessibilityRole="button" style={({ pressed }) => [styles.box, styles.boxEmpty, pressed && styles.pressed]}>
-                <Ionicons name="camera-outline" size={22} color={identityColors.dropZoneEdge} accessible={false} />
+                <Ionicons name="camera-outline" size={px(22)} color={identityColors.dropZoneEdge} accessible={false} />
                 <Label size={15} weight={600} color={identityColors.dropZoneEdge}>
                   {t('m.verify.takeSelfie')}
                 </Label>
@@ -161,7 +161,7 @@ export function NeedsUpdate({ review, route, documents, assistedOpen, onBack, on
                 tile={<IconTile icon="checkmark" background={identityColors.acceptedTile} color={colors.successText} size={20} />}
                 title={t(`m.verify.item_${item}`)}
                 detail={t('m.verify.accepted')}
-                right={<Ionicons name="lock-closed-outline" size={18} color={colors.textMuted} accessibilityLabel={t('m.verify.locked')} />}
+                right={<Ionicons name="lock-closed-outline" size={px(18)} color={colors.textMuted} accessibilityLabel={t('m.verify.locked')} />}
               />
             </View>
           ))}
@@ -172,7 +172,7 @@ export function NeedsUpdate({ review, route, documents, assistedOpen, onBack, on
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1 },
   asked: { backgroundColor: identityColors.dropZone, borderRadius: 15, paddingVertical: 14, paddingHorizontal: 17, gap: 16 },
   askedHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },

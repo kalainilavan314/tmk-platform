@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { TextField } from '@my-people/mobile-ui';
+import { TextField, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { StepScreen } from '@/components/StepScreen';
 import { FEATURE_ICONS, FEATURE_ROUTES } from '@/features/home/features';
@@ -53,7 +53,7 @@ export default function SearchScreen() {
             <IconRow
               tile={<IconTile icon={FEATURE_ICONS[service.key] ?? 'apps-outline'} background={colors.primaryContainer} color={colors.primary} size={19} />}
               title={service.label}
-              right={<Ionicons name="chevron-forward" size={18} color={colors.primary} accessible={false} />}
+              right={<Ionicons name="chevron-forward" size={px(18)} color={colors.primary} accessible={false} />}
             />
           </Pressable>
         ))}
@@ -62,7 +62,7 @@ export default function SearchScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   list: { gap: 10 },
   row: { minHeight: 58, justifyContent: 'center', padding: 10, borderRadius: 15, backgroundColor: colors.card },
   pressed: { opacity: 0.85 },

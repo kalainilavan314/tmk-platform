@@ -1,9 +1,9 @@
 import type { CommitteeItem } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDate, formatDateTime, StatusTag, SurfaceCard, useLanguage } from '@my-people/mobile-ui';
+import { AppText, formatDate, formatDateTime, StatusTag, SurfaceCard, useLanguage, figmaStyles } from '@my-people/mobile-ui';
 
 import { Collapsible } from '@/components/Collapsible';
 
@@ -116,7 +116,7 @@ export function Empty({ text }: { text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   list: { gap: spacing[3] },
   card: { gap: spacing[2] },
   minutes: { gap: spacing[1], borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: spacing[2] },

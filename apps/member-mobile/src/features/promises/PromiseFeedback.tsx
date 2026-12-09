@@ -1,6 +1,6 @@
 import type { PromiseFeedbackItem } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -14,6 +14,7 @@ import {
   useApiAction,
   useLanguage,
   useLocalized,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
@@ -107,7 +108,7 @@ export function PromiseFeedback({ promiseId, feedback }: { promiseId: string; fe
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   item: { gap: 2 },
   reply: { gap: 2, marginTop: spacing[1], paddingLeft: spacing[3], borderLeftWidth: 3, borderLeftColor: colors.border },

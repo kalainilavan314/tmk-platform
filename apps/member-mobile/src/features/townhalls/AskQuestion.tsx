@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, TextField, useApiAction } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, TextField, useApiAction, figmaStyles } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
@@ -61,4 +61,4 @@ export function AskQuestion({ townHallId, onAsked }: { townHallId: string; onAsk
   );
 }
 
-const styles = StyleSheet.create({ form: { gap: spacing[2] } });
+const styles = figmaStyles({ form: { gap: spacing[2] } });

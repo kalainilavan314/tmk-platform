@@ -1,6 +1,6 @@
 import type { CommitteeSpace } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -13,6 +13,7 @@ import {
   SurfaceCard,
   TextField,
   useApiAction,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
@@ -126,7 +127,7 @@ export function MembershipPanel({ space, onChanged }: { space: CommitteeSpace; o
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   past: { gap: spacing[2] },
   form: { gap: spacing[2] },

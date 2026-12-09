@@ -1,6 +1,6 @@
 import type { MySupportRequestSummary } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -15,6 +15,7 @@ import {
   useApiQuery,
   useLanguage,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -114,7 +115,7 @@ function RequestRow({ request, divided }: { request: MySupportRequestSummary; di
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   rows: { paddingVertical: 0, gap: 0, overflow: 'hidden' },
   request: { borderWidth: 0, borderRadius: 0, paddingHorizontal: 0 },

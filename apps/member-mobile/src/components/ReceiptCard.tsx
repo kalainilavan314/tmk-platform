@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colors, iconSize, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, SurfaceCard } from '@my-people/mobile-ui';
+import { AppText, SurfaceCard, figmaStyles, px } from '@my-people/mobile-ui';
 
 type Props = {
   title: string;
@@ -23,7 +23,7 @@ export function ReceiptCard({ title, referenceLabel, reference, body, children }
   return (
     <SurfaceCard style={styles.card}>
       <View style={styles.titleRow}>
-        <Ionicons name="checkmark-circle" size={iconSize.action} color={colors.successText} />
+        <Ionicons name="checkmark-circle" size={px(iconSize.action)} color={colors.successText} />
         <AppText step="section" accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.flex}>
           {title}
         </AppText>
@@ -46,7 +46,7 @@ export function ReceiptCard({ title, referenceLabel, reference, body, children }
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3], borderColor: colors.successText, backgroundColor: colors.successBackground },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
   flex: { flex: 1 },

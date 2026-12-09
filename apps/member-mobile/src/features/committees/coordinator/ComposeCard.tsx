@@ -1,6 +1,6 @@
 import type { CommitteeItem, CommitteeItemInput, CommitteeRole, CommitteeRosterEntry } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -16,6 +16,7 @@ import {
   TextField,
   useApiAction,
   useLanguage,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
@@ -261,7 +262,7 @@ export function ComposeCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   access: { gap: spacing[2] },
 });

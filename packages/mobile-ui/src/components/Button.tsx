@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState, type ComponentProps } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type NativeSyntheticEvent } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, View, type NativeSyntheticEvent } from 'react-native';
 
 import { colors, control, iconSize, identityColors, radius, spacing } from '@my-people/design-tokens/mobile';
 
 import { AppText } from './AppText';
+import { figmaStyles, px } from '../lib/figmaScale';
 
 type Variant = 'primary' | 'secondary' | 'quiet' | 'danger';
 
@@ -52,7 +53,7 @@ export function Button({ label, onPress, variant = 'primary', busy = false, busy
   const iconColor = greyed ? identityColors.disabledText : ICON_COLOR[fill.text];
   const accessibleName = busy && busyLabel ? busyLabel : label;
   const [focused, setFocused] = useState(false);
-  const glyph = busy ? <ActivityIndicator size="small" color={iconColor} /> : icon ? <Ionicons name={icon} size={iconSize.row} color={iconColor} /> : null;
+  const glyph = busy ? <ActivityIndicator size="small" color={iconColor} /> : icon ? <Ionicons name={icon} size={px(iconSize.row)} color={iconColor} /> : null;
 
   return (
     <Pressable
@@ -86,7 +87,7 @@ export function Button({ label, onPress, variant = 'primary', busy = false, busy
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   button: {
     minHeight: control.height,
     // At least 48 × 48 (the owner's brief), more than the 44 px minimum elsewhere.

@@ -1,10 +1,10 @@
 import * as Crypto from 'expo-crypto';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, SurfaceCard, TextField, useApiAction } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, SurfaceCard, TextField, useApiAction, figmaStyles } from '@my-people/mobile-ui';
 
 import { discardImage, pickImage, type PickedImage } from '@/features/identity/pickImage';
 import { api } from '@/lib/api';
@@ -168,7 +168,7 @@ export function AddInformationForm({ issueId, mode, onSent }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   thumbs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[3] },
   actions: { gap: spacing[2] },

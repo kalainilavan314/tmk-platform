@@ -1,6 +1,6 @@
 import type { CommitteeRole, CommitteeRosterEntry } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -14,6 +14,7 @@ import {
   TextField,
   useApiAction,
   useLanguage,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
@@ -127,7 +128,7 @@ function Application({ committeeId, entry, onChanged }: { committeeId: string; e
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   entry: { gap: spacing[2], paddingTop: spacing[3], borderTopWidth: 1, borderTopColor: colors.divider },
 });

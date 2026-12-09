@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, View, type ImageStyle, type StyleProp } from 'react-native';
+import { Image, Pressable, View, type ImageStyle, type StyleProp } from 'react-native';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
 
@@ -8,6 +8,7 @@ import { useDisplayPreferences } from '../display/DisplayPreferences';
 import { freshToken } from '../session/api';
 
 import { AppText } from './AppText';
+import { figmaStyles, px } from '../lib/figmaScale';
 
 type Props = {
   uri: string;
@@ -38,7 +39,7 @@ export function AuthorizedImage({ uri, alt, unavailableLabel, tapToLoadLabel, st
         accessibilityRole="button"
         accessibilityLabel={`${tapToLoadLabel}: ${alt}`}
         style={[styles.unavailable, styles.tap, style]}>
-        <Ionicons name="image-outline" size={24} color={colors.textMuted} />
+        <Ionicons name="image-outline" size={px(24)} color={colors.textMuted} />
         <AppText step="caption" tone="secondary">
           {tapToLoadLabel}
         </AppText>
@@ -84,7 +85,7 @@ function LoadedImage({ uri, alt, unavailableLabel, style, resizeMode }: Omit<Pro
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   placeholder: { backgroundColor: colors.surfaceVariant },
   unavailable: { backgroundColor: colors.surfaceVariant, alignItems: 'center', justifyContent: 'center', padding: spacing[2] },
   tap: { gap: spacing[1], minHeight: 44, minWidth: 44 },

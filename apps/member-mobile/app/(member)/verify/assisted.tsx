@@ -7,7 +7,7 @@ import type {
 } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -27,6 +27,7 @@ import {
   useApiQuery,
   useLanguage,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -274,6 +275,6 @@ function RequestForm({ data, onSent }: { data: MyAssistedVerification; onSent: (
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   arranged: { gap: spacing[1] },
 });

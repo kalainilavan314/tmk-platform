@@ -1,6 +1,6 @@
 import type { GuideReport, GuideReportReason } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import {  } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -14,6 +14,7 @@ import {
   TextField,
   useApiAction,
   useLanguage,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
@@ -107,4 +108,4 @@ export function ReportOutdated({
   );
 }
 
-const styles = StyleSheet.create({ card: { gap: spacing[3] } });
+const styles = figmaStyles({ card: { gap: spacing[3] } });

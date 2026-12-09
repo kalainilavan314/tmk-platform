@@ -3,12 +3,12 @@ import type { GnOutline } from '@my-people/api-client';
 import { ApiError } from '@my-people/api-client';
 import * as Location from 'expo-location';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { AppText, fontFamilyFor, useApiQuery, useLanguage } from '@my-people/mobile-ui';
+import { AppText, fontFamilyFor, useApiQuery, useLanguage, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 
@@ -27,11 +27,12 @@ function project(outline: GnOutline, width: number) {
   const xScale = Math.cos((middleLat * Math.PI) / 180);
   const spanX = Math.max((east - west) * xScale, 1e-4) * ZOOM_OUT;
   const spanY = Math.max(north - south, 1e-4) * ZOOM_OUT;
-  const scale = Math.min(width / spanX, MAP_HEIGHT / spanY);
+  const height = px(MAP_HEIGHT);
+  const scale = Math.min(width / spanX, height / spanY);
   const centreX = ((west + east) / 2) * xScale;
   const centreY = (south + north) / 2;
   const point = ([lng, lat]: number[]) =>
-    `${(width / 2 + (lng * xScale - centreX) * scale).toFixed(1)},${(MAP_HEIGHT / 2 - (lat - centreY) * scale).toFixed(1)}`;
+    `${(width / 2 + (lng * xScale - centreX) * scale).toFixed(1)},${(height / 2 - (lat - centreY) * scale).toFixed(1)}`;
   const path = (rings: Ring[]) => rings.map((ring) => `M${ring.map(point).join('L')}Z`).join(' ');
   return { chosen: path(outline.rings), neighbours: outline.neighbours.map(path) };
 }
@@ -87,8 +88,8 @@ export function AreaMap({ area, onLocated }: Props) {
         accessibilityRole="image"
         accessibilityLabel={t('m.register.mapLabel')}>
         {width > 0 ? (
-          <Svg width={width} height={MAP_HEIGHT}>
-            <Rect x={0} y={0} width={width} height={MAP_HEIGHT} fill="#EEF1EA" />
+          <Svg width={width} height={px(MAP_HEIGHT)}>
+            <Rect x={0} y={0} width={width} height={px(MAP_HEIGHT)} fill="#EEF1EA" />
             {drawn ? (
               <>
                 {drawn.neighbours.map((d, index) => (
@@ -100,7 +101,7 @@ export function AreaMap({ area, onLocated }: Props) {
           </Svg>
         ) : null}
         <View style={styles.pin} pointerEvents="none">
-          <Ionicons name="location" size={40} color={colors.primary} />
+          <Ionicons name="location" size={px(40)} color={colors.primary} />
         </View>
       </View>
 
@@ -113,7 +114,7 @@ export function AreaMap({ area, onLocated }: Props) {
         {locating ? (
           <ActivityIndicator size="small" color={colors.primary} />
         ) : (
-          <Ionicons name="location-outline" size={15} color={colors.primary} />
+          <Ionicons name="location-outline" size={px(15)} color={colors.primary} />
         )}
         <Text style={[styles.suggestText, { fontFamily: fontFamilyFor(language, 600) }]}>
           {locating ? t('m.register.locating') : t('m.register.suggestLocation')}
@@ -128,7 +129,7 @@ export function AreaMap({ area, onLocated }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   group: { gap: 8 },
   map: { height: MAP_HEIGHT, borderRadius: 15, overflow: 'hidden', backgroundColor: colors.card },
   // The pin's point sits on the map's centre, where the chosen division is drawn.

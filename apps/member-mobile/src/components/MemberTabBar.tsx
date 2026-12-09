@@ -2,13 +2,14 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useState, type ComponentProps } from 'react';
-import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Keyboard, Platform, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors } from '@my-people/design-tokens/mobile';
 
 import { MemberCardIcon } from '@/components/MemberCardIcon';
 import { Label } from '@/features/identity/parts';
+import { figmaStyles, px } from '@my-people/mobile-ui';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -91,7 +92,7 @@ export function MemberTabBar({ state, descriptors, emitter, navigateToTab, inset
   });
 
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) }]} accessibilityRole="tablist">
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, px(12)) }]} accessibilityRole="tablist">
       {items}
       <TabItem label={t('nav.profile')} icon="person-outline" focused={false} onPress={() => router.push('/profile')} role="button" />
     </View>
@@ -109,7 +110,7 @@ function TabItem({ label, icon, focused, onPress, role }: { label: string; icon:
       aria-selected={role === 'tab' ? focused : undefined}
       style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
       <View style={[styles.indicator, focused && styles.indicatorOn]} />
-      <Ionicons name={icon} size={20} color={color} accessible={false} />
+      <Ionicons name={icon} size={px(20)} color={color} accessible={false} />
       <Label size={13} weight={700} align="center" color={color} style={styles.label}>
         {label}
       </Label>
@@ -117,7 +118,7 @@ function TabItem({ label, icon, focused, onPress, role }: { label: string; icon:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   bar: {
     flexDirection: 'row',
     alignItems: 'flex-end',

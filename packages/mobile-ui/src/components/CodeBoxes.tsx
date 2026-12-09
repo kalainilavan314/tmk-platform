@@ -5,6 +5,7 @@ import { colors } from '@my-people/design-tokens/mobile';
 
 import { fontFamilyFor } from '../fonts';
 import { useLanguage } from '../hooks/useLanguage';
+import { figmaStyles } from '../lib/figmaScale';
 
 type Props = {
   /** Read by screen readers as the field's name, e.g. "Confirm by SMS code". */
@@ -49,7 +50,7 @@ export function CodeBoxes({ label, value, onChangeText, length = 6, editable = t
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
   box: {
     width: 44,

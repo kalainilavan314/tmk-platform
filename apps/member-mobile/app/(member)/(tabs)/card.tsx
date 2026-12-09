@@ -2,7 +2,7 @@ import { ApiError, type MemberCard } from '@my-people/api-client';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, control, iconSize, spacing } from '@my-people/design-tokens/mobile';
@@ -23,6 +23,8 @@ import {
   useLanguage,
   useMember,
   useReloadOnFocus,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -104,7 +106,7 @@ function CardAction({ label, icon, divided = false, onPress }: {
       style={({ pressed }) => [styles.action, divided && styles.actionDivider, pressed && styles.actionPressed]}>
       <IconTile icon={icon} tint="brand" size={40} />
       <AppText step="label" style={styles.actionLabel}>{label}</AppText>
-      <Ionicons name="chevron-forward" size={iconSize.chevron} color={colors.controlBorder} style={styles.chevron} />
+      <Ionicons name="chevron-forward" size={px(iconSize.chevron)} color={colors.controlBorder} style={styles.chevron} />
     </Pressable>
   );
 }
@@ -191,7 +193,7 @@ function Unavailable({ card }: { card: MemberCard }) {
   return (
     <View style={styles.unavailable}>
       <View style={styles.badge} accessibilityElementsHidden importantForAccessibility="no">
-        <Ionicons name="id-card-outline" size={iconSize.state} color={colors.warningText} />
+        <Ionicons name="id-card-outline" size={px(iconSize.state)} color={colors.warningText} />
       </View>
       <AppText step="title" style={styles.center} accessibilityRole="header">
         {t('m.card.notActiveTitle')}
@@ -202,7 +204,7 @@ function Unavailable({ card }: { card: MemberCard }) {
       <SurfaceCard style={styles.steps}>
         {steps.map((step) => (
           <View key={step.label} style={styles.step} accessible accessibilityLabel={`${step.label}: ${step.state}`}>
-            <Ionicons name={step.done ? 'checkmark-circle' : 'ellipse-outline'} size={iconSize.action} color={step.done ? colors.success : colors.inputBorder} />
+            <Ionicons name={step.done ? 'checkmark-circle' : 'ellipse-outline'} size={px(iconSize.action)} color={step.done ? colors.success : colors.inputBorder} />
             <View style={styles.flex}>
               <AppText step="card" weight={400}>{step.label}</AppText>
               <AppText step="secondary" tone="muted">{step.state}</AppText>
@@ -219,7 +221,7 @@ function Unavailable({ card }: { card: MemberCard }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   cardSlot: {
     width: '100%',
     alignItems: 'center',

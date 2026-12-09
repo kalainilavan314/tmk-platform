@@ -1,8 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { control, spacing } from '@my-people/design-tokens/mobile';
-import { AppText } from '@my-people/mobile-ui';
+import { AppText, figmaStyles } from '@my-people/mobile-ui';
 
 import { isRate, type Metric, type MetricKey } from './figures';
 
@@ -46,7 +46,7 @@ export function MetricRow({ metric, figure, period }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   row: { gap: 2, minHeight: control.touchMin, justifyContent: 'center', paddingVertical: spacing[1] },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing[2] },
   flex: { flex: 1 },

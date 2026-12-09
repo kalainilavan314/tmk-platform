@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { EventSummary } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors } from '@my-people/design-tokens/mobile';
-import { formatDate, formatTime, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { formatDate, formatTime, useLanguage, useLocalized, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { Label, Pill } from '@/features/identity/parts';
 
@@ -38,7 +38,7 @@ export function NearYouEvent({ event }: { event: EventSummary }) {
       accessibilityLabel={[title, when, status?.label].filter(Boolean).join('. ')}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={styles.cover} accessible={false}>
-        <Ionicons name="calendar-outline" size={34} color={colors.primaryLight} />
+        <Ionicons name="calendar-outline" size={px(34)} color={colors.primaryLight} />
         {status ? (
           <View style={styles.pill}>
             <Pill tone={status.tone} label={status.label} />
@@ -54,13 +54,13 @@ export function NearYouEvent({ event }: { event: EventSummary }) {
             {when}
           </Label>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.primary} accessible={false} />
+        <Ionicons name="chevron-forward" size={px(18)} color={colors.primary} accessible={false} />
       </View>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: 9, padding: 10, borderRadius: 15, backgroundColor: colors.card },
   pressed: { opacity: 0.85 },
   cover: { height: 113, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: homeColors.eventCover },

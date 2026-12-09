@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, figmaStyles, px } from '@my-people/mobile-ui';
 
 type Props = {
   /** Called once per code; the screen pauses scanning until the person asks for the next. */
@@ -47,7 +47,7 @@ export function Scanner({ onScan, paused, deniedMessage }: Props) {
         <View style={styles.pausedCover}>
           <Ionicons
             name="checkmark-circle"
-            size={iconSize.state}
+            size={px(iconSize.state)}
             color={colors.onPhoto}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
@@ -58,7 +58,7 @@ export function Scanner({ onScan, paused, deniedMessage }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   frame: { width: '100%', aspectRatio: 1, borderRadius: radius.card, overflow: 'hidden', backgroundColor: colors.text },
   pausedCover: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.primaryDark, opacity: 0.6, alignItems: 'center', justifyContent: 'center' },
   denied: { gap: spacing[3] },

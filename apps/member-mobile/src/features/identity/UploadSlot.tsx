@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { IdentityDocument, IdentityDocumentKind } from '@my-people/api-client';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { Notice } from '@my-people/mobile-ui';
+import { Notice, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { errorMessage } from '@/lib/errors';
 
@@ -66,7 +66,7 @@ export function UploadSlot({ kind, title, received, scanTitle, scanLines, librar
       <View style={[styles.box, styles.paused]}>
         <View style={styles.pausedRow}>
           <View style={styles.pausedTile}>
-            <Ionicons name="cloud-offline-outline" size={20} color={identityColors.amberText} accessible={false} />
+            <Ionicons name="cloud-offline-outline" size={px(20)} color={identityColors.amberText} accessible={false} />
           </View>
           <View style={styles.flex}>
             <Label size={15} weight={700}>
@@ -90,7 +90,7 @@ export function UploadSlot({ kind, title, received, scanTitle, scanLines, librar
   } else if (received) {
     box = (
       <View style={[styles.box, styles.done]}>
-        <Ionicons name="checkmark" size={30} color={colors.successText} accessible={false} />
+        <Ionicons name="checkmark" size={px(30)} color={colors.successText} accessible={false} />
         <Label size={15} weight={600} align="center" color={colors.successText}>
           {t('m.verify.receivedSize', { size: megabytes(received.byteSize) })}
         </Label>
@@ -109,7 +109,7 @@ export function UploadSlot({ kind, title, received, scanTitle, scanLines, librar
           accessibilityRole="button"
           accessibilityLabel={`${scanTitle}. ${scanLines.join(' ')}`}
           style={({ pressed }) => [styles.scan, pressed && styles.pressed]}>
-          <Ionicons name="camera-outline" size={22} color={identityColors.dropZoneEdge} accessible={false} />
+          <Ionicons name="camera-outline" size={px(22)} color={identityColors.dropZoneEdge} accessible={false} />
           <Label size={15} weight={600} align="center" color={identityColors.dropZoneEdge}>
             {scanTitle}
           </Label>
@@ -149,7 +149,7 @@ export function UploadSlot({ kind, title, received, scanTitle, scanLines, librar
       {box}
       {libraryButton && !received && upload.percent === null && !upload.interrupted ? (
         <Pressable onPress={() => upload.take('library')} accessibilityRole="button" style={({ pressed }) => [styles.files, pressed && styles.pressed]}>
-          <Ionicons name="share-outline" size={20} color={colors.text} accessible={false} />
+          <Ionicons name="share-outline" size={px(20)} color={colors.text} accessible={false} />
           <Label size={15} weight={600}>
             {t('m.verify.chooseFiles')}
           </Label>
@@ -166,7 +166,7 @@ export function UploadSlot({ kind, title, received, scanTitle, scanLines, librar
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   group: { gap: 16 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   flex: { flex: 1 },

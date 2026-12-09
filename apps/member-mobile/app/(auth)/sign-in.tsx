@@ -1,12 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { Button, Notice, TextField, fontFamilyFor, useApiAction, useLanguage, useSession } from '@my-people/mobile-ui';
+import { Button, Notice, TextField, fontFamilyFor, useApiAction, useLanguage, useSession, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { accountNumber, IdRouteFields, type IdNumber } from '@/features/auth/IdRouteFields';
 import { api } from '@/lib/api';
@@ -37,8 +37,10 @@ export default function SignInScreen() {
 
   const ready = id.number.trim().length > 0 && password.length > 0 && (id.route === 'nic' || id.country.length === 3);
 
+  // Android already resizes the window for the keyboard; 'height' here shrank it a second time,
+  // which on many phones closed the keyboard as soon as a field was tapped (nothing could be typed).
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', android: 'height' })}>
+    <KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', android: undefined })}>
       <ScrollView style={styles.flex} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.panel}>
           <View style={styles.column}>
@@ -79,7 +81,7 @@ export default function SignInScreen() {
             />
 
             <View style={styles.lockNote}>
-              <Ionicons name="lock-closed-outline" size={17} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no" />
+              <Ionicons name="lock-closed-outline" size={px(17)} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no" />
               <Text style={[styles.lockText, font(400)]}>{t('m.signIn.lockNote')}</Text>
             </View>
           </View>
@@ -96,7 +98,7 @@ export default function SignInScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1, backgroundColor: colors.card },
   scroll: { flexGrow: 1 },
   // Figma's cream panel between two fine lines, its 382 px column centred.

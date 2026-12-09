@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { IdentityRoute } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors, tints } from '@my-people/design-tokens/mobile';
-import { Button, Notice, useApiAction, useApiQuery, useLocalized } from '@my-people/mobile-ui';
+import { Button, Notice, useApiAction, useApiQuery, useLocalized, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { StepScreen } from '@/components/StepScreen';
@@ -43,7 +43,7 @@ function DocumentCard({ chosen, icon, iconTile, name, detail, badge }: { chosen:
             {detail}
           </Label>
         </View>
-        <Ionicons name={chosen ? 'radio-button-on' : 'radio-button-off'} size={chosen ? 26 : 22} color={chosen ? colors.primary : colors.textMuted} accessible={false} />
+        <Ionicons name={chosen ? 'radio-button-on' : 'radio-button-off'} size={px(chosen ? 26 : 22)} color={chosen ? colors.primary : colors.textMuted} accessible={false} />
       </View>
       {badge ? <Pill tone="amber" label={badge} /> : null}
     </View>
@@ -155,7 +155,7 @@ export function DocumentChoice({ route, consented, onBack, onContinue, onHelp }:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1 },
   body: { gap: 26 },
   document: { backgroundColor: colors.card, borderRadius: 15, padding: 10, gap: 12, minHeight: 68, justifyContent: 'center' },

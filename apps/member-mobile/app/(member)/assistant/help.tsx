@@ -1,7 +1,7 @@
 import type { AssistantHandover } from '@my-people/api-client';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -19,6 +19,7 @@ import {
   useApiQuery,
   useLanguage,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -167,7 +168,7 @@ function RequestCard({ item }: { item: AssistantHandover }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   body: { gap: spacing[4] },
   card: { gap: spacing[3] },
   share: { gap: spacing[1] },

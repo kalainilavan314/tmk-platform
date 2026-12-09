@@ -1,9 +1,9 @@
 import type { IdentityDocument, IdentityRoute } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { identityColors } from '@my-people/design-tokens/mobile';
-import { Button } from '@my-people/mobile-ui';
+import { Button, figmaStyles } from '@my-people/mobile-ui';
 
 import { StepScreen } from '@/components/StepScreen';
 
@@ -118,7 +118,7 @@ export function DocumentPhotos({ route, documents, onBack, onUploaded, onFlagged
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   tips: { borderColor: identityColors.cardEdgeStrong, paddingLeft: 17, paddingTop: 10, paddingBottom: 14, gap: 10 },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   helpBody: { gap: 4 },

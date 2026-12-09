@@ -1,7 +1,7 @@
 import type { TownHallSession } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -21,6 +21,7 @@ import {
   useLanguage,
   useLocalized,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { Collapsible } from '@/components/Collapsible';
@@ -253,7 +254,7 @@ function PastSession({ session, outcomes }: { session: TownHallSession; outcomes
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   header: { gap: spacing[2] },
   card: { gap: spacing[3] },
   divider: { borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: spacing[3] },

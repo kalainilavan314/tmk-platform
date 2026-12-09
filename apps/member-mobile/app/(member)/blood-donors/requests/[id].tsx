@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -16,6 +16,7 @@ import {
   useApiAction,
   useApiQuery,
   useLanguage,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
@@ -137,7 +138,7 @@ export default function BloodRequestScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   body: { gap: spacing[3] },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
   card: { gap: spacing[3] },

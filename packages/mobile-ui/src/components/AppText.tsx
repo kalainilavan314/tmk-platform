@@ -7,6 +7,7 @@ import { TAMIL_SIZE_RATIO, fontFamilyFor, monoFontFamily, scaledTextStyle, tamil
 import { useTypographyScale } from './AppTypographyProvider';
 
 import { useLanguage } from '../hooks/useLanguage';
+import { figmaStyles } from '../lib/figmaScale';
 
 const TONES = {
   default: colors.text,
@@ -117,7 +118,7 @@ function screenStyleFixes(language: string, flat: TextStyle | null | undefined):
   return Object.keys(fix).length > 0 ? fix : null;
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   // Android pads Noto Sans Tamil's tall ascent and descent, which pushes Tamil off centre in buttons and
   // pills; the generous Tamil line height already keeps every vowel sign clear.
   tamil: { includeFontPadding: false, textAlignVertical: 'center' },

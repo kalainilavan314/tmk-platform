@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { VolunteerOfferItem } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,6 +18,8 @@ import {
   useLanguage,
   useLocalized,
   useReloadOnFocus,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -180,7 +182,7 @@ function Assignment({ item, onBack, reload }: { item: VolunteerOfferItem; onBack
 
           {confirmed && ahead ? (
             <View style={styles.reminder} accessible accessibilityLabel={t('m.volunteer.reminderSet')}>
-              <Ionicons name="notifications-outline" size={18} color={homeColors.shortcutBlueIcon} />
+              <Ionicons name="notifications-outline" size={px(18)} color={homeColors.shortcutBlueIcon} />
               <Label size={13} color={homeColors.shortcutBlueIcon} style={styles.flex}>
                 {t('m.volunteer.reminderSet')}
               </Label>
@@ -224,7 +226,7 @@ function Header({ title, line, state, onBack }: { title: string; line: string; s
             accessibilityLabel={t('m.common.back')}
             hitSlop={4}
             style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
-            <Ionicons name="chevron-back" size={22} color={colors.onPrimary} />
+            <Ionicons name="chevron-back" size={px(22)} color={colors.onPrimary} />
           </Pressable>
           {state ? <StatePill state={state} /> : null}
         </View>
@@ -250,7 +252,7 @@ function StatePill({ state }: { state: VolunteerOfferItem['offer']['state'] }) {
   const background = confirmed ? homeColors.shortcutGreen : state === 'offered' ? homeColors.shortcutAmber : colors.surfaceVariant;
   return (
     <View style={[styles.pill, { backgroundColor: background }]}>
-      {confirmed ? <Ionicons name="checkmark" size={12} color={color} /> : null}
+      {confirmed ? <Ionicons name="checkmark" size={px(12)} color={color} /> : null}
       <Label size={13} weight={600} color={color}>
         {t(`m.volunteer.offerState_${state}`)}
       </Label>
@@ -266,7 +268,7 @@ function ContactButton({ icon, label, hint, onPress }: { icon: IconName; label: 
       accessibilityLabel={label}
       accessibilityHint={hint}
       style={({ pressed }) => [styles.contactButton, pressed && styles.pressed]}>
-      <Ionicons name={icon} size={17} color={identityColors.black} />
+      <Ionicons name={icon} size={px(17)} color={identityColors.black} />
       <Label size={13} weight={500} color={identityColors.black}>
         {label}
       </Label>
@@ -274,7 +276,7 @@ function ContactButton({ icon, label, hint, onPress }: { icon: IconName; label: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.card },
   flex: { flex: 1 },
   pressed: { opacity: 0.75 },

@@ -1,6 +1,6 @@
 import type { GuideEntry } from '@my-people/api-client';
 import { useLocalSearchParams } from 'expo-router';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -16,6 +16,7 @@ import {
   useLanguage,
   useLocalized,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
@@ -115,7 +116,7 @@ function EntryBody({ entry, onReported }: { entry: GuideEntry; onReported: () =>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   header: { gap: spacing[2] },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   headerText: { flex: 1, minWidth: 0, gap: 2 },

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
 import { colors, control, radius, spacing } from '@my-people/design-tokens/mobile';
 import { useTextScale } from '../display/DisplayPreferences';
@@ -10,6 +10,7 @@ import { useLanguage } from '../hooks/useLanguage';
 import { stringsFor } from '../strings';
 
 import { AppText } from './AppText';
+import { figmaStyles, px } from '../lib/figmaScale';
 
 type Props = Omit<TextInputProps, 'style'> & {
   label: string;
@@ -67,8 +68,9 @@ export function TextField({ label, hint, error, success, trailing, secret = fals
             input.onBlur?.(event);
           }}
           placeholderTextColor={colors.textMuted}
-          // 16 px or more, so phones do not zoom into the field.
-          style={[body, styles.input, { fontSize: Math.max(16, body.fontSize) }]}
+          // In a phone's browser, 16 px or more, so it does not zoom into the field. The apps have no
+          // such zoom, so there the size follows the screen like the rest of the design.
+          style={[body, styles.input, Platform.OS === 'web' ? { fontSize: Math.max(16, body.fontSize) } : null]}
         />
         {secret ? (
           <Pressable
@@ -80,14 +82,14 @@ export function TextField({ label, hint, error, success, trailing, secret = fals
             aria-label={hidden ? text.showPassword : text.hidePassword}
             hitSlop={8}
             style={styles.reveal}>
-            <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={22} color={colors.text} />
+            <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={px(22)} color={colors.text} />
           </Pressable>
         ) : null}
         {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
       </View>
       {success && !error ? (
         <View style={styles.success} accessibilityLiveRegion="polite">
-          <Ionicons name="checkmark" size={14} color={colors.successText} accessibilityElementsHidden importantForAccessibility="no" />
+          <Ionicons name="checkmark" size={px(14)} color={colors.successText} accessibilityElementsHidden importantForAccessibility="no" />
           <AppText step="secondary" style={styles.successText}>
             {success}
           </AppText>
@@ -108,7 +110,7 @@ export function TextField({ label, hint, error, success, trailing, secret = fals
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   field: { gap: 8 },
   box: {
     flexDirection: 'row',

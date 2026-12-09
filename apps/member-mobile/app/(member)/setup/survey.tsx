@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, Notice, TextField, useApiAction, useApiQuery } from '@my-people/mobile-ui';
+import { Button, Notice, TextField, useApiAction, useApiQuery, figmaStyles } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { StepScreen } from '@/components/StepScreen';
@@ -158,7 +158,7 @@ function clean(answers: Answers): Answers {
   return result;
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   choices: { gap: 16 },
   footer: { flexDirection: 'row', gap: 24 },
   half: { flex: 1 },

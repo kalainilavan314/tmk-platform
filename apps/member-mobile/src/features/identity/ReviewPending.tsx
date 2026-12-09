@@ -1,12 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { IdentityReview } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, tints } from '@my-people/design-tokens/mobile';
-import { Button, formatDateTime, useLanguage } from '@my-people/mobile-ui';
+import { Button, formatDateTime, useLanguage, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { ZigzagEdge } from '@/components/ZigzagEdge';
 
@@ -20,7 +20,7 @@ function TimelineStop({ step, last, nextDone }: { step: Step; last: boolean; nex
     <View style={styles.stop}>
       <View style={styles.rail}>
         <View style={[styles.dot, step.state === 'done' && styles.dotDone, step.state === 'current' && styles.dotCurrent]}>
-          {step.state === 'done' ? <Ionicons name="checkmark" size={15} color={colors.onPrimary} accessible={false} /> : null}
+          {step.state === 'done' ? <Ionicons name="checkmark" size={px(15)} color={colors.onPrimary} accessible={false} /> : null}
         </View>
         {last ? null : <View style={[styles.line, step.state === 'done' && nextDone && styles.lineDone]} />}
       </View>
@@ -67,7 +67,7 @@ export function ReviewPending({ review }: { review: IdentityReview }) {
             accessibilityRole="button"
             accessibilityLabel={t('m.home.notifications')}
             style={({ pressed }) => [styles.bell, pressed && styles.pressed]}>
-            <Ionicons name="notifications-outline" size={18} color={colors.onPrimary} />
+            <Ionicons name="notifications-outline" size={px(18)} color={colors.onPrimary} />
           </Pressable>
         </View>
         <View style={styles.heroText}>
@@ -96,7 +96,7 @@ export function ReviewPending({ review }: { review: IdentityReview }) {
               {EXPLORE.map((item) => (
                 <Pressable key={item.key} onPress={() => router.push(item.href)} accessibilityRole="button" style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
                   <View style={[styles.tileIcon, { backgroundColor: item.tint.background }]}>
-                    <Ionicons name="shield-checkmark-outline" size={26} color={item.tint.icon} accessible={false} />
+                    <Ionicons name="shield-checkmark-outline" size={px(26)} color={item.tint.icon} accessible={false} />
                   </View>
                   <Label size={12} weight={700} align="center">
                     {t(`m.verify.${item.key}`)}
@@ -120,7 +120,7 @@ export function ReviewPending({ review }: { review: IdentityReview }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.page },
   hero: { backgroundColor: colors.primary, paddingHorizontal: 31, paddingTop: 22, paddingBottom: 22 },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },

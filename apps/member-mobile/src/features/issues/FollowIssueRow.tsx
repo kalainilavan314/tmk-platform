@@ -1,10 +1,10 @@
 import type { IssueDetail } from '@my-people/api-client';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Path } from 'react-native-svg';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { Notice, useApiAction } from '@my-people/mobile-ui';
+import { Notice, useApiAction, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { Label } from '@/features/identity/parts';
 import { api } from '@/lib/api';
@@ -42,7 +42,7 @@ export function FollowIssueRow({ issue, reload }: { issue: IssueDetail; reload: 
           {follow.busy ? (
             <ActivityIndicator size="small" color={colors.textSecondary} />
           ) : (
-            <Svg width={21} height={21} viewBox="0 0 21 21">
+            <Svg width={px(21)} height={px(21)} viewBox="0 0 21 21">
               <Path d={USERS} stroke={colors.textSecondary} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
             </Svg>
           )}
@@ -61,7 +61,7 @@ export function FollowIssueRow({ issue, reload }: { issue: IssueDetail; reload: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   wrap: { gap: 12 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
   tile: { width: 39, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceVariant },

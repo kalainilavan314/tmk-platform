@@ -1,10 +1,10 @@
 import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button } from '@my-people/mobile-ui';
+import { AppText, Button, figmaStyles } from '@my-people/mobile-ui';
 
 import type { VoiceLanguage } from './voiceTypes';
 
@@ -73,6 +73,6 @@ export function ReadAloudButton({ text, language }: { text: string; language: Vo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   box: { gap: spacing[1] },
 });

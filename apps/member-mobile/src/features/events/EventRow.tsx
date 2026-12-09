@@ -1,7 +1,7 @@
 import type { EventSummary } from '@my-people/api-client';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, iconSize, spacing } from '@my-people/design-tokens/mobile';
@@ -14,6 +14,8 @@ import {
   SurfaceCard,
   useLanguage,
   useLocalized,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 /** An event in a list: the whole card opens it (spec §6), with the member's own answer from the API. */
@@ -45,13 +47,13 @@ export function EventRow({ event }: { event: EventSummary }) {
           </AppText>
           {status ? <StatusTag tone={status.tone} label={status.label} /> : null}
         </View>
-        <Ionicons name="chevron-forward" size={iconSize.chevron} color={colors.textMuted} style={styles.chevron} />
+        <Ionicons name="chevron-forward" size={px(iconSize.chevron)} color={colors.textMuted} style={styles.chevron} />
       </View>
     </SurfaceCard>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   row: { flexDirection: 'row', gap: spacing[3] },
   text: { flex: 1, minWidth: 0, gap: 2 },
   chevron: { alignSelf: 'center', flexShrink: 0 },

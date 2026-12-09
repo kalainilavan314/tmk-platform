@@ -1,9 +1,9 @@
 import type { MySupportReferral } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, formatDate, Notice, StatusTag, SurfaceCard, useApiAction, useLanguage } from '@my-people/mobile-ui';
+import { AppText, Button, formatDate, Notice, StatusTag, SurfaceCard, useApiAction, useLanguage, figmaStyles } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
 import { api } from '@/lib/api';
@@ -77,7 +77,7 @@ function Answer({ caseId, referral, onAnswered }: { caseId: string; referral: My
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   entry: { gap: spacing[1] },
   answer: { gap: spacing[2], marginTop: spacing[2] },

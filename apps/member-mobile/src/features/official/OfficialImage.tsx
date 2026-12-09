@@ -1,9 +1,9 @@
 import type { OfficialRevision } from '@my-people/api-client';
-import { StyleSheet } from 'react-native';
+import {  } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, radius } from '@my-people/design-tokens/mobile';
-import { AuthorizedImage } from '@my-people/mobile-ui';
+import { AuthorizedImage, figmaStyles } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 
@@ -27,6 +27,6 @@ export function OfficialImage({ revision }: { revision: OfficialRevision }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   image: { width: '100%', borderRadius: radius.card, backgroundColor: colors.surfaceVariant },
 });

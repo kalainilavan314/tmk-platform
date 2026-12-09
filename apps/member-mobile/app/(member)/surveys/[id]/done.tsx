@@ -1,12 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { SurveyDetail } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, formatDayMonth, formatSentAt, Notice, useApiQuery, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { Button, formatDayMonth, formatSentAt, Notice, useApiQuery, useLanguage, useLocalized, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { Label, PlainButton } from '@/features/identity/parts';
@@ -56,7 +56,7 @@ function Done({ survey }: { survey: SurveyDetail }) {
     <>
       <View style={styles.top}>
         <View style={styles.mark} accessible={false}>
-          <Ionicons name="checkmark" size={44} color={identityColors.black} />
+          <Ionicons name="checkmark" size={px(44)} color={identityColors.black} />
         </View>
         <Label size={30} weight={700} color={identityColors.black} align="center" header>
           {t('m.surveys.thankYou')}
@@ -105,7 +105,7 @@ function Done({ survey }: { survey: SurveyDetail }) {
 
 const DOT = 22;
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.page },
   content: { flexGrow: 1, paddingTop: 123, paddingBottom: 24, paddingHorizontal: 29 },
   column: { width: '100%', maxWidth: 382, alignSelf: 'center', gap: 17 },

@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
-import { Button, useApiQuery } from '@my-people/mobile-ui';
+import { Button, useApiQuery, figmaStyles } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { CARD_HEIGHT, CARD_WIDTH, MemberIdCard } from '@/features/membership/card/MemberIdCard';
@@ -48,7 +48,7 @@ export default function FullCardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.text },
   close: { padding: spacing[4], alignItems: 'flex-start' },
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'visible' },

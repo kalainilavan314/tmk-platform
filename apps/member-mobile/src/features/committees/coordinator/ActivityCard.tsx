@@ -1,9 +1,9 @@
 import type { CommitteeActivity } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, radius, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDate, SurfaceCard, useLanguage } from '@my-people/mobile-ui';
+import { AppText, formatDate, SurfaceCard, useLanguage, figmaStyles } from '@my-people/mobile-ui';
 
 const STATS = [
   'members',
@@ -79,7 +79,7 @@ export function ActivityCard({ report }: { report: CommitteeActivity }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
   stat: {

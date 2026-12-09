@@ -3,6 +3,7 @@ import { colors } from '@my-people/design-tokens/mobile';
 
 import { WebBackButton } from '../components/WebBackButton';
 import { fontFamilyFor, tamilSize, type TypographyScale } from '../fonts';
+import { fontPx, px } from './figmaScale';
 
 /**
  * Header styling for the stacks, as in the Figma design: a white bar, the title 22 px bold on the left
@@ -15,10 +16,10 @@ export function headerOptions(language: string, _scale: TypographyScale = 'defau
     headerTintColor: colors.text,
     headerTitleAlign: 'left' as const,
     // A long title (common in Tamil) is cut with an ellipsis; this keeps a gap between it and the back arrow.
-    headerTitleContainerStyle: { paddingHorizontal: 8 },
+    headerTitleContainerStyle: { paddingHorizontal: px(8) },
     headerTitleStyle: {
       fontFamily: fontFamilyFor(language, 700),
-      fontSize: language === 'ta' ? tamilSize(22) : 22,
+      fontSize: fontPx(language === 'ta' ? tamilSize(22) : 22),
       color: colors.text,
     },
     headerBackButtonDisplayMode: 'minimal' as const,

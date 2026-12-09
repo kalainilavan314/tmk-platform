@@ -3,7 +3,7 @@ import type { FundConfig, Place } from '@my-people/api-client';
 import * as Crypto from 'expo-crypto';
 import { type Href, router } from 'expo-router';
 import { useRef, useState, type ReactNode } from 'react';
-import { Clipboard, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Clipboard, Image, Pressable, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
@@ -19,6 +19,8 @@ import {
   useApiQuery,
   useLanguage,
   useMember,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -245,7 +247,7 @@ function FundForm({ config, onBack, history }: { config: FundConfig; onBack: () 
         accessibilityLabel={slip ? t('m.fund.changeSlip') : t('m.fund.uploadSlip')}
         style={({ pressed }) => [styles.upload, pressed && styles.pressed]}>
         {slip ? <Image source={{ uri: slip.previewUri }} style={styles.slip} resizeMode="contain" accessible={false} /> : null}
-        <Ionicons name="camera-outline" size={22} color={identityColors.dropZoneEdge} />
+        <Ionicons name="camera-outline" size={px(22)} color={identityColors.dropZoneEdge} />
         <Label size={13} weight={700} color={identityColors.dropZoneEdge} align="center">
           {slip ? t('m.fund.changeSlip') : t('m.fund.uploadSlip')}
         </Label>
@@ -300,7 +302,7 @@ function DistrictChoice({ value, onChange }: { value: string | null; onChange: (
         <Label size={13} weight={500} color={chosen ? identityColors.black : colors.textMuted} style={styles.flex}>
           {chosen ? name(chosen) : t('m.fund.chooseDistrict')}
         </Label>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={identityColors.black} />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={px(20)} color={identityColors.black} />
       </Pressable>
       {open ? (
         <ScrollView style={styles.options} nestedScrollEnabled>
@@ -325,7 +327,7 @@ function DistrictChoice({ value, onChange }: { value: string | null; onChange: (
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1 },
   pressed: { opacity: 0.8 },
   history: { height: 41, minWidth: 78, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: identityColors.cardEdgeStrong, alignItems: 'center', justifyContent: 'center' },

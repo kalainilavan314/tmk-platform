@@ -1,8 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Screen, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
+import { AppText, Screen, useApiQuery, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { ConsultationNotice } from '@/features/budgeting/ConsultationNotice';
@@ -65,4 +65,4 @@ export default function BudgetingScreen() {
   );
 }
 
-const styles = StyleSheet.create({ list: { gap: spacing[3] } });
+const styles = figmaStyles({ list: { gap: spacing[3] } });

@@ -1,12 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { HomeView } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, control, iconSize, spacing } from '@my-people/design-tokens/mobile';
 
-import { AppText } from '@my-people/mobile-ui';
+import { AppText, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { FEATURE_ICONS, FEATURE_ROUTES } from './features';
 
@@ -37,7 +37,7 @@ export function FeatureRow({ feature, divided = false }: { feature: Feature; div
       style={({ pressed }) => [styles.row, divided && styles.divided, pressed && styles.pressed]}>
       <Ionicons
         name={feature.available ? (FEATURE_ICONS[feature.key] ?? 'ellipse-outline') : 'lock-closed-outline'}
-        size={iconSize.row}
+        size={px(iconSize.row)}
         color={opens ? colors.textSecondary : colors.textMuted}
       />
       <View style={styles.copy}>
@@ -50,12 +50,12 @@ export function FeatureRow({ feature, divided = false }: { feature: Feature; div
           </AppText>
         ) : null}
       </View>
-      {opens ? <Ionicons name="chevron-forward" size={iconSize.chevron} color={colors.textMuted} /> : null}
+      {opens ? <Ionicons name="chevron-forward" size={px(iconSize.chevron)} color={colors.textMuted} /> : null}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   row: { minHeight: control.touchMin + spacing[3], flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3] },
   divided: { borderTopWidth: 1, borderTopColor: colors.divider },
   pressed: { backgroundColor: colors.surfaceVariant },

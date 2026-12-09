@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { AssistantCitation } from '@my-people/api-client';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, useLocalized } from '@my-people/mobile-ui';
+import { AppText, Button, useLocalized, figmaStyles, px } from '@my-people/mobile-ui';
 
 /**
  * Official text quoted word for word from an approved source, kept apart from the AI explanation and
@@ -23,7 +23,7 @@ export function Citations({ citations }: { citations: AssistantCitation[] }) {
       {quotes.map(({ key, quote, citation }) => (
         <View key={key} style={styles.official}>
           <View style={styles.officialHead}>
-            <Ionicons name="document-text-outline" size={iconSize.chevron} color={colors.primary} style={styles.noShrink} />
+            <Ionicons name="document-text-outline" size={px(iconSize.chevron)} color={colors.primary} style={styles.noShrink} />
             <AppText step="label" tone="primary" style={styles.flex}>
               {t('m.assistant.officialText')}
             </AppText>
@@ -63,7 +63,7 @@ export function Citations({ citations }: { citations: AssistantCitation[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   box: { gap: spacing[3] },
   official: {
     gap: spacing[1],

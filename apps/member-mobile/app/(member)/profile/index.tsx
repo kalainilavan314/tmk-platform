@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ProfileView } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
 import { useState, type ComponentProps, type ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, control, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
@@ -16,6 +16,8 @@ import {
   useApiQuery,
   useReloadOnFocus,
   useSession,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -112,7 +114,7 @@ export default function ProfileScreen() {
         accessibilityRole="button"
         accessibilityLabel={t('m.common.signOut')}
         style={({ pressed }) => [styles.signOut, pressed && styles.pressed]}>
-        <Ionicons name="log-out-outline" size={iconSize.header} color={colors.primary} />
+        <Ionicons name="log-out-outline" size={px(iconSize.header)} color={colors.primary} />
         <AppText step="section" tone="primary" style={styles.signOutLabel}>
           {t('m.common.signOut')}
         </AppText>
@@ -216,7 +218,7 @@ function ProfileCard({ icon, label, href }: { icon: IconName; label: string; hre
         numberOfLines={stackCards ? undefined : 2}>
         {label}
       </AppText>
-      <Ionicons name="chevron-forward" size={iconSize.chevron} color={colors.controlBorder} style={styles.chevron} />
+      <Ionicons name="chevron-forward" size={px(iconSize.chevron)} color={colors.controlBorder} style={styles.chevron} />
     </Pressable>
   );
 }
@@ -232,12 +234,12 @@ function ProfileRow({ icon, label, href, first = false }: { icon: IconName; labe
       <AppText step="label" style={styles.rowLabel}>
         {label}
       </AppText>
-      <Ionicons name="chevron-forward" size={iconSize.chevron} color={colors.controlBorder} style={styles.chevron} />
+      <Ionicons name="chevron-forward" size={px(iconSize.chevron)} color={colors.controlBorder} style={styles.chevron} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   hero: { alignItems: 'center', gap: spacing[2] },
   // The arch keeps the picture's own shape; it never grows past a comfortable size on wide screens.
   cover: { width: '100%', maxWidth: 460, aspectRatio: COVER_RATIO },

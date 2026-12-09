@@ -1,6 +1,6 @@
 import type { Appointment } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -12,6 +12,7 @@ import {
   SurfaceCard,
   useLanguage,
   useLocalized,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { STATE_TONES } from './labels';
@@ -55,7 +56,7 @@ export function AppointmentCard({ appointment }: { appointment: Appointment }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] },
   badge: { flexShrink: 0 },
   text: { flex: 1, minWidth: 0, gap: 2 },

@@ -1,9 +1,9 @@
-import { Platform, StyleSheet, Switch, View } from 'react-native';
+import { Platform, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
 
-import { AppText, ChipRow, Screen, SurfaceCard, type TextSize, useDisplayPreferences } from '@my-people/mobile-ui';
+import { AppText, ChipRow, Screen, SurfaceCard, type TextSize, useDisplayPreferences, figmaStyles } from '@my-people/mobile-ui';
 
 /** react-native-web's extra prop for the switched-on thumb; native platforms use thumbColor. */
 const WEB_THUMB = Platform.OS === 'web' ? { activeThumbColor: colors.card } : {};
@@ -76,7 +76,7 @@ export default function AccessibilityScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: 56 },
   flex: { flex: 1, gap: 2 },
 });

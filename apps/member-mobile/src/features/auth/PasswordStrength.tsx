@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { fontFamilyFor, useLanguage } from '@my-people/mobile-ui';
+import { fontFamilyFor, useLanguage, figmaStyles, px } from '@my-people/mobile-ui';
 
 /** The API's minimum (registration/rules.py); Figma's "8+" is the app's 10. */
 export const PASSWORD_MIN = 10;
@@ -57,7 +57,7 @@ export function PasswordStrength({ password }: { password: string }) {
               style={[styles.chip, done ? styles.chipDone : styles.chipOpen]}
               accessible
               accessibilityLabel={`${chip.label}: ${done ? t('m.register.ruleMet') : t('m.register.ruleNotMet')}`}>
-              {done ? <Ionicons name="checkmark" size={13} color={colors.successText} /> : null}
+              {done ? <Ionicons name="checkmark" size={px(13)} color={colors.successText} /> : null}
               <Text style={[styles.chipText, done && styles.chipTextDone, { fontFamily: fontFamilyFor(language, 500) }]}>
                 {chip.label}
               </Text>
@@ -69,7 +69,7 @@ export function PasswordStrength({ password }: { password: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   group: { gap: 16 },
   bars: { flexDirection: 'row', gap: 9 },
   bar: { flex: 1, height: 6, borderRadius: 20, backgroundColor: colors.border },

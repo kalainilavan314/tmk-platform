@@ -1,11 +1,11 @@
 import type { ProposalDetail } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
-import { confirmAction, Notice, Screen, useApiQuery, useMember } from '@my-people/mobile-ui';
+import { confirmAction, Notice, Screen, useApiQuery, useMember, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import {
@@ -142,4 +142,4 @@ function RevisionForm({ proposal }: { proposal: ProposalDetail }) {
   );
 }
 
-const styles = StyleSheet.create({ loading: { paddingVertical: spacing[8], alignItems: 'center' } });
+const styles = figmaStyles({ loading: { paddingVertical: spacing[8], alignItems: 'center' } });

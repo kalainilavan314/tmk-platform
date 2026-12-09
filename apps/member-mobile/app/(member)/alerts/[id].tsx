@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -14,6 +14,7 @@ import {
   useApiQuery,
   useLanguage,
   useLocalized,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
@@ -95,7 +96,7 @@ export default function AlertScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   body: { gap: spacing[3] },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
   card: { gap: spacing[2] },

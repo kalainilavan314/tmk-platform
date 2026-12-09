@@ -1,9 +1,9 @@
 import type { AssistantMessage } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, radius, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Notice } from '@my-people/mobile-ui';
+import { AppText, Notice, figmaStyles } from '@my-people/mobile-ui';
 
 /** The member's question as it was kept: with ID numbers, phone numbers and references removed (FR-AIA-009). */
 export function QuestionBubble({ message }: { message: AssistantMessage }) {
@@ -22,7 +22,7 @@ export function QuestionBubble({ message }: { message: AssistantMessage }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   wrap: { gap: spacing[2] },
   bubble: {
     alignSelf: 'flex-end',

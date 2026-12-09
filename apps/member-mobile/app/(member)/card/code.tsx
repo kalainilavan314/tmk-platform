@@ -1,12 +1,12 @@
 import * as Brightness from 'expo-brightness';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AppState, Platform, SafeAreaView, StyleSheet, View } from 'react-native';
+import { AppState, Platform, SafeAreaView, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
 import { colors, radius, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, QrCode, useRotatingCode } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, QrCode, useRotatingCode, figmaStyles, px } from '@my-people/mobile-ui';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
@@ -85,7 +85,7 @@ export default function CardCodeScreen() {
             : <AppText step="body">{t('m.events.passRefreshing')}</AppText>}
         </View>
         <View accessible accessibilityRole="timer" accessibilityLabel={t('m.card.codeSeconds', { seconds })} style={styles.timer}>
-          <Svg width={88} height={88} style={styles.ring}>
+          <Svg width={px(88)} height={px(88)} viewBox="0 0 88 88" style={styles.ring}>
             <Circle cx={44} cy={44} r={RADIUS} stroke={colors.inputBorder} strokeWidth={5} fill="none" />
             <Circle cx={44} cy={44} r={RADIUS} stroke={colors.onPhoto} strokeWidth={5} fill="none"
               strokeDasharray={CIRCUMFERENCE} strokeDashoffset={CIRCUMFERENCE * (1 - remaining)}
@@ -101,7 +101,7 @@ export default function CardCodeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.primaryDark, padding: spacing.gutter, gap: spacing[4] },
   content: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing[4] },
   qr: { backgroundColor: colors.card, padding: spacing[3], borderRadius: radius.card },

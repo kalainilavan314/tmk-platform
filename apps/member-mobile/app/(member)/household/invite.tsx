@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Share, StyleSheet, View } from 'react-native';
+import { Share, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -14,6 +14,7 @@ import {
   TextField,
   useApiAction,
   useApiQuery,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { API_URL, api } from '@/lib/api';
@@ -139,7 +140,7 @@ function ShareInvitationCard({ householdName }: { householdName: string | null }
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
   desc: { color: colors.textSecondary },
   form: { gap: spacing[4], marginTop: spacing[2] },

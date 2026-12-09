@@ -1,6 +1,6 @@
 import type { Certificate, CertificateKind, MyCertificates } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -16,6 +16,7 @@ import {
   useLanguage,
   useLocalized,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -165,7 +166,7 @@ function CertificatesBody({ data }: { data: MyCertificates }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   event: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: spacing[2], flexWrap: 'wrap' },
   divided: { borderTopWidth: 1, borderTopColor: colors.divider },
   flex: { flex: 1, minWidth: 160 },

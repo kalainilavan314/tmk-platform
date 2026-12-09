@@ -17,6 +17,8 @@ import { AnekTamil_800ExtraBold } from '@expo-google-fonts/anek-tamil/800ExtraBo
 import { JetBrainsMono_400Regular } from '@expo-google-fonts/jetbrains-mono/400Regular';
 import { comfortableTypeScale, lineHeightRatio, typeScale, type FontWeight } from '@my-people/design-tokens/mobile';
 
+import { textPx } from './lib/figmaScale';
+
 export const appFonts = {
   AnekLatin_300Light,
   AnekLatin_400Regular,
@@ -96,11 +98,9 @@ export function textStyle(language: string, step: keyof typeof typeScale, typogr
   // above a 1.45 line-height baseline, and Tamil gets its larger script-specific leading.
   const accessibleLineHeight = Math.ceil(size * 1.45);
   const tamilLineHeight = Math.ceil(size * lineHeightRatio.tamil);
-  return {
-    fontFamily: fontFamilyFor(language, weight),
-    fontSize: size,
-    lineHeight: tamil
-      ? Math.max(Math.ceil(lineHeight * TAMIL_SIZE_RATIO), accessibleLineHeight, tamilLineHeight)
-      : Math.max(lineHeight, accessibleLineHeight),
-  };
+  const figmaLineHeight = tamil
+    ? Math.max(Math.ceil(lineHeight * TAMIL_SIZE_RATIO), accessibleLineHeight, tamilLineHeight)
+    : Math.max(lineHeight, accessibleLineHeight);
+  // The type scale is in Figma's 440 px frame; textPx fits it to this screen (figmaScale.ts).
+  return { fontFamily: fontFamilyFor(language, weight), ...textPx(size, figmaLineHeight) };
 }

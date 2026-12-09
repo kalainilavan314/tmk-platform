@@ -1,7 +1,7 @@
 import type { SafetyHome } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -17,6 +17,7 @@ import {
   useLanguage,
   useMember,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -225,7 +226,7 @@ function SafetyBody({ data, areaKey, offline }: { data: SafetyHome; areaKey: str
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   body: { gap: spacing[3] },
   card: { gap: spacing[3] },
 });

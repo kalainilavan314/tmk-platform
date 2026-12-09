@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { HomeView } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
 import { Fragment, type ComponentProps } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
@@ -11,6 +11,7 @@ import { Card, Divider, Label } from '@/features/identity/parts';
 import { useFeatureEnabled } from '@/lib/useFeatureEnabled';
 
 import { SectionTitle } from './SectionTitle';
+import { figmaStyles, px } from '@my-people/mobile-ui';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type Stage = { stage: number | null; key: string; tone: 'amber' | 'green'; href: Href };
@@ -57,7 +58,7 @@ function ReviewStatusCard({ home }: { home: HomeView }) {
     <View style={styles.status}>
       <View style={styles.statusTop}>
         <View style={[styles.pill, { backgroundColor: status.tone === 'green' ? colors.successBackground : homeColors.nextTile }]}>
-          <Ionicons name={pillIcon} size={15} color={pillColor} accessible={false} />
+          <Ionicons name={pillIcon} size={px(15)} color={pillColor} accessible={false} />
           <Label size={13} weight={700} color={pillColor}>
             {t(`m.home.status_${status.key}`)}
           </Label>
@@ -106,7 +107,7 @@ function LockedList({ home }: { home: HomeView }) {
             {index > 0 ? <Divider /> : null}
             <View style={styles.lockedRow} accessible accessibilityLabel={`${t(`m.home.locked_${item.key}`)}. ${t(`m.home.lockedWhy_${item.key}`)}. ${t('m.home.locked')}`}>
               <View style={styles.lockedTile}>
-                <Ionicons name="checkmark" size={20} color={colors.successText} />
+                <Ionicons name="checkmark" size={px(20)} color={colors.successText} />
               </View>
               <View style={styles.text}>
                 <Label size={15} weight={700}>
@@ -116,7 +117,7 @@ function LockedList({ home }: { home: HomeView }) {
                   {t(`m.home.lockedWhy_${item.key}`)}
                 </Label>
               </View>
-              <Ionicons name="lock-closed-outline" size={18} color={colors.textSecondary} />
+              <Ionicons name="lock-closed-outline" size={px(18)} color={colors.textSecondary} />
             </View>
           </Fragment>
         ))}
@@ -146,7 +147,7 @@ function OpenNow() {
             accessibilityRole="button"
             style={({ pressed }) => [styles.openTile, pressed && styles.pressed]}>
             <View style={[styles.lockedTile, { backgroundColor: tile.background }]} accessible={false}>
-              <Ionicons name={tile.icon} size={20} color={tile.color} />
+              <Ionicons name={tile.icon} size={px(20)} color={tile.color} />
             </View>
             <Label size={15} weight={700}>
               {t(`m.home.open_${tile.key}`)}
@@ -158,7 +159,7 @@ function OpenNow() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   status: { gap: 9, padding: 18, borderRadius: 15, borderWidth: 1, borderColor: homeColors.nextEdge, backgroundColor: homeColors.nextPanel },
   statusTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 25, paddingLeft: 7, paddingRight: 10, borderRadius: 20 },

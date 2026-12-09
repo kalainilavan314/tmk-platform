@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { SecurityAlert, SecurityAlertAnswer } from '@my-people/api-client';
@@ -20,6 +20,8 @@ import {
   useApiQuery,
   useLanguage,
   useSession,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -95,7 +97,7 @@ export default function SecurityScreen() {
                     <View style={styles.deviceIcon}>
                       <Ionicons
                         name="phone-portrait-outline"
-                        size={iconSize.action}
+                        size={px(iconSize.action)}
                         color={colors.primary}
                         accessibilityElementsHidden
                         importantForAccessibility="no"
@@ -178,7 +180,7 @@ function SecurityAlerts({ alerts, busy, onAnswer }: AlertsProps) {
             <View style={styles.alertIcon}>
               <Ionicons
                 name="shield-checkmark-outline"
-                size={iconSize.action}
+                size={px(iconSize.action)}
                 color={colors.primary}
                 accessibilityElementsHidden
                 importantForAccessibility="no"
@@ -217,7 +219,7 @@ function SecurityAlerts({ alerts, busy, onAnswer }: AlertsProps) {
         <SurfaceCard key={alert.id}>
           <View style={styles.alertHeader}>
             <View style={styles.alertIcon}>
-              <Ionicons name="shield-checkmark-outline" size={iconSize.action} color={colors.primary} />
+              <Ionicons name="shield-checkmark-outline" size={px(iconSize.action)} color={colors.primary} />
             </View>
             <View style={styles.flex}>
               <AlertSummary alert={alert} />
@@ -286,7 +288,7 @@ function PasswordChange() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   sectionTitle: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
   alertCard: { position: 'relative', overflow: 'hidden' },
   alertHeader: { zIndex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] },

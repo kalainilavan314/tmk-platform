@@ -1,11 +1,11 @@
 import type { ElementRef, Ref } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 // The certificate is an official party document, like the membership card: it keeps the party's
 // red and gold from the root tokens rather than the app's sage.
 import { colors as party } from '@my-people/design-tokens';
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, QrCode } from '@my-people/mobile-ui';
+import { AppText, QrCode, figmaStyles } from '@my-people/mobile-ui';
 
 import type { CertificateText } from './certificateText';
 
@@ -112,7 +112,7 @@ export function CertificateDocument({ text, width, qrLabel, pageRef }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { backgroundColor: party.page, padding: spacing[3], alignSelf: 'center' },
   frame: {
     flex: 1,

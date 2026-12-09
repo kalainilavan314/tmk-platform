@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colors, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
 
 import { AppText } from './AppText';
+import { figmaStyles, px } from '../lib/figmaScale';
 
 export type Tone = 'verified' | 'pending' | 'neutral' | 'error';
 
@@ -19,7 +20,7 @@ export function StatusTag({ label, tone }: { label: string; tone: Tone }) {
   const style = TONES[tone];
   return (
     <View accessible accessibilityRole="text" accessibilityLabel={label} style={[styles.tag, { backgroundColor: style.background }]}>
-      <Ionicons name={style.icon} size={iconSize.status} color={style.color} accessibilityElementsHidden importantForAccessibility="no" />
+      <Ionicons name={style.icon} size={px(iconSize.status)} color={style.color} accessibilityElementsHidden importantForAccessibility="no" />
       <AppText step="secondary" tone={style.text}>
         {label}
       </AppText>
@@ -27,7 +28,7 @@ export function StatusTag({ label, tone }: { label: string; tone: Tone }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   tag: {
     flexDirection: 'row',
     alignItems: 'center',

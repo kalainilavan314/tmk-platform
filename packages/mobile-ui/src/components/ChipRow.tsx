@@ -1,8 +1,9 @@
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, ScrollView } from 'react-native';
 
 import { colors, control, radius, spacing } from '@my-people/design-tokens/mobile';
 
 import { AppText } from './AppText';
+import { figmaStyles } from '../lib/figmaScale';
 
 type Option<K extends string> = { key: K; label: string };
 
@@ -42,7 +43,7 @@ export function ChipRow<K extends string>({ options, selected, onSelect, label }
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   row: { gap: spacing[2] },
   chip: {
     minHeight: control.touchMin,

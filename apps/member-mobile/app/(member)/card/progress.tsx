@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDate, Screen, SurfaceCard, useApiQuery, useLanguage, useMember } from '@my-people/mobile-ui';
+import { AppText, formatDate, Screen, SurfaceCard, useApiQuery, useLanguage, useMember, figmaStyles } from '@my-people/mobile-ui';
 import type { ActivityKind } from '@my-people/api-client';
 import { QueryView } from '@/components/QueryView';
 import { api } from '@/lib/api';
@@ -49,7 +49,7 @@ export default function CardProgressScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   item: { gap: spacing[1], paddingVertical: spacing[3] },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
 });

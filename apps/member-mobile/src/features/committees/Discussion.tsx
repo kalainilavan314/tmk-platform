@@ -1,7 +1,7 @@
 import type { CommitteeItem } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -16,6 +16,7 @@ import {
   TextField,
   useApiAction,
   useLanguage,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
@@ -148,7 +149,7 @@ export function Discussion({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   list: { gap: spacing[3] },
   card: { gap: spacing[2] },
   rows: { paddingVertical: 0 },

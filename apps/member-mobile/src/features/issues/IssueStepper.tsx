@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { IssueStatus, IssueStep } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { formatDayMonth, useLanguage } from '@my-people/mobile-ui';
+import { formatDayMonth, useLanguage, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { Label } from '@/features/identity/parts';
 
@@ -93,7 +93,7 @@ function Dot({ state }: { state: State }) {
   if (state === 'done' || state === 'stopped') {
     return (
       <View style={[styles.dot, state === 'done' ? styles.dotDone : styles.dotStopped]}>
-        <Ionicons name={state === 'done' ? 'checkmark' : 'close'} size={15} color={colors.onPrimary} />
+        <Ionicons name={state === 'done' ? 'checkmark' : 'close'} size={px(15)} color={colors.onPrimary} />
       </View>
     );
   }
@@ -102,7 +102,7 @@ function Dot({ state }: { state: State }) {
 
 const DOT = 24;
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { padding: 10, borderRadius: 15, backgroundColor: colors.card },
   row: { flexDirection: 'row', gap: 9 },
   rail: { width: 25, alignItems: 'center' },

@@ -1,10 +1,10 @@
 import type { GuideEntrySummary } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDate, IconTile, SurfaceCard, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { AppText, formatDate, IconTile, SurfaceCard, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { CATEGORY_ICONS } from './labels';
 
@@ -46,7 +46,7 @@ export function GuideEntryCard({ entry }: { entry: GuideEntrySummary }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] },
   text: { flex: 1, minWidth: 0, gap: 2 },
 });

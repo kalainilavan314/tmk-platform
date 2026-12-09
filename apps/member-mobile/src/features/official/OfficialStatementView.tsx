@@ -1,9 +1,9 @@
 import type { OfficialStatementFile } from '@my-people/api-client';
-import { Share, StyleSheet, View } from 'react-native';
+import { Share, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, formatDate, formatDateTime, Notice, SurfaceCard, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { AppText, Button, formatDate, formatDateTime, Notice, SurfaceCard, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
 
@@ -80,7 +80,7 @@ export function OfficialStatementView({ statement }: { statement: OfficialStatem
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   header: { gap: spacing[2] },
   card: { gap: spacing[3] },
 });

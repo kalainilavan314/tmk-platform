@@ -1,7 +1,7 @@
 import type { AppointmentContactPreference, AppointmentNeed, AppointmentSlot, RepresentativeDetail } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -20,6 +20,7 @@ import {
   useApiQuery,
   useLanguage,
   useLocalized,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
@@ -223,7 +224,7 @@ function BookingForm({ representative, slot }: { representative: RepresentativeD
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   body: { gap: spacing[4] },
   card: { gap: spacing[3] },
 });

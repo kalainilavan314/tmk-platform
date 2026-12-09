@@ -1,10 +1,10 @@
 import type { OfficialStatement } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDate, SurfaceCard, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { AppText, formatDate, SurfaceCard, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { OfficialStatusTag } from './OfficialStatusTag';
 
@@ -44,7 +44,7 @@ export function OfficialStatementCard({ statement }: { statement: OfficialStatem
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
 });

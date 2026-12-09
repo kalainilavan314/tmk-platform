@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Modal, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, control, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
@@ -10,6 +10,7 @@ import { stringsFor } from '../strings';
 
 import { AppText } from './AppText';
 import { TextField } from './TextField';
+import { figmaStyles, px } from '../lib/figmaScale';
 
 export type SelectOption = { value: string; label: string };
 
@@ -55,7 +56,7 @@ export function SelectField({ label, value, options, onChange, placeholder, disa
         <AppText step="body" style={styles.value}>
           {chosen?.label ?? placeholder}
         </AppText>
-        <Ionicons name="chevron-down" size={20} color={colors.text} />
+        <Ionicons name="chevron-down" size={px(20)} color={colors.text} />
       </Pressable>
       {error ? (
         <AppText step="secondary" tone="error" accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -75,7 +76,7 @@ export function SelectField({ label, value, options, onChange, placeholder, disa
               accessibilityLabel={text.close}
               hitSlop={8}
               style={styles.close}>
-              <Ionicons name="close" size={iconSize.action} color={colors.text} />
+              <Ionicons name="close" size={px(iconSize.action)} color={colors.text} />
             </Pressable>
           </View>
           {options.length > 8 ? (
@@ -100,7 +101,7 @@ export function SelectField({ label, value, options, onChange, placeholder, disa
                 <AppText step="body" style={styles.value}>
                   {item.label}
                 </AppText>
-                {item.value === value ? <Ionicons name="checkmark" size={iconSize.row} color={colors.primary} /> : null}
+                {item.value === value ? <Ionicons name="checkmark" size={px(iconSize.row)} color={colors.primary} /> : null}
               </Pressable>
             )}
           />
@@ -110,7 +111,7 @@ export function SelectField({ label, value, options, onChange, placeholder, disa
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   field: { gap: 8 },
   box: {
     minHeight: control.input,

@@ -1,6 +1,6 @@
 import type { Idea, IdeaAppeal } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -14,6 +14,7 @@ import {
   useApiAction,
   useLanguage,
   type Tone,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
@@ -103,7 +104,7 @@ function AppealForm({ ideaId, onChanged }: { ideaId: string; onChanged: () => vo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   section: { gap: spacing[2] },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
 });

@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, homeColors } from '@my-people/design-tokens/mobile';
-import { useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
+import { useApiQuery, useReloadOnFocus, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { ZigzagEdge } from '@/components/ZigzagEdge';
 import { Label } from '@/features/identity/parts';
@@ -55,7 +55,7 @@ export function HomeHero({ name, line, search = false }: Props) {
                 accessibilityRole="button"
                 accessibilityLabel={t('m.search.title')}
                 style={({ pressed }) => [styles.button, styles.searchButton, pressed && styles.pressed]}>
-                <Ionicons name="search" size={24} color={colors.onPrimary} accessible={false} />
+                <Ionicons name="search" size={px(24)} color={colors.onPrimary} accessible={false} />
               </Pressable>
             ) : null}
             <Pressable
@@ -63,7 +63,7 @@ export function HomeHero({ name, line, search = false }: Props) {
               accessibilityRole="button"
               accessibilityLabel={unread > 0 ? t('m.home.unread', { count: unread }) : t('m.home.notifications')}
               style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-              <Ionicons name="notifications-outline" size={19} color={colors.onPrimary} accessible={false} />
+              <Ionicons name="notifications-outline" size={px(19)} color={colors.onPrimary} accessible={false} />
               {unread > 0 ? <View style={styles.dot} /> : null}
             </Pressable>
           </View>
@@ -79,7 +79,7 @@ export function HomeHero({ name, line, search = false }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1, minWidth: 0 },
   // Figma: 42 under the emblem row on H02, 35 under H01's status line.
   hero: { backgroundColor: colors.primary, paddingHorizontal: 31, paddingTop: 22, paddingBottom: 42 },

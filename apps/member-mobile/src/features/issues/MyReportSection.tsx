@@ -1,9 +1,9 @@
 import type { IssueDetail, MyIssueReport } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { formatDate, formatSentAt, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { formatDate, formatSentAt, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { Label } from '@/features/identity/parts';
 
@@ -120,7 +120,7 @@ function TeamMessage({ body }: { body: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1 },
   receipt: {
     minHeight: 101,

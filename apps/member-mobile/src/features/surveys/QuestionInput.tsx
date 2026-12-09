@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { SurveyAnswerValue, SurveyQuestion } from '@my-people/api-client';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, control, iconSize, identityColors, radius, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Checkbox, TextField, useLocalized } from '@my-people/mobile-ui';
+import { AppText, Checkbox, TextField, useLocalized, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { Label } from '@/features/identity/parts';
 
@@ -88,7 +88,7 @@ export function QuestionInput({ question, value, onChange, label }: Props) {
                 accessibilityState={{ checked }}
                 aria-checked={checked}
                 style={[styles.scaleStep, checked ? styles.scaleChosen : styles.scaleIdle]}>
-                {checked ? <Ionicons accessible={false} name="checkmark" size={iconSize.status} color={colors.onBrandAccent} /> : null}
+                {checked ? <Ionicons accessible={false} name="checkmark" size={px(iconSize.status)} color={colors.onBrandAccent} /> : null}
                 <AppText step="card" tone={checked ? 'brandAccent' : 'default'}>
                   {String(number)}
                 </AppText>
@@ -142,7 +142,7 @@ function Radio({ label, checked, onPress }: { label: string; checked: boolean; o
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   group: { gap: spacing[1] },
   // Figma 67:3187: 68 px cards, 16 apart; the ring 19 in, the words 15 after it.
   options: { gap: 16 },

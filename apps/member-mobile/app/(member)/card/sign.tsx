@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, confirmAction, useApiAction, useApiQuery } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, confirmAction, useApiAction, useApiQuery, figmaStyles } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { SignaturePad, countPoints, type Stroke } from '@/features/membership/card/SignaturePad';
@@ -82,7 +82,7 @@ function SignForm({ saved }: { saved: Stroke[] | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.page },
   content: { padding: spacing.gutter, gap: spacing[4], width: '100%', maxWidth: 640, alignSelf: 'center' },
   actions: { gap: spacing[3] },

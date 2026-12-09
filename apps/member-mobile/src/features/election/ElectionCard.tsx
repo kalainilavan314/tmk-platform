@@ -1,5 +1,5 @@
 import type { ElectionBanner, ElectionNotice } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -13,6 +13,7 @@ import {
   SurfaceCard,
   useLanguage,
   useLocalized,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
@@ -101,7 +102,7 @@ function NoticeItem({ notice, first }: { notice: ElectionNotice; first: boolean 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   election: { gap: spacing[3] },
   card: { gap: spacing[3] },
   notice: { gap: spacing[2], paddingTop: spacing[3] },

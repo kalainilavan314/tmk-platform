@@ -2,11 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { CourseCard as Course } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
-import { Notice, useApiAction, useApiQuery, useLocalized, useMember, useReloadOnFocus } from '@my-people/mobile-ui';
+import { Notice, useApiAction, useApiQuery, useLocalized, useMember, useReloadOnFocus, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { PanelTabs } from '@/components/PanelTabs';
@@ -76,7 +76,7 @@ export default function LearningScreen() {
                 </View>
               )}
               <View style={styles.offline}>
-                <Ionicons name="download-outline" size={13} color={colors.textMuted} />
+                <Ionicons name="download-outline" size={px(13)} color={colors.textMuted} />
                 <Label size={13} color={colors.textMuted} style={styles.flex}>
                   {t('m.learning.offlineNote')}
                 </Label>
@@ -139,7 +139,7 @@ function ContinueCard({ course }: { course: Course }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1 },
   pressed: { opacity: 0.85 },
   // Figma 150:1616: the tabs 40 under the bar, the card 14 under the tabs.

@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, radius, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, AuthorizedImage, Button, Notice, Screen, confirmAction, useApiAction, useApiQuery } from '@my-people/mobile-ui';
+import { AppText, AuthorizedImage, Button, Notice, Screen, confirmAction, useApiAction, useApiQuery, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { discardImage, pickImage } from '@/features/identity/pickImage';
@@ -69,7 +69,7 @@ function PhotoForm({ photoVersion }: { photoVersion: string | null }) {
             style={styles.image}
           />
         ) : (
-          <Ionicons name="person" size={96} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no" />
+          <Ionicons name="person" size={px(96)} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no" />
         )}
       </View>
       <AppText step="body" tone="secondary">{t('m.card.photoBody')}</AppText>
@@ -84,7 +84,7 @@ function PhotoForm({ photoVersion }: { photoVersion: string | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   frame: {
     width: 168,
     height: 204,

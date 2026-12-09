@@ -1,10 +1,10 @@
 import type { DisasterAlert } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDateTime, StatusTag, SurfaceCard, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { AppText, formatDateTime, StatusTag, SurfaceCard, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { ALERT_STATE_TONES, SEVERITY_TONES } from './labels';
 
@@ -56,4 +56,4 @@ export function AlertCard({ alert, showState = false }: { alert: DisasterAlert; 
   );
 }
 
-const styles = StyleSheet.create({ tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] } });
+const styles = figmaStyles({ tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] } });

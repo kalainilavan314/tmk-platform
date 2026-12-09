@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import {  } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDate, SurfaceCard, useApiQuery, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { AppText, formatDate, SurfaceCard, useApiQuery, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 
@@ -44,4 +44,4 @@ export function ElectionBanner() {
   );
 }
 
-const styles = StyleSheet.create({ card: { gap: spacing[1] } });
+const styles = figmaStyles({ card: { gap: spacing[1] } });

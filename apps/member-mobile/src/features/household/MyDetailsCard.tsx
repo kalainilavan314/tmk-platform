@@ -1,10 +1,10 @@
 import type { HouseholdMember } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, ChipRow, Notice, SurfaceCard, useApiAction } from '@my-people/mobile-ui';
+import { AppText, Button, ChipRow, Notice, SurfaceCard, useApiAction, figmaStyles } from '@my-people/mobile-ui';
 
 import { AGE_BANDS, OCCUPATIONS, type AgeBand, type Occupation } from '@/features/household/labels';
 import { api } from '@/lib/api';
@@ -75,7 +75,7 @@ export function MyDetailsCard({ me, onSaved }: { me: HouseholdMember; onSaved: (
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
   field: { gap: spacing[1], marginTop: spacing[2] },
 });

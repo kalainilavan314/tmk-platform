@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,6 +8,7 @@ import { colors, homeColors } from '@my-people/design-tokens/mobile';
 
 import { ZigzagEdge } from '@/components/ZigzagEdge';
 import { Label } from '@/features/identity/parts';
+import { figmaStyles, px } from '@my-people/mobile-ui';
 
 /**
  * The red header of the Figma Home section's inner screens (H04 Community and later): the
@@ -26,7 +27,7 @@ export function RedHeader({ title, line, onBack }: { title: string; line?: strin
             accessibilityLabel={t('m.common.back')}
             hitSlop={4}
             style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
-            <Ionicons name="chevron-back" size={22} color={colors.onPrimary} accessible={false} />
+            <Ionicons name="chevron-back" size={px(22)} color={colors.onPrimary} accessible={false} />
           </Pressable>
           <Label size={22} weight={700} color={colors.onPrimary} header style={styles.title}>
             {title}
@@ -43,7 +44,7 @@ export function RedHeader({ title, line, onBack }: { title: string; line?: strin
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   // Figma: the back tile 6 px under the status bar, the line 28 px under it, 22 px above the edge.
   hero: { backgroundColor: colors.primary, paddingHorizontal: 32, paddingTop: 6, paddingBottom: 22 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 13 },

@@ -1,11 +1,11 @@
 import { ApiError, type SurveyDetail } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors, spacing } from '@my-people/design-tokens/mobile';
-import { Button, formatDate, Notice, StatusTag, SurfaceCard, useApiAction, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { Button, formatDate, Notice, StatusTag, SurfaceCard, useApiAction, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
 import { FieldError } from '@/components/FieldError';
@@ -182,7 +182,7 @@ function SurveyIntro({ survey }: { survey: SurveyDetail }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   // Figma 67:3172: Back and Next question side by side, 24 apart.
   pair: { flexDirection: 'row', gap: 24 },

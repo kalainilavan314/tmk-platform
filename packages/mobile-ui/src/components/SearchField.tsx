@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, TextInput, View, type TextInputProps } from 'react-native';
 
 import { colors, control, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
 import { useTextScale } from '../display/DisplayPreferences';
 import { scaledTextStyle } from '../fonts';
 import { useLanguage } from '../hooks/useLanguage';
+import { figmaStyles, px } from '../lib/figmaScale';
 
 type Props = Omit<TextInputProps, 'style' | 'placeholder'> & {
   /** Shown inside the box and given to screen readers as the field's name. */
@@ -17,20 +18,20 @@ export function SearchField({ label, ...input }: Props) {
   const body = scaledTextStyle(language, 'body', useTextScale());
   return (
     <View style={styles.box}>
-      <Ionicons name="search-outline" size={iconSize.row} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no" />
+      <Ionicons name="search-outline" size={px(iconSize.row)} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no" />
       <TextInput
         {...input}
         accessibilityLabel={label}
         placeholder={label}
         placeholderTextColor={colors.textMuted}
         // 16 px or more, so phones do not zoom into the field.
-        style={[body, styles.input, { fontSize: Math.max(16, body.fontSize) }]}
+        style={[body, styles.input, Platform.OS === 'web' ? { fontSize: Math.max(16, body.fontSize) } : null]}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   box: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,10 +1,10 @@
 import type { SurveySummary } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDate, IconTile, StatusTag, SurfaceCard, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { AppText, formatDate, IconTile, StatusTag, SurfaceCard, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 /**
  * One open survey: who it is for, when it closes, and the receipt once answered. "Anonymous" shows
@@ -52,7 +52,7 @@ export function SurveyCard({ survey }: { survey: SurveySummary }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] },
   text: { flex: 1, gap: 2 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },

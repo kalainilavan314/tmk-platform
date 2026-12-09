@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { colors, control, iconSize, spacing } from '@my-people/design-tokens/mobile';
-import { AppText } from '@my-people/mobile-ui';
+import { AppText, figmaStyles, px } from '@my-people/mobile-ui';
 
 /** A heading that opens and closes the long text under it, such as a transcript. */
 export function Collapsible({ title, children }: { title: string; children: ReactNode }) {
@@ -20,14 +20,14 @@ export function Collapsible({ title, children }: { title: string; children: Reac
         <AppText step="card" style={styles.flex}>
           {title}
         </AppText>
-        <Ionicons accessible={false} name={open ? 'chevron-up' : 'chevron-down'} size={iconSize.row} color={colors.textSecondary} />
+        <Ionicons accessible={false} name={open ? 'chevron-up' : 'chevron-down'} size={px(iconSize.row)} color={colors.textSecondary} />
       </Pressable>
       {open ? children : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   box: { gap: spacing[2] },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], minHeight: control.touchMin },
   flex: { flex: 1 },

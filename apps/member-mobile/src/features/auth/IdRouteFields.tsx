@@ -1,9 +1,9 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
 
-import { SegmentedControl, TextField } from '@my-people/mobile-ui';
+import { SegmentedControl, TextField, figmaStyles } from '@my-people/mobile-ui';
 
 export type IdRoute = 'nic' | 'passport';
 
@@ -78,4 +78,4 @@ export function accountNumber(value: IdNumber): AccountFields {
     : { passportNumber: value.number.trim(), passportCountry: value.country.trim() };
 }
 
-const styles = StyleSheet.create({ group: { gap: 26 } });
+const styles = figmaStyles({ group: { gap: 26 } });

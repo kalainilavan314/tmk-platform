@@ -2,11 +2,11 @@ import type { CourseDetail } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, Notice, useApiAction, useApiQuery, useLanguage, useLocalized, useMember } from '@my-people/mobile-ui';
+import { Button, Notice, useApiAction, useApiQuery, useLanguage, useLocalized, useMember, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { StepScreen } from '@/components/StepScreen';
@@ -184,7 +184,7 @@ function LessonBody({ course: loaded, lessonId, memberId }: { course: CourseDeta
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   pressed: { opacity: 0.8 },
   textSize: { width: 45, height: 41, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page },
   textSizeOn: { backgroundColor: colors.track },

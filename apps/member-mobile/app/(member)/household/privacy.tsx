@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -14,6 +14,7 @@ import {
   useApiAction,
   useApiQuery,
   useLocalized,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -247,7 +248,7 @@ export default function HouseholdPrivacyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   stack: {
     gap: spacing[4],
   },

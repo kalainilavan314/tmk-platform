@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
-import { StyleSheet, View, type ColorValue } from 'react-native';
+import { View, type ColorValue } from 'react-native';
 
 import { colors, iconSize } from '@my-people/design-tokens/mobile';
+import { figmaStyles, px } from './lib/figmaScale';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -18,13 +19,13 @@ export function tabIcon(name: IconName) {
     const iconColor = typeof color === 'string' ? color : undefined;
     return (
       <View style={[styles.pill, focused && styles.chosen]}>
-        <Ionicons name={name} color={iconColor} size={iconSize.tab} />
+        <Ionicons name={name} color={iconColor} size={px(iconSize.tab)} />
       </View>
     );
   };
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   pill: { width: 48, height: 32, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   chosen: { backgroundColor: colors.brandYellow },
 });

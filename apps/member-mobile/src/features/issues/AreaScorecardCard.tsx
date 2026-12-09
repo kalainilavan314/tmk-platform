@@ -1,10 +1,10 @@
 import type { AreaScorecard } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import {  } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, StatusTag, SurfaceCard, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
+import { AppText, Button, StatusTag, SurfaceCard, useApiQuery, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
 
 import { readFigures } from '@/features/scorecards/figures';
 import { MetricRow } from '@/features/scorecards/MetricRow';
@@ -65,6 +65,6 @@ export function AreaScorecardCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
 });

@@ -1,5 +1,5 @@
 import type { CommitteeItem } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -12,6 +12,7 @@ import {
   SurfaceCard,
   useApiAction,
   useLanguage,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
@@ -123,7 +124,7 @@ function VolunteerCard({ committeeId, item, onChanged }: { committeeId: string; 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   list: { gap: spacing[3] },
   card: { gap: spacing[2] },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },

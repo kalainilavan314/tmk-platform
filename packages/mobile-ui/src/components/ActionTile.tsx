@@ -1,11 +1,12 @@
 import type Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { colors, radius, spacing, type Tint } from '@my-people/design-tokens/mobile';
 
 import { AppText } from './AppText';
 import { IconTile } from './IconTile';
+import { figmaStyles } from '../lib/figmaScale';
 
 type Props = {
   icon: ComponentProps<typeof Ionicons>['name'];
@@ -32,7 +33,7 @@ export function ActionTile({ icon, tint, label, onPress, accessibilityHint }: Pr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   tile: {
     flex: 1,
     minHeight: 124,

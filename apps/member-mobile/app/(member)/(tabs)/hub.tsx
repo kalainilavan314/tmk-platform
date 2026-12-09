@@ -2,11 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { HomeView } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
 import { Fragment, useState, type ComponentProps } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors } from '@my-people/design-tokens/mobile';
-import { useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
+import { useApiQuery, useReloadOnFocus, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { RedHeader } from '@/components/RedHeader';
@@ -86,7 +86,7 @@ export default function HubScreen() {
                     <Label size={18} weight={700}>
                       {t('m.hub.moreServices')}
                     </Label>
-                    <Ionicons name={more ? 'chevron-up' : 'chevron-forward'} size={18} color={colors.text} accessible={false} />
+                    <Ionicons name={more ? 'chevron-up' : 'chevron-forward'} size={px(18)} color={colors.text} accessible={false} />
                   </Pressable>
                   {more ? <MoreServices rest={rest} /> : null}
                 </>
@@ -135,7 +135,7 @@ function ServiceTile({ feature, tone }: { feature: Feature; tone: 'amber' | 'blu
           color={amber ? homeColors.shortcutAmberIcon : homeColors.shortcutBlueIcon}
           size={20}
         />
-        {lockReason ? <Ionicons name="lock-closed-outline" size={16} color={colors.textSecondary} accessible={false} /> : null}
+        {lockReason ? <Ionicons name="lock-closed-outline" size={px(16)} color={colors.textSecondary} accessible={false} /> : null}
       </View>
       <Label size={15} weight={700}>
         {label}
@@ -188,7 +188,7 @@ function MoreServices({ rest }: { rest: Feature[] }) {
               right={
                 <Ionicons
                   name={row.href ? 'chevron-forward' : 'lock-closed-outline'}
-                  size={row.href ? 18 : 16}
+                  size={px(row.href ? 18 : 16)}
                   color={colors.textSecondary}
                   accessible={false}
                 />
@@ -201,7 +201,7 @@ function MoreServices({ rest }: { rest: Feature[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.page },
   body: { flex: 1 },
   content: { paddingHorizontal: 29, paddingTop: 43, paddingBottom: 32 },

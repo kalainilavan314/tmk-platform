@@ -2,12 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { VolunteerAvailability, VolunteerSkills, VolunteerTravelArea } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Path } from 'react-native-svg';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { BareTextInput, confirmAction, fontFamilyFor, Notice, useApiAction, useApiQuery, useLanguage, useLocalized } from '@my-people/mobile-ui';
+import { BareTextInput, confirmAction, fontFamilyFor, Notice, useApiAction, useApiQuery, useLanguage, useLocalized, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { FieldError } from '@/components/FieldError';
@@ -273,7 +273,7 @@ const SKILLS_PER_ROW = 4;
 /** Figma's 9 × 7 white tick on a chosen skill. */
 function ChipTick() {
   return (
-    <Svg width={11} height={9} viewBox="-0.75 -0.75 10.83 8.83">
+    <Svg width={px(11)} height={px(9)} viewBox="-0.75 -0.75 10.83 8.83">
       <Path
         d="M0 3.667L3.333 7L9.333 0"
         stroke={colors.onPrimary}
@@ -304,7 +304,7 @@ function TravelChoice({ value, onChange }: { value: VolunteerTravelArea; onChang
         <Label size={15} weight={500} color={colors.text} style={styles.flex}>
           {t(`m.volunteer.travel_${value}`)}
         </Label>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.text} accessible={false} />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={px(18)} color={colors.text} accessible={false} />
       </Pressable>
       {open ? (
         <View style={styles.menu} accessibilityRole="radiogroup" accessibilityLabel={t('m.volunteer.travelArea')}>
@@ -324,7 +324,7 @@ function TravelChoice({ value, onChange }: { value: VolunteerTravelArea; onChang
                 <Label size={15} weight={chosen ? 700 : 500} color={chosen ? colors.primary : colors.text} style={styles.flex}>
                   {t(`m.volunteer.travel_${area}`)}
                 </Label>
-                {chosen ? <Ionicons name="checkmark" size={18} color={colors.primary} accessible={false} /> : null}
+                {chosen ? <Ionicons name="checkmark" size={px(18)} color={colors.primary} accessible={false} /> : null}
               </Pressable>
             );
           })}
@@ -334,7 +334,7 @@ function TravelChoice({ value, onChange }: { value: VolunteerTravelArea; onChang
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1 },
   pressed: { opacity: 0.8 },
   // Figma 63:2310: the chips 26 above the fields; inside, skills and times 24 apart, the fields 29.

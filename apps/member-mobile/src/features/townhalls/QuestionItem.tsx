@@ -1,9 +1,9 @@
 import type { TownHallQuestion } from '@my-people/api-client';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, StatusTag, useApiAction, useLocalized } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, StatusTag, useApiAction, useLocalized, figmaStyles } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
@@ -72,7 +72,7 @@ export function QuestionItem({ question, canVote, onChanged }: { question: TownH
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   item: { gap: spacing[1] },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
   answer: { gap: 2, paddingLeft: spacing[3], borderLeftWidth: 3, borderLeftColor: colors.border },

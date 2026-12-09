@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, SegmentedControl, TextField, useApiAction } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, SegmentedControl, TextField, useApiAction, figmaStyles } from '@my-people/mobile-ui';
 
 import { Card, Label } from '@/features/identity/parts';
 import { api } from '@/lib/api';
@@ -99,7 +99,7 @@ export function AssistedRecoveryForm() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   group: { gap: 16 },
   field: { gap: 8 },
   reference: { padding: 20, gap: 6 },

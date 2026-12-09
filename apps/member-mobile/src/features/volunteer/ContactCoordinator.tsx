@@ -1,10 +1,10 @@
 import type { VolunteerContactInput } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { Button, confirmAction, Notice, TextField, useApiAction } from '@my-people/mobile-ui';
+import { Button, confirmAction, Notice, TextField, useApiAction, figmaStyles } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
@@ -107,4 +107,4 @@ export function ContactForm({ offerId, kind, onSent, onCancel }: { offerId: stri
   );
 }
 
-const styles = StyleSheet.create({ group: { gap: spacing[2] } });
+const styles = figmaStyles({ group: { gap: spacing[2] } });

@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, MenuRow, Screen, SurfaceCard, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
+import { AppText, Button, MenuRow, Screen, SurfaceCard, useApiQuery, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { CheckForm } from '@/features/official/CheckForm';
@@ -67,7 +67,7 @@ export default function OfficialStatementsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   list: { gap: spacing[3] },
   rows: { paddingVertical: 0 },

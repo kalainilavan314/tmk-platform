@@ -1,7 +1,7 @@
 import type { DiasporaMe, DiasporaOptions, DiasporaTopic } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -16,6 +16,7 @@ import {
   useApiAction,
   useApiQuery,
   useLocalized,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -158,6 +159,6 @@ function RegisterForm({ options, me }: { options: DiasporaOptions; me: DiasporaM
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
 });

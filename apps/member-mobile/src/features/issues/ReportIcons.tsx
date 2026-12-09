@@ -1,6 +1,7 @@
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { identityColors } from '@my-people/design-tokens/mobile';
+import { px } from '@my-people/mobile-ui';
 
 // Figma's own icons for H06 to H09 (copied from the design file, so they match it exactly).
 
@@ -26,7 +27,7 @@ const CAMERA_LENS =
 /** hugeicons call, 17.5 px, on the danger banner. */
 export function PhoneIcon({ color }: { color: string }) {
   return (
-    <Svg width={17.51} height={17.5} viewBox="0 0 17.5148 17.5047">
+    <Svg width={px(17.51)} height={px(17.5)} viewBox="0 0 17.5148 17.5047">
       <Path d={PHONE} fill={color} fillRule="evenodd" clipRule="evenodd" />
     </Svg>
   );
@@ -35,7 +36,7 @@ export function PhoneIcon({ color }: { color: string }) {
 /** bytesize location, 14 px box, at the end of the location field. */
 export function LocationIcon({ color }: { color: string }) {
   return (
-    <Svg width={14} height={14} viewBox="-1.75 -0.25 14 14.5">
+    <Svg width={px(14)} height={px(14)} viewBox="-1.75 -0.25 14 14.5">
       <Path d={PIN_DOT} stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <Path d={PIN_OUTLINE} stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </Svg>
@@ -45,7 +46,7 @@ export function LocationIcon({ color }: { color: string }) {
 /** carbon camera, 22 px, in the dashed photo box. */
 export function CameraIcon({ color }: { color: string }) {
   return (
-    <Svg width={22} height={22} viewBox="0 0 22 22">
+    <Svg width={px(22)} height={px(22)} viewBox="0 0 22 22">
       <Path d={CAMERA_BODY} fill={color} />
       <Path d={CAMERA_LENS} fill={color} />
     </Svg>
@@ -55,7 +56,7 @@ export function CameraIcon({ color }: { color: string }) {
 /** H08's public-summary globe, drawn in its own 39 × 38 tile. */
 export function GlobeIcon({ color }: { color: string }) {
   return (
-    <Svg width={39} height={38} viewBox="0 0 39 38">
+    <Svg width={px(39)} height={px(38)} viewBox="0 0 39 38">
       <Rect width={39} height={38} rx={10} fill={identityColors.dangerPanel} />
       <Path d={GLOBE} fill={color} />
     </Svg>
@@ -65,7 +66,7 @@ export function GlobeIcon({ color }: { color: string }) {
 /** bytesize lock, 18 px, on H08's Team only tile. */
 export function LockIcon({ color }: { color: string }) {
   return (
-    <Svg width={18} height={18} viewBox="-2.06 -2.06 18 18">
+    <Svg width={px(18)} height={px(18)} viewBox="-2.06 -2.06 18 18">
       <Path d={LOCK_BODY} stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <Path d={LOCK_DOT} stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </Svg>
@@ -75,7 +76,7 @@ export function LockIcon({ color }: { color: string }) {
 /** Figma's share mark on the H06 and H09 header tile (drawn in the tile's 45 × 41 box). */
 export function ShareIcon({ color }: { color: string }) {
   return (
-    <Svg width={45} height={41} viewBox="0 0 45 41">
+    <Svg width={px(45)} height={px(41)} viewBox="0 0 45 41">
       <Path d={SHARE} fill={color} />
     </Svg>
   );

@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, control } from '@my-people/design-tokens/mobile';
+import { figmaStyles, px } from '@my-people/mobile-ui';
 
 const STARS = [1, 2, 3, 4, 5] as const;
 
@@ -25,7 +26,7 @@ export function StarRating({ value, onChange, label }: Props) {
             aria-checked={checked}
             accessibilityLabel={t('m.issues.stars', { count: star })}
             style={styles.star}>
-            <Ionicons name={filled ? 'star' : 'star-outline'} size={28} color={filled ? colors.primary : colors.controlBorder} />
+            <Ionicons name={filled ? 'star' : 'star-outline'} size={px(28)} color={filled ? colors.primary : colors.controlBorder} />
           </Pressable>
         );
       })}
@@ -33,7 +34,7 @@ export function StarRating({ value, onChange, label }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   row: { flexDirection: 'row' },
   star: { width: control.touchMin, height: control.touchMin, alignItems: 'center', justifyContent: 'center' },
 });

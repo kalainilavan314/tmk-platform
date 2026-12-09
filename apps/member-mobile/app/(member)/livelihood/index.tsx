@@ -1,7 +1,7 @@
 import type { GuideCategory } from '@my-people/api-client';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -13,6 +13,7 @@ import {
   SearchField,
   useApiQuery,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -105,7 +106,7 @@ export default function LivelihoodGuideScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   filters: { gap: spacing[2] },
   list: { gap: spacing[3] },
 });

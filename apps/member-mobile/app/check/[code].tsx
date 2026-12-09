@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { AppText, Button, LanguageToggle, Screen, useApiQuery, useLanguage } from '@my-people/mobile-ui';
+import { AppText, Button, LanguageToggle, Screen, useApiQuery, useLanguage, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { CheckForm } from '@/features/official/CheckForm';
@@ -37,4 +37,4 @@ export default function PublicCheckScreen() {
   );
 }
 
-const styles = StyleSheet.create({ language: { alignItems: 'flex-end' } });
+const styles = figmaStyles({ language: { alignItems: 'flex-end' } });

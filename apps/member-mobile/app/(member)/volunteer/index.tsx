@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, MenuRow, Screen, SurfaceCard, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
+import { AppText, MenuRow, Screen, SurfaceCard, useApiQuery, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { OpportunityCard } from '@/features/volunteer/OpportunityCard';
@@ -64,7 +64,7 @@ export default function VolunteerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   rowCard: { paddingVertical: 0 },
   list: { gap: spacing[3] },
 });

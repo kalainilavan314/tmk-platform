@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors } from '@my-people/design-tokens/mobile';
@@ -15,6 +15,8 @@ import {
   useApiAction,
   useLanguage,
   useSession,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { StepScreen } from '@/components/StepScreen';
@@ -248,7 +250,7 @@ export default function RegisterScreen() {
               accessibilityState={{ checked: accepted }}
               aria-checked={accepted}
               style={styles.terms}>
-              <Ionicons name={accepted ? 'checkbox' : 'square-outline'} size={24} color={accepted ? colors.primary : colors.controlBorder} />
+              <Ionicons name={accepted ? 'checkbox' : 'square-outline'} size={px(24)} color={accepted ? colors.primary : colors.controlBorder} />
               {/* The two names are red as in Figma; the documents open from here once the owner publishes them. */}
               <Text style={[styles.termsText, font(500)]}>
                 {t('m.register.termsStart')}
@@ -287,7 +289,7 @@ export default function RegisterScreen() {
             placeholder="DD/MM/YYYY"
             keyboardType="numbers-and-punctuation"
             maxLength={10}
-            trailing={<Ionicons name="calendar-outline" size={24} color={colors.text} accessibilityElementsHidden importantForAccessibility="no" />}
+            trailing={<Ionicons name="calendar-outline" size={px(24)} color={colors.text} accessibilityElementsHidden importantForAccessibility="no" />}
             error={dobInvalid ? t('m.register.dobInvalid') : problem('dob_in_future', 'dob_too_early', 'under_minimum_age')}
           />
           <View style={styles.gender}>
@@ -366,7 +368,7 @@ export default function RegisterScreen() {
           autoCorrect={false}
         />
         <View style={styles.note}>
-          <Ionicons name="information-circle-outline" size={19} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no" />
+          <Ionicons name="information-circle-outline" size={px(19)} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no" />
           <Text style={[styles.noteText, { fontFamily: fontFamilyFor(language, 400) }]}>{t('m.register.areaChangeNote')}</Text>
         </View>
         {errors}
@@ -375,7 +377,7 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   form: { gap: 23 },
   profile: { gap: 26 },
   password: { gap: 16 },

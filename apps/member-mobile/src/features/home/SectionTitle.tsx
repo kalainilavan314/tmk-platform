@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { colors } from '@my-people/design-tokens/mobile';
 
 import { Label } from '@/features/identity/parts';
+import { figmaStyles } from '@my-people/mobile-ui';
 
 /**
  * A section's bold 15 px title, with an optional red 13 px link on the right ("All events", "See all").
@@ -25,7 +26,7 @@ export function SectionTitle({ title, action, onAction, color }: { title: string
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 24 },
   title: { flex: 1 },
   action: { minHeight: 24, justifyContent: 'center' },

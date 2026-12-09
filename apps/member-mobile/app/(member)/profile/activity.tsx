@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
 
-import { AppText, formatDateTime, Screen, SurfaceCard, useApiQuery, useLanguage } from '@my-people/mobile-ui';
+import { AppText, formatDateTime, Screen, SurfaceCard, useApiQuery, useLanguage, figmaStyles } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { api } from '@/lib/api';
@@ -123,7 +123,7 @@ export default function ActivityScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   list: { padding: 0, gap: 0, overflow: 'hidden' },
   item: { gap: spacing[1], padding: spacing[3] },
   itemDivider: { borderTopWidth: 1, borderTopColor: colors.divider },

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, control, radius, spacing } from '@my-people/design-tokens/mobile';
+import { figmaStyles } from '../lib/figmaScale';
 
 type Props = {
   children: ReactNode;
@@ -42,7 +43,7 @@ export function SurfaceCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: {
     minHeight: control.height,
     backgroundColor: colors.card,

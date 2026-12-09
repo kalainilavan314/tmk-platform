@@ -1,11 +1,11 @@
 import type { Idea } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, Screen, SurfaceCard, TextField, useApiAction } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, Screen, SurfaceCard, TextField, useApiAction, figmaStyles } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
 import { ReceiptCard } from '@/components/ReceiptCard';
@@ -159,7 +159,7 @@ export default function NewIdeaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   form: { gap: spacing[4] },
   card: { gap: spacing[3] },
   categories: { gap: 10 },

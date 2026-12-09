@@ -1,10 +1,10 @@
 import type { BloodNotice } from '@my-people/api-client';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDateTime, StatusTag, SurfaceCard, useLanguage } from '@my-people/mobile-ui';
+import { AppText, formatDateTime, StatusTag, SurfaceCard, useLanguage, figmaStyles } from '@my-people/mobile-ui';
 
 import { ANSWER_TONES, NOTICE_STATE_TONES, URGENCY_TONES } from './labels';
 
@@ -39,4 +39,4 @@ export function NoticeCard({ notice }: { notice: BloodNotice }) {
   );
 }
 
-const styles = StyleSheet.create({ tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] } });
+const styles = figmaStyles({ tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] } });

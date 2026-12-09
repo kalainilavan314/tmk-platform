@@ -2,11 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { MyReferrals } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { Fragment, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
-import { formatDayMonth, Notice, useApiAction, useApiQuery, useLanguage, useReloadOnFocus } from '@my-people/mobile-ui';
+import { formatDayMonth, Notice, useApiAction, useApiQuery, useLanguage, useReloadOnFocus, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { StepScreen } from '@/components/StepScreen';
@@ -48,7 +48,7 @@ export default function MyReferralsScreen() {
           accessibilityLabel={t('m.referrals.inviteSomeone')}
           hitSlop={4}
           style={({ pressed }) => [styles.headerTile, pressed && styles.headerTileOn]}>
-          <Ionicons name="person-add-outline" size={20} color={identityColors.black} />
+          <Ionicons name="person-add-outline" size={px(20)} color={identityColors.black} />
         </Pressable>
       }>
       <FeatureQueryView feature="referrals" query={referrals}>
@@ -121,7 +121,7 @@ function Referrals({ data, reload }: { data: MyReferrals; reload: () => void }) 
         )}
         {again.error ? <Notice tone="error">{errorMessage(t, again.error, 'referrals')}</Notice> : null}
         <View style={styles.note}>
-          <Ionicons name="lock-closed-outline" size={16} color={colors.textSecondary} />
+          <Ionicons name="lock-closed-outline" size={px(16)} color={colors.textSecondary} />
           <Label size={13} color={colors.textMuted} style={styles.flex}>
             {t('m.referrals.privacyLine')}
           </Label>
@@ -180,7 +180,7 @@ function StatePill({ status }: { status: Invitation['status'] }) {
         : { background: colors.surfaceVariant, color: colors.textSecondary };
   return (
     <View style={[styles.pill, { backgroundColor: tone.background }]}>
-      {status === 'active' ? <Ionicons name="checkmark" size={12} color={tone.color} /> : null}
+      {status === 'active' ? <Ionicons name="checkmark" size={px(12)} color={tone.color} /> : null}
       <Label size={13} weight={600} color={tone.color}>
         {t(`m.referrals.state_${status}`)}
       </Label>
@@ -201,7 +201,7 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1, minWidth: 0 },
   headerTile: { width: 45, height: 41, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page },
   headerTileOn: { backgroundColor: colors.track },

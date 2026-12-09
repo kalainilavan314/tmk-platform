@@ -1,6 +1,6 @@
 import type { ProposalDetail } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -16,6 +16,7 @@ import {
   useApiQuery,
   useLanguage,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { DetailRow } from '@/components/DetailRow';
@@ -160,7 +161,7 @@ function ProposalBody({ proposal, receipt, reload }: { proposal: ProposalDetail;
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   header: { gap: spacing[2] },
   card: { gap: spacing[3] },
   history: { padding: 0, gap: 0, overflow: 'hidden' },

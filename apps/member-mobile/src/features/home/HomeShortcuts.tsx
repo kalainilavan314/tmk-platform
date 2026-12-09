@@ -2,12 +2,13 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { HomeView } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
 
 import { Label } from '@/features/identity/parts';
+import { figmaStyles, px } from '@my-people/mobile-ui';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type Feature = HomeView['quickActions'][number];
@@ -55,10 +56,10 @@ export function HomeShortcuts({ home }: { home: HomeView }) {
             accessibilityState={{ disabled: !open }}
             style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}>
             <View style={[styles.tile, { backgroundColor: shortcut.background }, !open && styles.locked]} accessible={false}>
-              <Ionicons name={shortcut.icon} size={24} color={shortcut.color} />
+              <Ionicons name={shortcut.icon} size={px(24)} color={shortcut.color} />
               {!open ? (
                 <View style={styles.lock}>
-                  <Ionicons name="lock-closed" size={10} color={colors.onPrimary} />
+                  <Ionicons name="lock-closed" size={px(10)} color={colors.onPrimary} />
                 </View>
               ) : null}
             </View>
@@ -72,7 +73,7 @@ export function HomeShortcuts({ home }: { home: HomeView }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   // Figma 59:156: four 63 px columns 42 apart (378 wide, narrower on small phones); a longer label
   // ("Report issue") runs past its column, centred.
   row: { width: '100%', maxWidth: 378, flexDirection: 'row', justifyContent: 'space-between' },

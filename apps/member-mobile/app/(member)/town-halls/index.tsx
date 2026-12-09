@@ -1,7 +1,7 @@
 import type { TownHall } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -16,6 +16,7 @@ import {
   useLanguage,
   useLocalized,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -108,4 +109,4 @@ function TownHallCard({ townHall }: { townHall: TownHall }) {
   );
 }
 
-const styles = StyleSheet.create({ list: { gap: spacing[3] } });
+const styles = figmaStyles({ list: { gap: spacing[3] } });

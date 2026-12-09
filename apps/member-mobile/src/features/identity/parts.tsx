@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps, ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Pressable, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { fontFamilyFor, useLanguage } from '@my-people/mobile-ui';
+import { fontFamilyFor, useLanguage, figmaStyles, px, textPx } from '@my-people/mobile-ui';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type Weight = 400 | 500 | 600 | 700;
@@ -34,7 +34,7 @@ export function Label({
   return (
     <Text
       accessibilityRole={header ? 'header' : undefined}
-      style={[{ fontFamily: fontFamilyFor(language, weight), fontSize: size, lineHeight: Math.round(size * 1.35), color, textAlign: align }, style]}>
+      style={[{ fontFamily: fontFamilyFor(language, weight), ...textPx(size, Math.round(size * 1.35)), color, textAlign: align }, style]}>
       {children}
     </Text>
   );
@@ -49,7 +49,7 @@ const PILL = {
 export function Pill({ tone, label, tick = false }: { tone: keyof typeof PILL; label: string; tick?: boolean }) {
   return (
     <View style={[styles.pill, { backgroundColor: PILL[tone].background }]}>
-      {tick ? <Ionicons name="checkmark" size={12} color={PILL[tone].text} accessible={false} /> : null}
+      {tick ? <Ionicons name="checkmark" size={px(12)} color={PILL[tone].text} accessible={false} /> : null}
       <Label size={13} weight={600} color={PILL[tone].text}>
         {label}
       </Label>
@@ -68,7 +68,7 @@ export function Panel({ tone, icon, children }: { tone: keyof typeof PANEL; icon
   const look = PANEL[tone];
   return (
     <View style={[styles.panel, tone === 'grey' ? styles.panelGrey : null, { backgroundColor: look.background }]}>
-      <Ionicons name={icon ?? look.icon} size={tone === 'grey' ? 18 : 22} color={look.text} accessible={false} />
+      <Ionicons name={icon ?? look.icon} size={px(tone === 'grey' ? 18 : 22)} color={look.text} accessible={false} />
       <View style={styles.flex}>
         {typeof children === 'string' ? (
           <Label size={13} color={look.text}>
@@ -86,7 +86,7 @@ export function Panel({ tone, icon, children }: { tone: keyof typeof PANEL; icon
 export function IconTile({ icon, background, color, size = 21 }: { icon: IconName; background: string; color: string; size?: number }) {
   return (
     <View style={[styles.tile, { backgroundColor: background }]} accessible={false}>
-      <Ionicons name={icon} size={size} color={color} />
+      <Ionicons name={icon} size={px(size)} color={color} />
     </View>
   );
 }
@@ -132,7 +132,7 @@ export function TickRow({ checked, onChange, label, disabled = false }: { checke
       aria-checked={checked}
       hitSlop={4}
       style={styles.tick}>
-      <Ionicons name={checked ? 'checkbox' : 'square-outline'} size={24} color={checked ? colors.primary : colors.controlBorder} accessible={false} />
+      <Ionicons name={checked ? 'checkbox' : 'square-outline'} size={px(24)} color={checked ? colors.primary : colors.controlBorder} accessible={false} />
       <Label size={13} weight={500} color={colors.textMuted} style={styles.flex}>
         {label}
       </Label>
@@ -173,7 +173,7 @@ export function PlainButton({
       onPress={onPress}
       accessibilityRole="button"
       style={({ pressed }) => [styles.plain, onPage && styles.plainOnPage, pressed && styles.plainPressed]}>
-      {icon ? <Ionicons name={icon} size={20} color={color} accessible={false} /> : null}
+      {icon ? <Ionicons name={icon} size={px(20)} color={color} accessible={false} /> : null}
       <Label size={18} weight={700} color={color}>
         {label}
       </Label>
@@ -185,12 +185,12 @@ export function PlainButton({
 export function AvatarMark() {
   return (
     <View style={styles.avatar} accessible={false}>
-      <Ionicons name="person-outline" size={44} color={colors.primary} />
+      <Ionicons name="person-outline" size={px(44)} color={colors.primary} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 24, paddingHorizontal: 9, borderRadius: 10, alignSelf: 'flex-start' },
   panel: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, borderRadius: 15, paddingVertical: 10, paddingLeft: 16, paddingRight: 10 },

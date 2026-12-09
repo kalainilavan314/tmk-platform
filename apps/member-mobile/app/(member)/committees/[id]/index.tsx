@@ -1,7 +1,7 @@
 import type { CommitteeSpace } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -19,6 +19,7 @@ import {
   useApiQuery,
   useLocalized,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -147,7 +148,7 @@ function SpaceView({ space, reload }: { space: CommitteeSpace; reload: () => voi
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
   rowCard: { paddingVertical: 0 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },

@@ -1,6 +1,6 @@
 import type { AreaChange, ProfileView } from '@my-people/api-client';
 import { useState } from 'react';
-import { Alert, Platform, StyleSheet, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -14,6 +14,7 @@ import {
   SurfaceCard,
   useApiAction,
   useApiQuery,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
@@ -143,7 +144,7 @@ function NewChange({ onCreated }: { onCreated: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   line: { gap: 2, paddingVertical: spacing[2] },
   lineDivider: { borderTopWidth: 1, borderTopColor: colors.divider },
 });

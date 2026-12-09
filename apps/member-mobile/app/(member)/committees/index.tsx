@@ -1,7 +1,7 @@
 import type { CommitteeCard as Card, CommitteeWingType } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -14,6 +14,7 @@ import {
   useApiQuery,
   useLocalized,
   useReloadOnFocus,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -124,7 +125,7 @@ function CommitteeLists({ items }: { items: Card[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   rowCard: { paddingVertical: 0 },
   filters: { gap: spacing[2] },
   section: { gap: spacing[3] },

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { SupportAppealInput, SupportDecision } from '@my-people/api-client';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, control, iconSize, spacing } from '@my-people/design-tokens/mobile';
@@ -15,6 +15,8 @@ import {
   TextField,
   useApiAction,
   useLanguage,
+  figmaStyles,
+  px,
 } from '@my-people/mobile-ui';
 
 import { FieldError } from '@/components/FieldError';
@@ -70,7 +72,7 @@ export function AppealForm({ caseId, decisions, onSent }: { caseId: string; deci
               <Ionicons
                 accessible={false}
                 name={checked ? 'radio-button-on' : 'radio-button-off'}
-                size={iconSize.action}
+                size={px(iconSize.action)}
                 color={checked ? colors.primary : colors.controlBorder}
               />
               <AppText step="body" style={styles.flex}>
@@ -120,7 +122,7 @@ export function AppealForm({ caseId, decisions, onSent }: { caseId: string; deci
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   radio: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: control.height },
   flex: { flex: 1 },

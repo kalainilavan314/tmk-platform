@@ -1,7 +1,7 @@
 import type { CommitteeThread } from '@my-people/api-client';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
@@ -17,6 +17,7 @@ import {
   useApiAction,
   useApiQuery,
   useLanguage,
+  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
@@ -127,7 +128,7 @@ function ThreadView({ committeeId, data, reload }: { committeeId: string; data: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[2] },
   posts: { gap: spacing[3] },
   form: { borderTopWidth: 1, borderTopColor: colors.divider },

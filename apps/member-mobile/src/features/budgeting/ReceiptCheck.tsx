@@ -1,10 +1,10 @@
 import type { BudgetReceiptCheck } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import {  } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, SurfaceCard, TextField, useApiAction } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, SurfaceCard, TextField, useApiAction, figmaStyles } from '@my-people/mobile-ui';
 
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
@@ -63,4 +63,4 @@ export function ReceiptCheck({ cycleId, initialCode }: { cycleId: string; initia
   );
 }
 
-const styles = StyleSheet.create({ card: { gap: spacing[3] } });
+const styles = figmaStyles({ card: { gap: spacing[3] } });

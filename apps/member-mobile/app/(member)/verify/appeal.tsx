@@ -1,11 +1,11 @@
 import type { IdentityReview } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, Screen, SurfaceCard, TextField, useApiAction, useApiQuery } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, Screen, SurfaceCard, TextField, useApiAction, useApiQuery, figmaStyles } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
 import { api } from '@/lib/api';
@@ -19,8 +19,10 @@ export default function AppealScreen() {
     return { review, enabled: features.enabled.includes('identity_appeals') };
   });
 
+  // Android already resizes the window for the keyboard; 'height' here shrank it a second time,
+  // which on many phones closed the keyboard as soon as a field was tapped (nothing could be typed).
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', android: 'height' })}>
+    <KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', android: undefined })}>
       <Screen edges={['bottom']} maxContentWidth={640} title={t('m.verify.appealTitle')} onRefresh={eligibility.reload}>
         <QueryView query={eligibility}>{({ review, enabled }) => (
           <AppealContent key={review?.reviewRef ?? 'none'} review={review} enabled={enabled} />
@@ -96,7 +98,7 @@ function AppealContent({ review, enabled }: { review: IdentityReview | null; ena
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   flex: { flex: 1 },
   content: { gap: spacing[3] },
 });

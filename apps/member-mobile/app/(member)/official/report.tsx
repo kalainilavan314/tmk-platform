@@ -1,11 +1,11 @@
 import type { MisinfoReport } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, Screen, SurfaceCard, TextField, useApiAction } from '@my-people/mobile-ui';
+import { AppText, Button, Notice, Screen, SurfaceCard, TextField, useApiAction, figmaStyles } from '@my-people/mobile-ui';
 
 import { FieldError } from '@/components/FieldError';
 import { ReceiptCard } from '@/components/ReceiptCard';
@@ -147,7 +147,7 @@ export default function ReportStatementScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   card: { gap: spacing[3] },
   thumb: { flexDirection: 'row' },
   actions: { gap: spacing[2] },

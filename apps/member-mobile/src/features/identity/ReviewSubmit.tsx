@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { IdentityDocument, IdentityRoute } from '@my-people/api-client';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
-import { Button, Notice, formatDateTime, useApiAction, useLanguage, useMember } from '@my-people/mobile-ui';
+import { Button, Notice, formatDateTime, useApiAction, useLanguage, useMember, figmaStyles, px } from '@my-people/mobile-ui';
 
 import { StepScreen } from '@/components/StepScreen';
 import { api } from '@/lib/api';
@@ -95,7 +95,7 @@ export function ReviewSubmit({ route, documents, onBack, onEditDetails, onViewDo
       </Card>
 
       <View style={styles.receipt}>
-        <Ionicons name="receipt-outline" size={20} color={identityColors.amberText} accessible={false} />
+        <Ionicons name="receipt-outline" size={px(20)} color={identityColors.amberText} accessible={false} />
         <Label size={13} weight={500} color={colors.textMuted} align="center">
           {t('m.verify.receiptIssued')}
         </Label>
@@ -109,7 +109,7 @@ export function ReviewSubmit({ route, documents, onBack, onEditDetails, onViewDo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   summary: { paddingTop: 19, gap: 13 },
   declaration: { paddingLeft: 14, gap: 8, marginTop: -10 },
   receipt: {

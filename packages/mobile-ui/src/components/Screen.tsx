@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
 
 import { AppText } from './AppText';
+import { figmaStyles } from '../lib/figmaScale';
 
 type Props = {
   /** The page's one heading; tab screens leave it to the tab header. */
@@ -67,7 +68,7 @@ export function Screen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = figmaStyles({
   page: { flex: 1, backgroundColor: colors.page },
   clear: { backgroundColor: 'transparent' },
   content: { padding: spacing.gutter, paddingBottom: spacing[10], gap: spacing[4] },

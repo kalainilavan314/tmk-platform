@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Screen, SurfaceCard, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
+import { AppText, Button, Screen, SurfaceCard, useApiQuery, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
 
 import { IssueCard } from '@/features/issues/IssueCard';
 import { IssuesQueryView } from '@/features/issues/IssuesQueryView';
@@ -42,4 +42,4 @@ export default function MyReportsScreen() {
   );
 }
 
-const styles = StyleSheet.create({ list: { gap: spacing[3] } });
+const styles = figmaStyles({ list: { gap: spacing[3] } });
