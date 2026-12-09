@@ -43,6 +43,14 @@ def count_existing_bank_reference(db: Session, bank_reference: str, exclude_id: 
     return db.execute(text(query), params).scalar_one() or 0
 
 
+def district_exists(db: Session, district_code: str) -> bool:
+    return db.execute(text("SELECT 1 FROM geo.district WHERE district_code = :c"), {"c": district_code}).first() is not None
+
+
+def member_district(db: Session, member_id: UUID) -> str | None:
+    return db.execute(text("SELECT district_code FROM npm.member WHERE id = :id"), {"id": member_id}).scalar_one_or_none()
+
+
 def insert_draft(
     db: Session,
     *,
@@ -50,13 +58,14 @@ def insert_draft(
     contribution_ref: str,
     amount_minor: int,
     transfer_date: date,
-    bank_reference: str,
+    bank_reference: str | None,
     idempotency_key: UUID,
     declaration_version: str,
     no_privilege_acknowledged: bool,
     information_accurate_acknowledged: bool,
     paying_for_self: bool,
     risk_flags: list[str],
+    district_code: str | None = None,
 ) -> Row:
     return db.execute(
         text(
@@ -65,11 +74,11 @@ def insert_draft(
                 member_id, contribution_ref, amount_minor, currency, transfer_date,
                 bank_reference, status, idempotency_key, declaration_version,
                 no_privilege_acknowledged, information_accurate_acknowledged,
-                paying_for_self, risk_flags
+                paying_for_self, risk_flags, district_code
             ) VALUES (
                 :member_id, :contribution_ref, :amount_minor, 'LKR', :transfer_date,
                 :bank_reference, 'DRAFT', :idempotency_key, :declaration_version,
-                :no_privilege, :accurate, :paying_for_self, CAST(:risk_flags AS jsonb)
+                :no_privilege, :accurate, :paying_for_self, CAST(:risk_flags AS jsonb), :district_code
             )
             RETURNING *
             """
@@ -79,7 +88,8 @@ def insert_draft(
             "contribution_ref": contribution_ref,
             "amount_minor": amount_minor,
             "transfer_date": transfer_date,
-            "bank_reference": bank_reference.strip(),
+            "bank_reference": bank_reference.strip() if bank_reference else None,
+            "district_code": district_code,
             "idempotency_key": idempotency_key,
             "declaration_version": declaration_version,
             "no_privilege": no_privilege_acknowledged,

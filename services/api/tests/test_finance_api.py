@@ -1198,3 +1198,27 @@ def test_notifications_contain_no_sensitive_contribution_data(
         assert "888888" not in text_content
         assert "REF-NOTIF-TEST" not in text_content
         assert "0001234567" not in text_content
+
+
+def test_a_contribution_without_date_or_reference_is_flagged_and_keeps_the_members_district(
+    fclient, member_in, area, auth, db_session
+):
+    # H17 follows Figma: no transfer date (today is used), an optional reference, and the district the
+    # gift supports (the member's own unless they pick another).
+    member = member_in(area, verified=True, active=True)
+    headers = {**auth(member), "X-Idempotency-Key": "h17-no-reference"}
+    sent = fclient.post("/v1/fund/contributions", json={
+        "amountMinor": 250000, "noPrivilegeAcknowledged": True, "informationAccurateAcknowledged": True,
+    }, headers=headers)
+    unknown = fclient.post("/v1/fund/contributions", json={
+        "amountMinor": 250000, "districtCode": "XX99", "noPrivilegeAcknowledged": True,
+        "informationAccurateAcknowledged": True,
+    }, headers={**auth(member), "X-Idempotency-Key": "h17-unknown-district"})
+
+    assert sent.status_code == 200, sent.text
+    body = sent.json()
+    assert body["bankReference"] is None and body["transferDate"] == date.today().isoformat()
+    assert body["districtCode"] == area.district
+    flags = db_session.execute(text("SELECT risk_flags FROM finance.contribution WHERE id = :id"), {"id": body["id"]}).scalar_one()
+    assert "no_bank_reference" in flags
+    assert unknown.status_code in (400, 422)

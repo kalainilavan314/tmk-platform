@@ -31,8 +31,10 @@ class ContributionCreateRequest(BaseModel):
 
     amount_minor: int = Field(..., gt=0, alias="amountMinor")
     currency: Literal["LKR"] = "LKR"
-    transfer_date: date = Field(..., alias="transferDate")
-    bank_reference: str = Field(..., min_length=1, max_length=120, alias="bankReference")
+    # H17 follows Figma: no date (today is used) and an optional bank reference.
+    transfer_date: date | None = Field(None, alias="transferDate")
+    bank_reference: str | None = Field(None, max_length=120, alias="bankReference")
+    district_code: str | None = Field(None, max_length=20, alias="districtCode", description="H17: the district the gift supports; default the member's own")
     idempotency_key: UUID | None = Field(None, alias="idempotencyKey")
     declaration_version: str = Field("v1", alias="declarationVersion")
     no_privilege_acknowledged: bool = Field(..., alias="noPrivilegeAcknowledged")
@@ -70,7 +72,8 @@ class ContributionDetailResponse(BaseModel):
     amount_minor: int = Field(..., alias="amountMinor")
     currency: str = "LKR"
     transfer_date: date = Field(..., alias="transferDate")
-    bank_reference: str = Field(..., alias="bankReference")
+    bank_reference: str | None = Field(..., alias="bankReference")
+    district_code: str | None = Field(None, alias="districtCode")
     status: str
     created_at: datetime = Field(..., alias="createdAt")
     updated_at: datetime = Field(..., alias="updatedAt")
@@ -153,7 +156,8 @@ class StaffContributionDetail(BaseModel):
     amount_minor: int = Field(..., alias="amountMinor")
     currency: str = "LKR"
     transfer_date: date = Field(..., alias="transferDate")
-    bank_reference: str = Field(..., alias="bankReference")
+    bank_reference: str | None = Field(..., alias="bankReference")
+    district_code: str | None = Field(None, alias="districtCode")
     status: str
     risk_flags: list[str] = Field(..., alias="riskFlags")
     claimed_by: UUID | None = Field(None, alias="claimedBy")

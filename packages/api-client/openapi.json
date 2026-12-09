@@ -46367,15 +46367,41 @@
             "default": "LKR"
           },
           "transferDate": {
-            "type": "string",
-            "format": "date",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Transferdate"
           },
           "bankReference": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Bankreference"
+          },
+          "districtCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Districtcode",
+            "description": "H17: the district the gift supports; default the member's own"
           },
           "idempotencyKey": {
             "anyOf": [
@@ -46411,8 +46437,6 @@
         "type": "object",
         "required": [
           "amountMinor",
-          "transferDate",
-          "bankReference",
           "noPrivilegeAcknowledged",
           "informationAccurateAcknowledged"
         ],
@@ -46444,8 +46468,26 @@
             "title": "Transferdate"
           },
           "bankReference": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Bankreference"
+          },
+          "districtCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Districtcode"
           },
           "status": {
             "type": "string",
@@ -74221,8 +74263,26 @@
             "title": "Transferdate"
           },
           "bankReference": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Bankreference"
+          },
+          "districtCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Districtcode"
           },
           "status": {
             "type": "string",

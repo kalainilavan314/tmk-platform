@@ -32,6 +32,7 @@ TRANSITIONS: dict[Status, frozenset[Status]] = {
 
 RiskFlag = Literal[
     "duplicate_bank_reference",
+    "no_bank_reference",
     "enhanced_review_threshold",
     "third_party_payment",
     "statutory_reporting_review",
@@ -78,13 +79,14 @@ def production_control_problem(
     return None
 
 
-def check_submission(amount_minor: int, transfer_date: date, today: date, bank_reference: str) -> list[str]:
+def check_submission(amount_minor: int, transfer_date: date, today: date, bank_reference: str | None) -> list[str]:
     problems: list[str] = []
     if amount_minor <= 0:
         problems.append("amount_must_be_positive")
     if transfer_date > today:
         problems.append("transfer_date_in_future")
-    if not 1 <= len(bank_reference.strip()) <= 120:
+    # Optional since H17; when given it must be a real reference.
+    if bank_reference is not None and not 1 <= len(bank_reference.strip()) <= 120:
         problems.append("bank_reference_invalid")
     return problems
 
@@ -128,10 +130,13 @@ def evaluate_risk_flags(
     has_duplicate_reference: bool,
     paying_for_self: bool,
     statutory_reporting_mode: str = "not_applicable",
+    has_reference: bool = True,
 ) -> list[str]:
     flags: list[str] = []
     if has_duplicate_reference:
         flags.append("duplicate_bank_reference")
+    if not has_reference:
+        flags.append("no_bank_reference")
     if amount_minor >= threshold_minor:
         flags.append("enhanced_review_threshold")
     if not paying_for_self:

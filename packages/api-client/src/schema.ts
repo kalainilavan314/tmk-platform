@@ -15445,13 +15445,15 @@ export interface components {
              * @constant
              */
             currency: "LKR";
-            /**
-             * Transferdate
-             * Format: date
-             */
-            transferDate: string;
+            /** Transferdate */
+            transferDate?: string | null;
             /** Bankreference */
-            bankReference: string;
+            bankReference?: string | null;
+            /**
+             * Districtcode
+             * @description H17: the district the gift supports; default the member's own
+             */
+            districtCode?: string | null;
             /** Idempotencykey */
             idempotencyKey?: string | null;
             /**
@@ -15491,7 +15493,9 @@ export interface components {
              */
             transferDate: string;
             /** Bankreference */
-            bankReference: string;
+            bankReference: string | null;
+            /** Districtcode */
+            districtCode?: string | null;
             /** Status */
             status: string;
             /**
@@ -26199,7 +26203,9 @@ export interface components {
              */
             transferDate: string;
             /** Bankreference */
-            bankReference: string;
+            bankReference: string | null;
+            /** Districtcode */
+            districtCode?: string | null;
             /** Status */
             status: string;
             /** Riskflags */

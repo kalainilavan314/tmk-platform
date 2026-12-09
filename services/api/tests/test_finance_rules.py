@@ -44,6 +44,10 @@ def test_submission_refuses_future_or_empty_bank_evidence() -> None:
     assert check_submission(0, today + timedelta(days=1), today, " ") == [
         "amount_must_be_positive", "transfer_date_in_future", "bank_reference_invalid",
     ]
+    # H17: the reference is optional; a gift without one is flagged for the reviewer.
+    assert check_submission(100, today, today, None) == []
+    assert "no_bank_reference" in evaluate_risk_flags(100, 10_000, False, True, has_reference=False)
+    assert "no_bank_reference" not in evaluate_risk_flags(100, 10_000, False, True)
 
 
 def test_approval_requires_an_independent_person() -> None:

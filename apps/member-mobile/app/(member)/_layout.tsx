@@ -65,7 +65,7 @@ export default function MemberLayout() {
       <Stack.Screen name="household/privacy" options={{ title: t('m.household.privacyConsent') }} />
       {/* The fund screens draw their own header, as in the payment design. */}
       <Stack.Screen name="fund/index" options={{ title: t('m.fund.title'), headerShown: false }} />
-      <Stack.Screen name="fund/receipt/[id]" options={{ title: t('m.fund.receiptTitle') }} />
+      <Stack.Screen name="fund/receipt/[id]" options={{ title: t('m.fund.receiptTitle'), headerShown: false }} />
       <Stack.Screen name="issues/index" options={{ title: t('m.issues.title'), headerShown: false }} />
       <Stack.Screen name="issues/report" options={{ title: t('m.issues.reportTitle'), headerShown: false }} />
       <Stack.Screen name="issues/review" options={{ title: t('m.issues.reviewTitle'), headerShown: false }} />

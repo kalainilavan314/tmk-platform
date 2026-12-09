@@ -92,6 +92,12 @@ async function ContributionDetail({
                 <strong>Duplicate bank reference:</strong> This transaction reference has been seen on another contribution record.
               </li>
             ) : null}
+            {contribution.riskFlags.includes('no_bank_reference') ? (
+              <li>
+                <strong>No bank reference:</strong> The member gave no transfer reference. Match the slip to the bank
+                statement by amount, date and the slip itself.
+              </li>
+            ) : null}
             {contribution.riskFlags.includes('enhanced_review_threshold') ? (
               <li>
                 <strong>Enhanced review threshold:</strong> The contribution meets the currently approved internal review threshold.
@@ -141,7 +147,11 @@ async function ContributionDetail({
               </div>
               <div className="flex justify-between py-2.5">
                 <dt className="text-muted">Bank Reference</dt>
-                <dd className="font-mono font-semibold text-text">{contribution.bankReference}</dd>
+                <dd className="font-mono font-semibold text-text">{contribution.bankReference ?? 'Not given'}</dd>
+              </div>
+              <div className="flex justify-between py-2.5">
+                <dt className="text-muted">District supported</dt>
+                <dd className="font-mono text-text">{contribution.districtCode ?? '—'}</dd>
               </div>
               <div className="flex justify-between py-2.5">
                 <dt className="text-muted">Donor Member</dt>

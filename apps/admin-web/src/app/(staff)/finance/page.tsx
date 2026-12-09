@@ -25,6 +25,7 @@ const STATUS_OPTIONS = [
 const RISK_FLAG_OPTIONS = [
   { value: '', label: 'All Cases' },
   { value: 'duplicate_bank_reference', label: 'Duplicate Bank Reference' },
+  { value: 'no_bank_reference', label: 'No Bank Reference' },
   { value: 'enhanced_review_threshold', label: 'Enhanced Review Threshold' },
   { value: 'third_party_payment', label: 'Third-Party Payer' },
   { value: 'statutory_reporting_review', label: 'Statutory Reporting Review' },
@@ -284,6 +285,7 @@ async function FinanceQueue({
 function getRiskBadgeClass(flag: string): string {
   switch (flag) {
     case 'duplicate_bank_reference':
+    case 'no_bank_reference':
       return 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200';
     case 'enhanced_review_threshold':
       return 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200';

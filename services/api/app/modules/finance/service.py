@@ -372,7 +372,11 @@ def create_or_get_draft(
 
     # 1. Validate submission rules and declarations
     today = datetime.now(UTC).date()
-    problems = rules.check_submission(req.amount_minor, req.transfer_date, today, req.bank_reference)
+    # H17: no date means today; a blank reference means none.
+    transfer_date = req.transfer_date or today
+    bank_reference = (req.bank_reference or "").strip() or None
+    district_code = _contribution_district(db, member_id, req.district_code)
+    problems = rules.check_submission(req.amount_minor, transfer_date, today, bank_reference)
     problems.extend(
         rules.check_declarations(req.no_privilege_acknowledged, req.information_accurate_acknowledged)
     )
@@ -384,8 +388,8 @@ def create_or_get_draft(
     if existing:
         if (
             existing.amount_minor == req.amount_minor
-            and existing.transfer_date == req.transfer_date
-            and existing.bank_reference.strip() == req.bank_reference.strip()
+            and existing.transfer_date == transfer_date
+            and (existing.bank_reference or "").strip() == (bank_reference or "")
             and existing.paying_for_self == req.paying_for_self
         ):
             return get_contribution(db, existing.id, member_id)
@@ -401,13 +405,14 @@ def create_or_get_draft(
             break
 
     # 4. Initial risk flags
-    has_dup = repository.count_existing_bank_reference(db, req.bank_reference) > 0
+    has_dup = bool(bank_reference) and repository.count_existing_bank_reference(db, bank_reference) > 0
     risk_flags = rules.evaluate_risk_flags(
         req.amount_minor,
         threshold_minor,
         has_dup,
         req.paying_for_self,
         reporting_mode,
+        has_reference=bank_reference is not None,
     )
 
     draft = repository.insert_draft(
@@ -415,14 +420,15 @@ def create_or_get_draft(
         member_id=member_id,
         contribution_ref=candidate_ref,
         amount_minor=req.amount_minor,
-        transfer_date=req.transfer_date,
-        bank_reference=req.bank_reference,
+        transfer_date=transfer_date,
+        bank_reference=bank_reference,
         idempotency_key=req.idempotency_key,
         declaration_version=req.declaration_version,
         no_privilege_acknowledged=req.no_privilege_acknowledged,
         information_accurate_acknowledged=req.information_accurate_acknowledged,
         paying_for_self=req.paying_for_self,
         risk_flags=risk_flags,
+        district_code=district_code,
     )
 
     repository.insert_event(
@@ -497,6 +503,15 @@ def upload_slip(
     db.commit()
 
 
+def _contribution_district(db: Session, member_id: UUID, chosen: str | None) -> str | None:
+    """H17: the district the gift supports; the member's own unless they chose another."""
+    if chosen:
+        if not repository.district_exists(db, chosen):
+            raise InvalidSubmission("unknown_district")
+        return chosen
+    return repository.member_district(db, member_id)
+
+
 def submit_contribution(
     db: Session,
     settings: Settings,
@@ -522,13 +537,16 @@ def submit_contribution(
     if not row.paying_for_self and third_party_mode == "blocked":
         raise InvalidSubmission("third_party_payment_not_allowed")
 
-    has_dup = repository.count_existing_bank_reference(db, row.bank_reference, exclude_id=contribution_id) > 0
+    has_dup = bool(row.bank_reference) and (
+        repository.count_existing_bank_reference(db, row.bank_reference, exclude_id=contribution_id) > 0
+    )
     risk_flags = rules.evaluate_risk_flags(
         row.amount_minor,
         threshold_minor,
         has_dup,
         row.paying_for_self,
         reporting_mode,
+        has_reference=bool(row.bank_reference),
     )
 
     prev_status = row.status
@@ -613,6 +631,7 @@ def get_contribution(db: Session, contribution_id: UUID, member_id: UUID) -> Con
         currency=row.currency,
         transfer_date=row.transfer_date,
         bank_reference=row.bank_reference,
+        district_code=row.district_code,
         status=row.status,
         created_at=row.created_at,
         updated_at=row.updated_at,
@@ -765,6 +784,7 @@ def get_staff_contribution_detail(db: Session, contribution_id: UUID) -> StaffCo
         currency=row.currency,
         transfer_date=row.transfer_date,
         bank_reference=row.bank_reference,
+        district_code=row.district_code,
         status=row.status,
         risk_flags=row.risk_flags if isinstance(row.risk_flags, list) else [],
         claimed_by=row.claimed_by,

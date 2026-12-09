@@ -1,364 +1,205 @@
-import { Share, StyleSheet, View } from 'react-native';
-import { type Href, router, useLocalSearchParams } from 'expo-router';
-import { useTranslation } from 'react-i18next';
 import Ionicons from '@expo/vector-icons/Ionicons';
-
 import type { ContributionDetail, ContributionReceipt } from '@my-people/api-client';
-import { colors, control, radius, spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  Notice,
-  Screen,
-  StatusTag,
-  SurfaceCard,
-  type Tone,
-  formatDateTime,
-  useApiQuery,
-  useLanguage,
-} from '@my-people/mobile-ui';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, type ComponentProps, type ElementRef } from 'react';
+import { ScrollView, Share, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
+import { Button, formatDayMonth, formatShortTime, Notice, useApiAction, useApiQuery, useLanguage } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
+import { saveReceiptPdf, type ReceiptText } from '@/features/fund/saveReceiptPdf';
+import { Divider, Label } from '@/features/identity/parts';
 import { api } from '@/lib/api';
 
-type LoadedContribution = {
-  contribution: ContributionDetail;
-  receipt: ContributionReceipt | null;
+type Loaded = { contribution: ContributionDetail; receipt: ContributionReceipt | null };
+type Stage = 'pending' | 'correction' | 'verified' | 'rejected' | 'refunded';
+
+function stageOf(status: string): Stage {
+  if (status === 'VERIFIED') return 'verified';
+  if (status === 'NEEDS_CORRECTION') return 'correction';
+  if (status === 'REJECTED') return 'rejected';
+  if (status === 'REFUNDED') return 'refunded';
+  return 'pending';
+}
+
+const MARK: Record<Stage, ComponentProps<typeof Ionicons>['name']> = {
+  pending: 'time-outline',
+  correction: 'alert-outline',
+  verified: 'checkmark',
+  rejected: 'close',
+  refunded: 'return-up-back-outline',
 };
 
-const STATUS_TONES: Record<string, Tone> = {
-  DRAFT: 'neutral',
-  SUBMITTED: 'pending',
-  NEEDS_CORRECTION: 'pending',
-  VERIFIED: 'verified',
-  REJECTED: 'error',
-  HELD: 'pending',
-};
-
+/**
+ * H18 Contribution receipt, exactly as Figma draws it: the mark, "Slip received", the state pill,
+ * the gold receipt number ("This is not yet a confirmation of payment" until finance verifies it),
+ * the details, what finance does next, then Save PDF, Share and Done. Once verified, the number is
+ * the official receipt (FR-FUND-008).
+ */
 export default function ContributionReceiptScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t } = useTranslation();
-  const language = useLanguage();
-
-  const query = useApiQuery<LoadedContribution>(async () => {
-    if (!id) throw new Error('Missing contribution id');
+  const query = useApiQuery<Loaded>(async () => {
     const contribution = await api().getMyContribution(id);
     let receipt: ContributionReceipt | null = null;
-    if (contribution.status === 'VERIFIED') {
-      try {
-        receipt = await api().getMyContributionReceipt(id);
-      } catch {
-        receipt = null;
-      }
-    }
+    if (contribution.status === 'VERIFIED') receipt = await api().getMyContributionReceipt(id).catch(() => null);
     return { contribution, receipt };
   }, [id]);
 
   return (
-    <Screen
-      title={t('m.fund.receiptTitle')}
-      maxContentWidth={720}
-      onRefresh={query.reload}
-      refreshing={query.loading && query.data !== undefined}>
-      <QueryView query={query}>
-        {({ contribution, receipt }) => (
-          <ContributionDetailView
-            contribution={contribution}
-            receipt={receipt}
-            language={language}
-          />
-        )}
-      </QueryView>
-    </Screen>
+    <SafeAreaView edges={['top', 'bottom']} style={styles.page}>
+      <QueryView query={query}>{(data) => <Receipt {...data} />}</QueryView>
+    </SafeAreaView>
   );
 }
 
-function ContributionDetailView({
-  contribution,
-  receipt,
-  language,
-}: {
-  contribution: ContributionDetail;
-  receipt: ContributionReceipt | null;
-  language: 'ta' | 'en';
-}) {
+function Receipt({ contribution, receipt }: Loaded) {
   const { t } = useTranslation();
-  const tone = STATUS_TONES[contribution.status] || 'neutral';
-  const amountFormatted = `LKR ${(contribution.amountMinor / 100).toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-
-  const statusLabel = t(`m.fund.status${toPascalCase(contribution.status)}` as any, contribution.status);
-  const statusDesc = t(`m.fund.status${toPascalCase(contribution.status)}Desc` as any, '');
-
-  const handleShareReceipt = async () => {
-    if (!receipt) return;
-    try {
-      await Share.share({
-        message: t('m.fund.receiptShareText', {
-          code: receipt.receiptCode,
-          amount: amountFormatted,
-          date: receipt.transferDate,
-          issued: formatDateTime(receipt.issuedAt, language),
-        }),
-      });
-    } catch {
-      // user cancelled or share failed
-    }
+  const language = useLanguage();
+  const view = useRef<ElementRef<typeof View>>(null);
+  const stage = stageOf(contribution.status);
+  const number = receipt?.receiptCode ?? contribution.contributionRef;
+  const amount = `LKR ${(contribution.amountMinor / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+  const submitted = `${formatDayMonth(contribution.createdAt, language)}, ${formatShortTime(contribution.createdAt, language)}`;
+  const rows = [
+    { label: t('m.fund.amount'), value: amount },
+    { label: t('m.fund.purpose'), value: t('m.fund.purposeGeneral') },
+    { label: t('m.fund.bankReference'), value: contribution.bankReference ?? t('m.fund.notGiven') },
+    { label: t('m.fund.submitted'), value: submitted },
+  ];
+  const text: ReceiptText = {
+    title: t(`m.fund.receiptTitle_${stage}`),
+    status: t(`m.fund.receiptStatus_${stage}`),
+    numberLabel: t('m.fund.receiptNumber'),
+    number,
+    numberNote: t(stage === 'verified' ? 'm.fund.officialReceiptNote' : 'm.fund.notConfirmation'),
+    rows,
+    note: t(`m.fund.receiptNext_${stage}`),
   };
 
+  const pdf = useApiAction(() => saveReceiptPdf(view, text, `TMK-${number}.pdf`, t('m.fund.savePdf')));
+  const share = async () => {
+    await Share.share({ message: receipt?.sharePayload ?? t('m.fund.shareSlip', { number, amount, date: submitted }) });
+  };
+  const done = () => router.replace('/hub');
+
   return (
-    <View style={styles.container}>
-      {/* Reference & Review Status Card */}
-      <SurfaceCard style={styles.card}>
-        <View style={styles.headerRow}>
-          <View style={styles.flex}>
-            <AppText step="secondary" tone="muted">
-              {t('m.fund.contributionReference')}
-            </AppText>
-            <AppText step="section" mono style={styles.monoRef}>
-              {contribution.contributionRef}
-            </AppText>
-          </View>
-          <StatusTag tone={tone} label={statusLabel} />
-        </View>
-
-        {statusDesc ? (
-          <AppText step="body" tone="secondary">
-            {statusDesc}
-          </AppText>
-        ) : null}
-
-        {/* Explicit Pending Notice: Never label unverified contributions as official receipts */}
-        {contribution.status !== 'VERIFIED' ? (
-          <Notice tone="info">
-            {t('m.fund.notOfficialReceipt')}
-          </Notice>
-        ) : null}
-      </SurfaceCard>
-
-      {/* Official Verified Receipt Card (Only shown after independent verification) */}
-      {contribution.status === 'VERIFIED' && receipt ? (
-        <SurfaceCard style={[styles.card, styles.verifiedCard]}>
-          <View style={styles.receiptHeader}>
-            <View style={styles.flex}>
-              <AppText step="caption" tone="success">
-                {t('m.fund.officialReceiptHeader')}
-              </AppText>
-              <AppText step="section" mono style={styles.receiptCodeText}>
-                {receipt.receiptCode}
-              </AppText>
+    <>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View ref={view} collapsable={false} style={styles.column}>
+          <View style={styles.top}>
+            <View style={styles.mark} accessible={false}>
+              <Ionicons name={MARK[stage]} size={44} color={homeColors.shortcutAmberIcon} />
             </View>
-            <Ionicons name="shield-checkmark" size={32} color={colors.successText} />
+            <Label size={26} weight={700} color={identityColors.black} align="center" header>
+              {text.title}
+            </Label>
           </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.metaRow}>
-            <AppText step="secondary" tone="muted">{t('m.fund.amountLabel')}</AppText>
-            <AppText step="body" style={styles.amountText}>{amountFormatted}</AppText>
+          <View style={styles.middle}>
+            <View style={[styles.pill, stage === 'verified' ? styles.pillGreen : stage === 'rejected' ? styles.pillRed : styles.pillAmber]}>
+              <Label size={13} weight={700} color={stage === 'verified' ? homeColors.shortcutGreenIcon : stage === 'rejected' ? colors.primary : homeColors.shortcutAmberIcon}>
+                {text.status}
+              </Label>
+            </View>
+            <View style={styles.receipt} accessible accessibilityLabel={`${text.numberLabel} ${number}. ${text.numberNote}`}>
+              <Label size={11} weight={500} color={colors.textMuted} align="center">
+                {text.numberLabel}
+              </Label>
+              <Label size={18} weight={600} color={colors.text} align="center">
+                {number}
+              </Label>
+              <Label size={11} weight={500} color={colors.textMuted} align="center">
+                {text.numberNote}
+              </Label>
+            </View>
           </View>
-
-          <View style={styles.metaRow}>
-            <AppText step="secondary" tone="muted">{t('m.fund.transferDateLabel')}</AppText>
-            <AppText step="body">{receipt.transferDate}</AppText>
-          </View>
-
-          <View style={styles.metaRow}>
-            <AppText step="secondary" tone="muted">{t('m.fund.issuedDate')}</AppText>
-            <AppText step="body">{formatDateTime(receipt.issuedAt, language)}</AppText>
-          </View>
-
-          <Button
-            variant="primary"
-            onPress={handleShareReceipt}
-            label={t('m.fund.shareReceipt')}
-          />
-        </SurfaceCard>
-      ) : null}
-
-      {/* Submission Details Card */}
-      <SurfaceCard style={styles.card}>
-        <AppText step="card" style={styles.sectionHeader}>
-          {t('m.fund.contributionDetailsHeader')}
-        </AppText>
-
-        <View style={styles.metaRow}>
-          <AppText step="secondary" tone="muted">{t('m.fund.amountLabel')}</AppText>
-          <AppText step="body">{amountFormatted}</AppText>
-        </View>
-
-        <View style={styles.metaRow}>
-          <AppText step="secondary" tone="muted">{t('m.fund.bankReferenceLabel')}</AppText>
-          <AppText step="body" mono>{contribution.bankReference}</AppText>
-        </View>
-
-        <View style={styles.metaRow}>
-          <AppText step="secondary" tone="muted">{t('m.fund.transferDateLabel')}</AppText>
-          <AppText step="body">{contribution.transferDate}</AppText>
-        </View>
-
-        <View style={styles.metaRow}>
-          <AppText step="secondary" tone="muted">{t('m.fund.submittedAt')}</AppText>
-          <AppText step="body">
-            {contribution.createdAt ? formatDateTime(contribution.createdAt, language) : '—'}
-          </AppText>
-        </View>
-      </SurfaceCard>
-
-      {/* Timeline & Status History */}
-      {contribution.timeline && contribution.timeline.length > 0 ? (
-        <SurfaceCard style={styles.card}>
-          <AppText step="card" style={styles.sectionHeader}>
-            {t('m.fund.timelineHeader')}
-          </AppText>
-
-          {contribution.timeline.map((entry, index) => {
-            const entryTone = STATUS_TONES[entry.status] || 'neutral';
-            const desc = language === 'ta' ? entry.descriptionTa : entry.descriptionEn;
-            return (
-              <View key={`${entry.status}-${index}`} style={styles.timelineItem}>
-                <View style={styles.timelineIndicator}>
-                  <View style={[styles.timelineDot, { backgroundColor: getToneColor(entryTone) }]} />
-                  {index < contribution.timeline.length - 1 ? <View style={styles.timelineLine} /> : null}
-                </View>
-                <View style={styles.timelineContent}>
-                  <View style={styles.timelineHeaderRow}>
-                    <StatusTag
-                      tone={entryTone}
-                      label={t(`m.fund.status${toPascalCase(entry.status)}` as any, entry.status)}
-                    />
-                    <AppText step="caption" tone="muted">
-                      {formatDateTime(entry.occurredAt, language)}
-                    </AppText>
-                  </View>
-                  {desc ? (
-                    <AppText step="secondary" tone="secondary" style={styles.timelineNote}>
-                      {desc}
-                    </AppText>
-                  ) : null}
+          <View style={styles.details}>
+            {rows.map((row, index) => (
+              <View key={row.label} style={styles.detailBlock}>
+                {index > 0 ? <Divider /> : null}
+                <View style={styles.detailRow} accessible accessibilityLabel={`${row.label}: ${row.value}`}>
+                  <Label size={15} color={colors.textMuted}>
+                    {row.label}
+                  </Label>
+                  <Label size={13} weight={700} color={identityColors.black} align="right" style={styles.value}>
+                    {row.value}
+                  </Label>
                 </View>
               </View>
-            );
-          })}
-        </SurfaceCard>
-      ) : null}
-
-      <Button
-        variant="secondary"
-        onPress={() => router.replace({ pathname: '/fund' } as unknown as Href)}
-        label={t('m.fund.newContribution')}
-      />
-    </View>
+            ))}
+          </View>
+          <Label size={13} color={colors.textMuted} align="center" style={styles.note}>
+            {text.note}
+          </Label>
+        </View>
+        {pdf.error ? <Notice tone="error">{t('m.fund.pdfFailed')}</Notice> : null}
+      </ScrollView>
+      <View style={styles.footer}>
+        <View style={styles.pair}>
+          <View style={styles.half}>
+            <Button label={t('m.fund.savePdf')} icon="download-outline" variant="secondary" busy={pdf.busy} onPress={() => void pdf.run()} />
+          </View>
+          <View style={styles.half}>
+            <Button label={t('m.fund.share')} icon="share-social-outline" variant="secondary" onPress={() => void share()} />
+          </View>
+        </View>
+        <Button label={t('m.fund.done')} onPress={done} />
+      </View>
+    </>
   );
-}
-
-function toPascalCase(str: string): string {
-  return str
-    .toLowerCase()
-    .split('_')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join('');
-}
-
-function getToneColor(tone: Tone): string {
-  switch (tone) {
-    case 'verified':
-      return colors.successText;
-    case 'pending':
-      return colors.warningText;
-    case 'error':
-      return colors.error;
-    default:
-      return colors.textSecondary;
-  }
 }
 
 const styles = StyleSheet.create({
-  container: {
-    gap: spacing[4],
-    paddingBottom: spacing[8],
+  page: { flex: 1, backgroundColor: colors.page },
+  content: { flexGrow: 1, paddingTop: 72, paddingBottom: 24, paddingHorizontal: 30 },
+  column: { width: '100%', maxWidth: 382, alignSelf: 'center', backgroundColor: colors.page },
+  // Figma 93:263: the 91 px mark, the title 20 under it; the pill 35 lower, the receipt 27 under the pill.
+  top: { alignItems: 'center', gap: 20 },
+  mark: {
+    width: 91,
+    height: 89,
+    borderRadius: 45,
+    borderWidth: 2,
+    borderColor: identityColors.receiptEdge,
+    backgroundColor: identityColors.amberPanel,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  card: {
-    gap: spacing[3],
+  middle: { marginTop: 35, gap: 27 },
+  pill: { alignSelf: 'flex-start', height: 24, paddingHorizontal: 8, borderRadius: 10, justifyContent: 'center' },
+  pillAmber: { backgroundColor: homeColors.shortcutAmber },
+  pillGreen: { backgroundColor: homeColors.shortcutGreen },
+  pillRed: { backgroundColor: colors.primaryContainer },
+  receipt: {
+    minHeight: 101,
+    gap: 6,
+    justifyContent: 'center',
+    padding: 11,
+    borderRadius: 15,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: identityColors.receiptEdge,
+    backgroundColor: identityColors.receiptPanel,
   },
-  verifiedCard: {
-    borderColor: colors.successText,
+  // Figma 93:240: 26 under the receipt; rows 50 apart with a line between.
+  details: {
+    marginTop: 26,
+    gap: 13,
+    paddingTop: 20,
+    paddingBottom: 14,
+    paddingHorizontal: 11,
+    borderRadius: 15,
     borderWidth: 1,
+    borderColor: identityColors.cardEdgeStrong,
+    backgroundColor: colors.card,
   },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: spacing[2],
-  },
-  receiptHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  receiptCodeText: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.successText,
-  },
-  flex: {
-    flex: 1,
-  },
-  sectionHeader: {
-    fontWeight: '600',
-  },
-  monoRef: {
-    fontSize: 22,
-    marginTop: spacing[1],
-  },
-  amountText: {
-    fontWeight: '700',
-  },
-  metaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: spacing[1],
-    minHeight: control.touchMin,
-  },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.controlBorder,
-    marginVertical: spacing[1],
-  },
-  timelineItem: {
-    flexDirection: 'row',
-    gap: spacing[3],
-  },
-  timelineIndicator: {
-    alignItems: 'center',
-    width: 16,
-  },
-  timelineDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    marginTop: 6,
-  },
-  timelineLine: {
-    width: 2,
-    flex: 1,
-    backgroundColor: colors.controlBorder,
-    marginVertical: 4,
-  },
-  timelineContent: {
-    flex: 1,
-    paddingBottom: spacing[3],
-    gap: spacing[1],
-  },
-  timelineHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  timelineNote: {
-    marginTop: spacing[1],
-  },
+  detailBlock: { gap: 13 },
+  detailRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 24 },
+  value: { flexShrink: 1 },
+  note: { marginTop: 13 },
+  footer: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: 13, paddingHorizontal: 29, paddingTop: 22, paddingBottom: 18, borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.card },
+  pair: { flexDirection: 'row', gap: 18 },
+  half: { flex: 1 },
 });
