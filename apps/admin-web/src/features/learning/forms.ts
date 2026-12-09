@@ -31,6 +31,7 @@ export const LEARNING_TARGETS: ProblemTargets = {
   too_many_lessons: 'lessons',
   lesson_text_required: 'lessons',
   lesson_minutes_invalid: 'lessons',
+  lesson_key_point_pair: 'lessons',
 };
 
 type Read<T> = { input: T | null; problems: string[] };
@@ -60,7 +61,11 @@ export function parseLessons(json: string): Read<Lesson[]> {
       bodyTa: str(entry.bodyTa),
       bodyEn: str(entry.bodyEn),
       minutes: Number(entry.minutes),
+      // H16 "Remember": optional, but in both languages or neither.
+      rememberTa: str(entry.rememberTa) || null,
+      rememberEn: str(entry.rememberEn) || null,
     };
+    if (Boolean(lesson.rememberTa) !== Boolean(lesson.rememberEn)) problems.push(`lesson_key_point_pair:${index + 1}`);
     if (!lesson.titleTa || !lesson.titleEn || !lesson.bodyTa || !lesson.bodyEn) problems.push(`lesson_text_required:${index + 1}`);
     if (!Number.isInteger(lesson.minutes) || lesson.minutes < 1 || lesson.minutes > 120) problems.push(`lesson_minutes_invalid:${index + 1}`);
     return lesson;

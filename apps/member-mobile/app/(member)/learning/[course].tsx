@@ -15,12 +15,14 @@ import {
   useApiQuery,
   useLanguage,
   useLocalized,
+  useMember,
   useReloadOnFocus,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
 import { ProgressBar } from '@/components/ProgressBar';
 import { orderedLessons, resumeLesson } from '@/features/learning/lessons';
+import { loadCourse } from '@/features/learning/offlineCourse';
 import { api } from '@/lib/api';
 
 function openLesson(course: string, lesson: string) {
@@ -30,7 +32,9 @@ function openLesson(course: string, lesson: string) {
 /** A course: its lessons with what is done, and Start or Resume at the saved lesson (FR-LRN-003). */
 export default function CourseScreen() {
   const { course: id } = useLocalSearchParams<{ course: string }>();
-  const course = useApiQuery(() => api().getCourse(id), [id]);
+  const member = useMember();
+  // Opening a course keeps a copy on the phone, so its lessons read offline (H15).
+  const course = useApiQuery(() => loadCourse(id, member.id), [id, member.id]);
   useReloadOnFocus(course.reload);
   return (
     <Screen edges={['bottom']} maxContentWidth={720} onRefresh={course.reload} refreshing={course.loading && course.data !== undefined}>

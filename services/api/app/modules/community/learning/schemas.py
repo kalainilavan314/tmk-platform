@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from app.core.schemas import CamelModel
 from app.modules.community.learning.repository import Course, Lesson, Progress
@@ -57,6 +57,8 @@ class LessonOut(CamelModel):
     body_en: str
     body_ta: str
     minutes: int
+    remember_en: str | None = Field(description="H16 Remember box: the lesson's key point, when it has one")
+    remember_ta: str | None
     completed: bool
 
 
@@ -77,7 +79,8 @@ class CourseDetailOut(CourseCardOut):
 def _lesson(lesson: Lesson, completed: bool) -> LessonOut:
     return LessonOut(
         id=lesson.id, position=lesson.position, title_en=lesson.title_en, title_ta=lesson.title_ta, body_en=lesson.body_en,
-        body_ta=lesson.body_ta, minutes=lesson.minutes, completed=completed,
+        body_ta=lesson.body_ta, minutes=lesson.minutes, remember_en=lesson.remember_en, remember_ta=lesson.remember_ta,
+        completed=completed,
     )
 
 
@@ -91,6 +94,14 @@ class LessonIn(CamelModel):
     body_en: str = Field(min_length=20, max_length=12000)
     body_ta: str = Field(min_length=20, max_length=18000)
     minutes: int = Field(ge=1, le=120)
+    remember_en: str | None = Field(default=None, min_length=5, max_length=300, description="H16: optional key point")
+    remember_ta: str | None = Field(default=None, min_length=5, max_length=450)
+
+    @model_validator(mode="after")
+    def _remember_in_both_languages(self) -> "LessonIn":
+        if (self.remember_en is None) != (self.remember_ta is None):
+            raise ValueError("Give the key point in Tamil and English, or neither.")
+        return self
 
 
 class CourseIn(CamelModel):
@@ -120,7 +131,8 @@ class ManagedCourseOut(CamelModel):
             id=course.id, course_ref=course.course_ref, title_en=course.title_en, title_ta=course.title_ta,
             summary_en=course.summary_en, summary_ta=course.summary_ta, topic=course.topic,  # type: ignore[arg-type]
             state=course.state,  # type: ignore[arg-type]
-            lessons=[LessonIn(title_en=l.title_en, title_ta=l.title_ta, body_en=l.body_en, body_ta=l.body_ta, minutes=l.minutes)
+            lessons=[LessonIn(title_en=l.title_en, title_ta=l.title_ta, body_en=l.body_en, body_ta=l.body_ta, minutes=l.minutes,
+                              remember_en=l.remember_en, remember_ta=l.remember_ta)
                      for l in lessons],
             published_at=course.published_at,
         )

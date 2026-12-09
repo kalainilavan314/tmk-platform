@@ -71,6 +71,27 @@ def test_progress_is_recorded_only_on_complete_and_resumes_after_save_and_exit(c
     assert tiers == 0  # FR-LRN-004: completing a course never grants a role
 
 
+def test_a_lesson_key_point_shows_in_both_languages_or_not_at_all(client, auth, member_in, area, author):
+    # H16 "Remember": optional, and always in Tamil and English together.
+    member = member_in(area, verified=True, active=True)
+    keyed = {**lesson(1), "rememberEn": "Keep every receipt number.", "rememberTa": "ஒவ்வொரு பற்றுச்சீட்டு இலக்கத்தையும் வைத்திருங்கள்."}
+    half = client.post("/v1/learning/manage/courses", json={
+        "titleEn": "Half a key point", "titleTa": "அரைக் குறிப்பு", "summaryEn": "A course with one language missing.",
+        "summaryTa": "ஒரு மொழி இல்லாத பாடநெறி.", "topic": "movement",
+        "lessons": [{**lesson(1), "rememberEn": "Only in English here."}],
+    }, headers=auth(author))
+    course_id = client.post("/v1/learning/manage/courses", json={
+        "titleEn": "Keeping records", "titleTa": "பதிவுகளை வைத்திருத்தல்", "summaryEn": "Why receipts matter to members.",
+        "summaryTa": "பற்றுச்சீட்டுகள் ஏன் முக்கியம்.", "topic": "movement", "lessons": [keyed, lesson(2)],
+    }, headers=auth(author)).json()["id"]
+    client.post(f"/v1/learning/manage/courses/{course_id}/state", json={"state": "published"}, headers=auth(author))
+    lessons = client.get(f"/v1/learning/courses/{course_id}", headers=auth(member)).json()["lessonList"]
+
+    assert half.status_code == 422
+    assert lessons[0]["rememberEn"] == "Keep every receipt number." and lessons[0]["rememberTa"]
+    assert lessons[1]["rememberEn"] is None and lessons[1]["rememberTa"] is None
+
+
 def test_a_retired_course_stays_in_the_history_of_those_who_took_it(client, auth, member_in, area, author):
     learner, newcomer = (member_in(area, verified=True, active=True) for _ in range(2))
     course_id = published_course(client, auth, author, lessons=1)

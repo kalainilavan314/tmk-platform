@@ -55448,6 +55448,33 @@
             "maximum": 120.0,
             "minimum": 1.0,
             "title": "Minutes"
+          },
+          "rememberEn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rememberen",
+            "description": "H16: optional key point"
+          },
+          "rememberTa": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 450,
+                "minLength": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rememberta"
           }
         },
         "type": "object",
@@ -55491,6 +55518,29 @@
             "type": "integer",
             "title": "Minutes"
           },
+          "rememberEn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rememberen",
+            "description": "H16 Remember box: the lesson's key point, when it has one"
+          },
+          "rememberTa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rememberta"
+          },
           "completed": {
             "type": "boolean",
             "title": "Completed"
@@ -55505,6 +55555,8 @@
           "bodyEn",
           "bodyTa",
           "minutes",
+          "rememberEn",
+          "rememberTa",
           "completed"
         ],
         "title": "LessonOut"

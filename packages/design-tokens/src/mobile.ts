@@ -120,6 +120,9 @@ export const identityColors = {
   issueCover: '#FEE8E8',
   /** H08's photo block when the member adds no photo (Figma #F87B7B). */
   coverCoral: '#F87B7B',
+  // Figma H15's course cover and H16's lesson cover.
+  courseCover: '#FEDADA',
+  lessonCover: '#FBC6C6',
   /** Figma's radio ring on H08's visibility cards. */
   radioRing: '#767676',
   /** Figma's black text on the H07 category buttons and description, a shade darker than ink. */

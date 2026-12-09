@@ -9,7 +9,16 @@ import type { FormState } from '@/lib/formState';
 import { createCourse, updateCourse } from './actions';
 import { LEARNING_TARGETS, MAX_LESSONS, TOPICS, TOPIC_LABELS, lessonNumberOf } from './forms';
 
-type LessonDraft = { uid: number; titleTa: string; titleEn: string; bodyTa: string; bodyEn: string; minutes: string };
+type LessonDraft = {
+  uid: number;
+  titleTa: string;
+  titleEn: string;
+  bodyTa: string;
+  bodyEn: string;
+  minutes: string;
+  rememberTa: string;
+  rememberEn: string;
+};
 
 const BUTTON =
   'inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-card px-3 text-sm font-semibold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50';
@@ -40,13 +49,23 @@ function startingLessons(json: string): LessonDraft[] {
       bodyTa: String(entry.bodyTa ?? ''),
       bodyEn: String(entry.bodyEn ?? ''),
       minutes: String(entry.minutes ?? ''),
+      rememberTa: String(entry.rememberTa ?? ''),
+      rememberEn: String(entry.rememberEn ?? ''),
     };
   });
 }
 
 function serialise(lessons: readonly LessonDraft[]): string {
   return JSON.stringify(
-    lessons.map(({ titleTa, titleEn, bodyTa, bodyEn, minutes }) => ({ titleTa, titleEn, bodyTa, bodyEn, minutes: Number(minutes) })),
+    lessons.map(({ titleTa, titleEn, bodyTa, bodyEn, minutes, rememberTa, rememberEn }) => ({
+      titleTa,
+      titleEn,
+      bodyTa,
+      bodyEn,
+      minutes: Number(minutes),
+      rememberTa,
+      rememberEn,
+    })),
   );
 }
 
@@ -185,6 +204,26 @@ function LessonBuilder({ form, initialJson, state }: { form: string; initialJson
                 <LessonInput id={`${base}-titleEn`} label="Lesson title in English" lang="en" value={lesson.titleEn} min={3} max={120} onChange={(value) => update(lesson.uid, { titleEn: value })} />
                 <LessonInput id={`${base}-bodyTa`} label="Lesson text in Tamil" lang="ta" value={lesson.bodyTa} min={20} max={18000} long onChange={(value) => update(lesson.uid, { bodyTa: value })} />
                 <LessonInput id={`${base}-bodyEn`} label="Lesson text in English" lang="en" value={lesson.bodyEn} min={20} max={12000} long onChange={(value) => update(lesson.uid, { bodyEn: value })} />
+                <LessonInput
+                  id={`${base}-rememberTa`}
+                  label="Key point in Tamil (optional, the app's “Remember” box)"
+                  lang="ta"
+                  value={lesson.rememberTa}
+                  min={5}
+                  max={450}
+                  optional
+                  onChange={(value) => update(lesson.uid, { rememberTa: value })}
+                />
+                <LessonInput
+                  id={`${base}-rememberEn`}
+                  label="Key point in English (optional)"
+                  lang="en"
+                  value={lesson.rememberEn}
+                  min={5}
+                  max={300}
+                  optional
+                  onChange={(value) => update(lesson.uid, { rememberEn: value })}
+                />
               </div>
               <div className="flex flex-col gap-1 md:max-w-48">
                 <label htmlFor={`${base}-minutes`} className="text-sm font-semibold">
@@ -210,7 +249,7 @@ function LessonBuilder({ form, initialJson, state }: { form: string; initialJson
       <button
         type="button"
         disabled={lessons.length >= MAX_LESSONS}
-        onClick={() => setLessons((all) => [...all, { uid: next(), titleTa: '', titleEn: '', bodyTa: '', bodyEn: '', minutes: '5' }])}
+        onClick={() => setLessons((all) => [...all, { uid: next(), titleTa: '', titleEn: '', bodyTa: '', bodyEn: '', minutes: '5', rememberTa: '', rememberEn: '' }])}
         className={`${BUTTON} w-fit`}>
         + Add lesson
       </button>
@@ -226,6 +265,7 @@ function LessonInput({
   min,
   max,
   long,
+  optional = false,
   onChange,
 }: {
   id: string;
@@ -235,17 +275,18 @@ function LessonInput({
   min: number;
   max: number;
   long?: boolean;
+  optional?: boolean;
   onChange: (value: string) => void;
 }) {
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-sm font-semibold">
-        {label} <span aria-hidden="true">*</span>
+        {label} {optional ? null : <span aria-hidden="true">*</span>}
       </label>
       {long ? (
-        <textarea id={id} lang={lang} value={value} onChange={(event) => onChange(event.target.value)} required minLength={min} maxLength={max} rows={6} className={TEXTAREA} />
+        <textarea id={id} lang={lang} value={value} onChange={(event) => onChange(event.target.value)} required={!optional} minLength={min} maxLength={max} rows={6} className={TEXTAREA} />
       ) : (
-        <input id={id} lang={lang} value={value} onChange={(event) => onChange(event.target.value)} required minLength={min} maxLength={max} className={CONTROL} />
+        <input id={id} lang={lang} value={value} onChange={(event) => onChange(event.target.value)} required={!optional} minLength={min} maxLength={max} className={CONTROL} />
       )}
     </div>
   );

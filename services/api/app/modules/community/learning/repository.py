@@ -75,11 +75,13 @@ class Lesson:
     body_en: str
     body_ta: str
     minutes: int
+    remember_en: str | None = None
+    remember_ta: str | None = None
 
 
 def lessons(db: Session, course_id: uuid.UUID) -> list[Lesson]:
     rows = db.execute(
-        text("""SELECT id, course_id, position, title_en, title_ta, body_en, body_ta, minutes
+        text("""SELECT id, course_id, position, title_en, title_ta, body_en, body_ta, minutes, remember_en, remember_ta
                 FROM community.course_lesson WHERE course_id = :id ORDER BY position"""),
         {"id": course_id},
     ).mappings()
@@ -91,10 +93,11 @@ def replace_lessons(db: Session, course_id: uuid.UUID, items: list[dict[str, Any
     for position, item in enumerate(items, start=1):
         db.execute(
             text(
-                """INSERT INTO community.course_lesson (course_id, position, title_en, title_ta, body_en, body_ta, minutes)
-                   VALUES (:course, :position, :title_en, :title_ta, :body_en, :body_ta, :minutes)"""
+                """INSERT INTO community.course_lesson (course_id, position, title_en, title_ta, body_en, body_ta, minutes,
+                       remember_en, remember_ta)
+                   VALUES (:course, :position, :title_en, :title_ta, :body_en, :body_ta, :minutes, :remember_en, :remember_ta)"""
             ),
-            {**item, "course": course_id, "position": position},
+            {"remember_en": None, "remember_ta": None, **item, "course": course_id, "position": position},
         )
 
 

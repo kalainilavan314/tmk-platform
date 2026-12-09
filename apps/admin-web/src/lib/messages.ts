@@ -1999,6 +1999,10 @@ const NUMBERED_PROBLEMS: Record<string, (n: string) => BilingualText> = {
     ta: `பாடம் ${n} இன் தலைப்பையும் உரையையும் தமிழிலும் ஆங்கிலத்திலும் எழுதவும்.`,
     en: `Lesson ${n} needs its title and text in Tamil and English.`,
   }),
+  lesson_key_point_pair: (n) => ({
+    ta: `பாடம் ${n} இன் முக்கிய குறிப்பைத் தமிழிலும் ஆங்கிலத்திலும் எழுதவும், அல்லது இரண்டையும் வெறுமையாக விடவும்.`,
+    en: `Write lesson ${n}'s key point in Tamil and English, or leave both empty.`,
+  }),
   lesson_minutes_invalid: (n) => ({
     ta: `பாடம் ${n} இற்கு 1 முதல் 120 வரையான நிமிடங்களை உள்ளிடவும்.`,
     en: `Give lesson ${n} between 1 and 120 minutes.`,

@@ -18882,6 +18882,13 @@ export interface components {
             bodyTa: string;
             /** Minutes */
             minutes: number;
+            /**
+             * Rememberen
+             * @description H16: optional key point
+             */
+            rememberEn?: string | null;
+            /** Rememberta */
+            rememberTa?: string | null;
         };
         /** LessonOut */
         LessonOut: {
@@ -18902,6 +18909,13 @@ export interface components {
             bodyTa: string;
             /** Minutes */
             minutes: number;
+            /**
+             * Rememberen
+             * @description H16 Remember box: the lesson's key point, when it has one
+             */
+            rememberEn: string | null;
+            /** Rememberta */
+            rememberTa: string | null;
             /** Completed */
             completed: boolean;
         };
