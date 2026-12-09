@@ -57,9 +57,8 @@ jobs:
           grep -q "expo.useLegacyPackaging" app/build.gradle || { echo "The template no longer reads expo.useLegacyPackaging"; exit 1; }
           # The generated file has no newline at its end: start a new line, or the setting joins the
           # last property (expo.inlineModules.watchedDirectories) and breaks its JSON.
-          printf '
-expo.useLegacyPackaging=true
-' >> gradle.properties
+          echo >> gradle.properties
+          echo "expo.useLegacyPackaging=true" >> gradle.properties
           grep -qx "expo.useLegacyPackaging=true" gradle.properties
       - name: Build the release APK
         working-directory: apps/${{ matrix.app }}/android
