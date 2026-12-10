@@ -14,7 +14,21 @@ import { figmaStyles, px } from '@my-people/mobile-ui';
  * The red header of the Figma Home section's inner screens (H04 Community and later): the
  * see-through back tile, the white 22 px title, an 18 px line under it, then the gold zig-zag edge.
  */
-export function RedHeader({ title, line, onBack }: { title: string; line?: string; onBack?: () => void }) {
+export function RedHeader({
+  title,
+  line,
+  subtitle,
+  headline,
+  onBack,
+}: {
+  title: string;
+  line?: string;
+  /** C05's 13 px line under the title ("Your own journey, no ranking"). */
+  subtitle?: string;
+  /** C05's 26 px bold line ("4 of 7 milestones"). */
+  headline?: string;
+  onBack?: () => void;
+}) {
   const { t } = useTranslation();
   const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
   return (
@@ -29,10 +43,22 @@ export function RedHeader({ title, line, onBack }: { title: string; line?: strin
             style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
             <Ionicons name="chevron-back" size={px(22)} color={colors.onPrimary} accessible={false} />
           </Pressable>
-          <Label size={22} weight={700} color={colors.onPrimary} header style={styles.title}>
-            {title}
-          </Label>
+          <View style={styles.title}>
+            <Label size={22} weight={700} color={colors.onPrimary} header>
+              {title}
+            </Label>
+            {subtitle ? (
+              <Label size={13} color={colors.onPrimary}>
+                {subtitle}
+              </Label>
+            ) : null}
+          </View>
         </View>
+        {headline ? (
+          <Label size={26} weight={700} color={colors.onPrimary} style={styles.line}>
+            {headline}
+          </Label>
+        ) : null}
         {line ? (
           <Label size={18} weight={500} color={colors.onPrimary} style={styles.line}>
             {line}

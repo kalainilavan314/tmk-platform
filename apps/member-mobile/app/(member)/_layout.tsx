@@ -32,8 +32,8 @@ export default function MemberLayout() {
       <Stack.Screen name="verify/appeal" options={{ title: t('m.verify.appealTitle') }} />
       <Stack.Screen name="verify/assisted" options={{ title: t('m.verify.assistedTitle') }} />
       <Stack.Screen name="card/code" options={{ presentation: 'fullScreenModal', headerShown: false }} />
-      <Stack.Screen name="card/progress" options={{ title: t('m.card.progressTitle') }} />
-      <Stack.Screen name="card/share" options={{ title: t('m.card.shareTitle') }} />
+      <Stack.Screen name="card/progress" options={{ title: t('m.card.progressTitle'), headerShown: false }} />
+      <Stack.Screen name="card/share" options={{ title: t('m.card.shareTitle'), headerShown: false }} />
       <Stack.Screen name="card/photo" options={{ title: t('m.card.photoTitle') }} />
       <Stack.Screen name="card/sign" options={{ title: t('m.card.signTitle') }} />
       <Stack.Screen name="card/full" options={{ presentation: 'fullScreenModal', headerShown: false }} />
