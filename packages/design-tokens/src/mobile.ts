@@ -137,6 +137,8 @@ export const identityColors = {
   choiceTileRed: '#FEEEEC',
   /** E08's dark strip on the red pass page. */
   passStrip: '#3F070B',
+  /** G03's grey caption lines on the dark photo page. */
+  captionGrey: '#DDDADB',
 } as const;
 
 /**

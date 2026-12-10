@@ -48,8 +48,8 @@ export default function MemberLayout() {
       <Stack.Screen name="events/[id]" options={{ title: t('m.events.details'), headerShown: false }} />
       <Stack.Screen name="events/[id]/rsvp" options={{ title: t('m.events.rsvpTitle'), headerShown: false }} />
       <Stack.Screen name="events/[id]/pass" options={{ title: t('m.events.passTitle'), headerShown: false }} />
-      <Stack.Screen name="gallery/[id]" options={{ title: t('m.gallery.title') }} />
-      <Stack.Screen name="gallery/photo" options={{ title: t('m.gallery.title') }} />
+      <Stack.Screen name="gallery/[id]" options={{ title: t('m.gallery.title'), headerShown: false }} />
+      <Stack.Screen name="gallery/photo" options={{ title: t('m.gallery.title'), headerShown: false }} />
       <Stack.Screen name="profile/index" options={{ title: t('m.profile.title') }} />
       <Stack.Screen name="profile/edit" options={{ title: t('m.profile.editProfile') }} />
       <Stack.Screen name="profile/activity" options={{ title: t('m.profile.myActivity') }} />
