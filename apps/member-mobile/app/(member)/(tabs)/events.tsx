@@ -2,94 +2,90 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
+import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
 
-import { AppText, Button, ChipRow, Screen, SurfaceCard, TextField, useApiQuery, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
-
-import { PhotoBackdrop } from '@/components/PhotoBackdrop';
+import { FigmaSearch } from '@/components/FigmaSearch';
+import { PanelTabs } from '@/components/PanelTabs';
 import { QueryView } from '@/components/QueryView';
-import { EventRow } from '@/features/events/EventRow';
+import { HeaderTile, StepScreen } from '@/components/StepScreen';
+import { EventCard } from '@/features/events/EventCard';
+import { DEFAULT_FILTERS, EventFilterSheet, filtersActive, filtersToQuery, type EventFilterState } from '@/features/events/EventFilterSheet';
+import { Label } from '@/features/identity/parts';
 import { api } from '@/lib/api';
 
-type Filter = 'mine' | 'all' | 'week' | 'month';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function untilFor(filter: Filter): string | undefined {
-  if (filter === 'week') return new Date(Date.now() + 7 * DAY_MS).toISOString();
-  if (filter === 'month') return new Date(Date.now() + 31 * DAY_MS).toISOString();
-  return undefined;
-}
+type Tab = 'upcoming' | 'mine' | 'past';
 
 /**
- * E01: events still to come. "My area" is only the default and never hides
- * anything for good (BR-057); the list needs no map or location permission.
+ * E01 Events: search, Upcoming / My RSVPs / Past, then the events as Figma's white cards (the next one
+ * large). "My area" is only the default filter and never hides anything for good (BR-057); the list
+ * needs no map or location permission.
  */
 export default function EventsScreen() {
   const { t } = useTranslation();
-  const [filter, setFilter] = useState<Filter>('mine');
+  const [tab, setTab] = useState<Tab>('upcoming');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
-  const events = useApiQuery(
-    () => api().listEvents({ scope: filter === 'mine' ? 'mine' : 'all', until: untilFor(filter), q: query || undefined }),
-    [filter, query],
-  );
+  const [filters, setFilters] = useState<EventFilterState>(DEFAULT_FILTERS);
+  const [sheet, setSheet] = useState(false);
+  const events = useApiQuery(() => api().listEvents(filtersToQuery(filters, tab, query)), [filters, tab, query]);
   useReloadOnFocus(events.reload);
 
   return (
-    <Screen
-      title={t('m.events.title')}
-      subtitle={t('m.events.subtitle')}
-      edges={[]}
-      maxContentWidth={720}
-      backdrop={<PhotoBackdrop />}
-      onRefresh={events.reload}
-      refreshing={events.loading && events.data !== undefined}>
-      <TextField
-        label={t('m.events.search')}
-        value={search}
-        onChangeText={setSearch}
-        onSubmitEditing={() => setQuery(search.trim())}
-        onBlur={() => setQuery(search.trim())}
-        returnKeyType="search"
-        autoCorrect={false}
+    <>
+      <StepScreen
+        title={t('m.events.title')}
+        steps={0}
+        current={0}
+        gap={16}
+        action={<HeaderTile icon="options-outline" label={t('m.events.filters')} onPress={() => setSheet(true)} dot={filtersActive(filters)} />}
+        onRefresh={events.reload}
+        refreshing={events.loading && events.data !== undefined}>
+        <FigmaSearch value={search} onChangeText={setSearch} onSubmit={() => setQuery(search.trim())} placeholder={t('m.events.searchPlaces')} />
+        <PanelTabs
+          label={t('m.events.title')}
+          selected={tab}
+          onSelect={setTab}
+          tabWidth={98}
+          gap={40}
+          options={[
+            { key: 'upcoming', label: t('m.events.tabUpcoming') },
+            { key: 'mine', label: t('m.events.tabMine') },
+            { key: 'past', label: t('m.events.tabPast') },
+          ]}
+        />
+        <QueryView query={events}>
+          {(list) => (
+            <View style={styles.list} accessibilityLiveRegion="polite">
+              {list.length === 0 ? (
+                <Label size={15} color={colors.textMuted} align="center" style={styles.empty}>
+                  {filters.area === 'all' ? t('m.events.empty') : t('m.events.emptyMine')}
+                </Label>
+              ) : null}
+              {list.map((event, index) => (
+                <EventCard key={event.id} event={event} featured={tab === 'upcoming' && index === 0} past={tab === 'past'} />
+              ))}
+            </View>
+          )}
+        </QueryView>
+      </StepScreen>
+      <EventFilterSheet
+        visible={sheet}
+        value={filters}
+        tab={tab}
+        query={query}
+        onClose={() => setSheet(false)}
+        onApply={(next) => {
+          setFilters(next);
+          setSheet(false);
+        }}
       />
-      <ChipRow
-        label={t('m.events.title')}
-        selected={filter}
-        onSelect={setFilter}
-        options={[
-          { key: 'mine', label: t('m.events.myArea') },
-          { key: 'all', label: t('m.events.all') },
-          { key: 'week', label: t('m.events.thisWeek') },
-          { key: 'month', label: t('m.events.thisMonth') },
-        ]}
-      />
-      <QueryView query={events}>
-        {(list) => (
-          <View style={styles.list} accessibilityLiveRegion="polite">
-            {list.length === 0 ? (
-              <SurfaceCard variant="glass">
-                <AppText step="secondary" tone="muted">
-                  {filter === 'mine' ? t('m.events.emptyMine') : t('m.events.empty')}
-                </AppText>
-                {filter === 'mine' ? (
-                  <Button label={t('m.events.showAll')} variant="secondary" onPress={() => setFilter('all')} />
-                ) : null}
-              </SurfaceCard>
-            ) : (
-              <AppText step="secondary" tone="muted">
-                {t('m.events.results', { count: list.length })}
-              </AppText>
-            )}
-            {list.map((event) => (
-              <EventRow key={event.id} event={event} />
-            ))}
-          </View>
-        )}
-      </QueryView>
-    </Screen>
+    </>
   );
 }
 
-const styles = figmaStyles({ list: { gap: spacing[3] } });
+// Figma: 20 px between the tabs and the first card, 16 px between cards.
+const styles = figmaStyles({
+  list: { gap: 16, marginTop: 4 },
+  empty: { paddingVertical: 24 },
+});

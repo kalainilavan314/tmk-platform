@@ -43,9 +43,13 @@ export function Label({
 const PILL = {
   green: { background: colors.successBackground, text: colors.successText },
   amber: { background: identityColors.amberPanel, text: identityColors.amberText },
+  red: { background: identityColors.dangerPanel, text: identityColors.replyText },
+  grey: { background: identityColors.tagGrey, text: colors.text },
 } as const;
 
-/** Figma's 24 px status pill: "✓ Clear", "Needed", "✓ Verified", "In review". */
+export type PillTone = keyof typeof PILL;
+
+/** Figma's 24 px status pill: "✓ Clear", "Needed", "✓ Verified", "In review", "Reply", "Meeting". */
 export function Pill({ tone, label, tick = false }: { tone: keyof typeof PILL; label: string; tick?: boolean }) {
   return (
     <View style={[styles.pill, { backgroundColor: PILL[tone].background }]}>

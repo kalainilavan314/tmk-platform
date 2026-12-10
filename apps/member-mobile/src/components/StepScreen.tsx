@@ -1,11 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import type { ComponentProps, ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors } from '@my-people/design-tokens/mobile';
+import { colors, homeColors } from '@my-people/design-tokens/mobile';
 import { fontFamilyFor, useLanguage, figmaStyles, px } from '@my-people/mobile-ui';
+
+type IconName = ComponentProps<typeof Ionicons>['name'];
 
 type Props = {
   title: string;
@@ -16,7 +18,8 @@ type Props = {
   current: number;
   /** Space above the panel's first block; 50 px under a progress bar, 23 px without one (A11). */
   panelTop?: number;
-  onBack: () => void;
+  /** The back tile; a tab's own screen (E01, G01, P01) has none and its title starts at the edge. */
+  onBack?: () => void;
   /** The buttons in the white strip under the cream panel; none on A16, whose buttons sit in the panel. */
   footer?: ReactNode;
   /** The filled segments' colour: red for sign-up and identity, gold for the optional questions (A15). */
@@ -25,15 +28,28 @@ type Props = {
   gap?: number;
   /** A 45 × 41 tile on the right of the header, such as H06's share button. */
   action?: ReactNode;
+  /** Pull to refresh on the panel. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
   children: ReactNode;
 };
+
+/** Figma's 45 × 41 header tile (Frame 39, 58): back, share, map and filter buttons, with an optional gold dot. */
+export function HeaderTile({ icon, label, onPress, dot = false }: { icon: IconName; label: string; onPress: () => void; dot?: boolean }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} style={({ pressed }) => [styles.back, pressed && styles.backPressed]}>
+      <Ionicons name={icon} size={px(22)} color={colors.text} />
+      {dot ? <View style={styles.dot} accessible={false} /> : null}
+    </Pressable>
+  );
+}
 
 /**
  * The frame of the Figma sign-up and identity screens (A03 to A09, A11, A13, A14): a white header with the 45 × 41 back tile,
  * the 22 px title and its step line; a cream panel between two fine lines holding the progress bar
  * and the form in a 382 px column; the buttons fixed in a white strip at the bottom (A15, A16 too).
  */
-export function StepScreen({ title, subtitle, steps, current, onBack, footer, progressColor = colors.primary, gap = 28, panelTop = 50, action, children }: Props) {
+export function StepScreen({ title, subtitle, steps, current, onBack, footer, progressColor = colors.primary, gap = 28, panelTop = 50, action, onRefresh, refreshing = false, children }: Props) {
   const { t } = useTranslation();
   const language = useLanguage();
   const font = (weight: 400 | 700) => ({ fontFamily: fontFamilyFor(language, weight) });
@@ -41,14 +57,7 @@ export function StepScreen({ title, subtitle, steps, current, onBack, footer, pr
   return (
     <View style={styles.page}>
       <SafeAreaView edges={['top']} style={styles.header}>
-        <Pressable
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t('m.common.back')}
-          hitSlop={4}
-          style={({ pressed }) => [styles.back, pressed && styles.backPressed]}>
-          <Ionicons name="chevron-back" size={px(22)} color={colors.text} />
-        </Pressable>
+        {onBack ? <HeaderTile icon="chevron-back" label={t('m.common.back')} onPress={onBack} /> : null}
         <View style={[styles.titles, !subtitle && styles.titleOnly]}>
           <Text style={[styles.title, font(700)]} accessibilityRole="header">
             {title}
@@ -63,7 +72,11 @@ export function StepScreen({ title, subtitle, steps, current, onBack, footer, pr
       </SafeAreaView>
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', android: undefined })}>
-        <ScrollView style={styles.panel} contentContainerStyle={[styles.panelContent, { paddingTop: panelTop }]} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          style={styles.panel}
+          contentContainerStyle={[styles.panelContent, { paddingTop: panelTop }]}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} /> : undefined}>
           <View style={[styles.column, { gap }]}>
             {steps > 0 ? (
               <View style={styles.progress} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -108,6 +121,8 @@ const styles = figmaStyles({
     backgroundColor: colors.page,
   },
   backPressed: { backgroundColor: colors.track },
+  // The filter tile's 8 px gold dot while filters are on (E01).
+  dot: { position: 'absolute', top: 8, right: 9, width: 8, height: 8, borderRadius: 4, backgroundColor: homeColors.unreadDot },
   titles: { flex: 1 },
   // A title alone sits centred on the 41 px back tile (H03).
   titleOnly: { minHeight: 41, justifyContent: 'center' },

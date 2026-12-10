@@ -161,11 +161,22 @@ def published_events(
     search: str | None,
     participation: str | None,
     limit: int,
+    past: bool = False,
+    replied: bool = False,
+    starts_after: datetime | None = None,
 ) -> list[EventListItem]:
-    """Published and cancelled events still to come, soonest first. area_keys narrows to events
-    whose scope is one of those areas (BR-057: "My area" is a filter, not a restriction)."""
-    conditions = ["e.state IN ('published', 'cancelled')", "e.ends_at >= :starts_from"]
+    """Published and cancelled events still to come, soonest first; with past, those already over,
+    latest first (E01's Past tab). area_keys narrows to events whose scope is one of those areas
+    (BR-057: "My area" is a filter, not a restriction). replied keeps only events the member has
+    answered (E01's My RSVPs, E05)."""
+    ends = "e.ends_at < :starts_from" if past else "e.ends_at >= :starts_from"
+    conditions = ["e.state IN ('published', 'cancelled')", ends]
     params: dict[str, Any] = {"member": member_id, "starts_from": starts_from, "limit": limit}
+    if starts_after is not None:
+        conditions.append("e.starts_at >= :starts_after")
+        params["starts_after"] = starts_after
+    if replied:
+        conditions.append("mine.response IS NOT NULL")
     if area_keys is not None:
         conditions.append("e.area_key = ANY(CAST(:area_keys AS text[]))")
         params["area_keys"] = area_keys
@@ -190,7 +201,7 @@ def published_events(
             JOIN events.event e ON e.id = ev.id
             LEFT JOIN events.rsvp mine ON mine.event_id = e.id AND mine.member_id = :member
             WHERE {" AND ".join(conditions)}
-            ORDER BY e.starts_at, e.event_ref LIMIT :limit
+            ORDER BY e.starts_at {"DESC" if past else ""}, e.event_ref LIMIT :limit
             """
         ),
         params,

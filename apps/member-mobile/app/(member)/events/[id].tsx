@@ -1,156 +1,203 @@
-import type { EventDetail, RsvpResponse } from '@my-people/api-client';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { EventDetail } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { Fragment, type ComponentProps } from 'react';
+import { Pressable, RefreshControl, ScrollView, Share, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, spacing } from '@my-people/design-tokens/mobile';
-
-import {
-  AppText,
-  Button,
-  ChipRow,
-  formatDate,
-  formatDateTime,
-  formatSpan,
-  Notice,
-  Screen,
-  StatusTag,
-  SurfaceCard,
-  useApiAction,
-  useApiQuery,
-  useLanguage,
-  useLocalized,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, formatDate, formatDateTime, formatSpan, Notice, px, useApiQuery, useLanguage, useLocalized, useReloadOnFocus } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
+import { HeaderTile } from '@/components/StepScreen';
+import { ZigzagEdge } from '@/components/ZigzagEdge';
+import { eventStatus } from '@/features/events/EventCard';
+import { Card, Divider, Label, Pill } from '@/features/identity/parts';
 import { api } from '@/lib/api';
-import { errorMessage } from '@/lib/errors';
 
-/** E02 to E05: the event's details and the member's answer. Success shows only after the server confirmed it. */
-export default function EventDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const event = useApiQuery(() => api().getEvent(id), [id]);
-  return (
-    <Screen edges={['bottom']} maxContentWidth={720} onRefresh={event.reload} refreshing={event.loading && event.data !== undefined}>
-      <QueryView query={event}>{(data) => <EventBody event={data} reload={event.reload} />}</QueryView>
-    </Screen>
-  );
-}
+type IconName = ComponentProps<typeof Ionicons>['name'];
 
-function Detail({ label, value }: { label: string; value: string }) {
-  if (!value) return null;
+/** E06's amber detail rows: a 39 × 38 tile, a bold 15 px line and a grey 13 px line. */
+function InfoRow({ icon, title, detail }: { icon: IconName; title: string; detail?: string }) {
   return (
-    <View style={styles.detail}>
-      <AppText step="label">{label}</AppText>
-      <AppText step="body" tone="secondary">
-        {value}
-      </AppText>
+    <View style={styles.infoRow}>
+      <View style={styles.infoTile} accessible={false}>
+        <Ionicons name={icon} size={px(21)} color={identityColors.amberText} />
+      </View>
+      <View style={styles.flex}>
+        <Label size={15} weight={700}>
+          {title}
+        </Label>
+        {detail ? (
+          <Label size={13} color={colors.textMuted}>
+            {detail}
+          </Label>
+        ) : null}
+      </View>
     </View>
   );
 }
 
-function EventBody({ event, reload }: { event: EventDetail; reload: () => void }) {
+/** "4:00 Welcome" lines become E06's agenda rows: the time in grey on the left, the item in bold on the right. */
+function agendaRows(agenda: string): { time: string; item: string }[] {
+  return agenda
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const match = /^(\d{1,2}[:.]\d{2}(?:\s?[AaPp][Mm])?)\s*[-–·]?\s*(.+)$/.exec(line);
+      return match ? { time: match[1], item: match[2] } : { time: '', item: line };
+    });
+}
+
+/** E06 Event detail: the event's cover, its type and the member's answer, the details card and the agenda. */
+export default function EventDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const event = useApiQuery(() => api().getEvent(id), [id]);
+  useReloadOnFocus(event.reload);
+  return (
+    <View style={styles.page}>
+      <QueryView query={event}>{(data) => <EventBody event={data} reload={event.reload} refreshing={event.loading} />}</QueryView>
+    </View>
+  );
+}
+
+function EventBody({ event, reload, refreshing }: { event: EventDetail; reload: () => void; refreshing: boolean }) {
   const { t } = useTranslation();
   const language = useLanguage();
   const localized = useLocalized();
-  const [saved, setSaved] = useState<string | null>(null);
-  const respond = useApiAction(async (response: RsvpResponse) => {
-    const result = await api().respondToEvent(event.id, response);
-    setSaved(result.response);
-    reload();
-  });
+  const title = localized(event.titleEn, event.titleTa);
   const cancelled = event.state === 'cancelled';
   const over = new Date(event.endsAt).getTime() < Date.now();
-  const answer = event.myResponse === 'waitlisted' ? 'going' : event.myResponse;
+  const status = eventStatus(event, t, over);
   const description = localized(event.descriptionEn, event.descriptionTa);
-  const hasDetails = Boolean(description || event.agenda || event.accessibility || event.contactRoute);
+  const agenda = agendaRows(event.agenda);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/events'));
+  const share = () =>
+    void Share.share({ message: `${title}\n${formatDate(event.startsAt, language)} · ${formatSpan(event.startsAt, event.endsAt, language)}\n${event.venue}` });
+  const going = event.myResponse === 'going';
 
   return (
     <>
-      <AppText step="page" accessibilityRole="header">
-        {localized(event.titleEn, event.titleTa)}
-      </AppText>
-      <AppText step="secondary" tone="muted" mono>
-        {event.eventRef}
-      </AppText>
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.scroll}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={reload} tintColor={colors.primary} />}>
+        <View style={styles.cover}>
+          <SafeAreaView edges={['top']} style={styles.coverBar}>
+            <HeaderTile icon="chevron-back" label={t('m.common.back')} onPress={back} />
+            <HeaderTile icon="share-social-outline" label={t('m.common.share')} onPress={share} />
+          </SafeAreaView>
+        </View>
+        <ZigzagEdge />
 
-      {cancelled ? (
-        <Notice tone="error" title={t('m.events.cancelled')}>
-          {event.cancelReason ? t('m.events.cancelReason', { reason: event.cancelReason }) : undefined}
-        </Notice>
-      ) : null}
-      {event.attendedAt ? (
-        <StatusTag tone="verified" label={t('m.events.attended', { time: formatDateTime(event.attendedAt, language) })} />
-      ) : null}
+        <View style={styles.body}>
+          <View style={styles.pills}>
+            {status ? <Pill tone={status.tone} label={status.label} tick={status.tick} /> : null}
+            <Pill tone="grey" label={t(`m.events.type_${event.eventType}`, { defaultValue: t('m.events.type_other') })} />
+          </View>
+          <Label size={30} weight={700} header>
+            {title}
+          </Label>
 
-      <SurfaceCard style={styles.summary}>
-        <Detail label={t('m.events.when')} value={`${formatDate(event.startsAt, language)} · ${formatSpan(event.startsAt, event.endsAt, language)}`} />
-        <Detail label={t('m.events.where')} value={event.venue} />
-        <Detail label={t('m.events.meetingPoint')} value={event.meetingPoint} />
-        {event.placesLeft !== null ? (
-          <AppText step="secondary" tone="muted">
-            {event.placesLeft > 0 ? t('m.events.placesLeft', { count: event.placesLeft }) : t('m.events.full')}
-          </AppText>
-        ) : null}
-      </SurfaceCard>
+          {cancelled ? (
+            <Notice tone="error" title={t('m.events.cancelled')}>
+              {event.cancelReason ? t('m.events.cancelReason', { reason: event.cancelReason }) : undefined}
+            </Notice>
+          ) : null}
+          {event.attendedAt ? <Pill tone="green" tick label={t('m.events.attended', { time: formatDateTime(event.attendedAt, language) })} /> : null}
+
+          <Card style={styles.infoCard}>
+            <InfoRow icon="calendar-outline" title={formatDate(event.startsAt, language)} detail={formatSpan(event.startsAt, event.endsAt, language)} />
+            <Divider />
+            <InfoRow icon="location-outline" title={event.venue} detail={event.meetingPoint || undefined} />
+            {event.accessibility ? (
+              <>
+                <Divider />
+                <InfoRow icon="accessibility-outline" title={t('m.events.access')} detail={event.accessibility} />
+              </>
+            ) : null}
+            {event.contactRoute ? (
+              <>
+                <Divider />
+                <InfoRow icon="person-outline" title={t('m.events.organiser')} detail={event.contactRoute} />
+              </>
+            ) : null}
+            {event.placesLeft !== null ? (
+              <>
+                <Divider />
+                <InfoRow icon="people-outline" title={event.placesLeft > 0 ? t('m.events.placesLeft', { count: event.placesLeft }) : t('m.events.full')} />
+              </>
+            ) : null}
+          </Card>
+
+          {description ? (
+            <Label size={15} color={colors.textMuted}>
+              {description}
+            </Label>
+          ) : null}
+
+          {agenda.length > 0 ? (
+            <Card style={styles.agenda}>
+              <Label size={15} weight={700}>
+                {t('m.events.agenda')}
+              </Label>
+              {agenda.map((row, index) => (
+                <Fragment key={`${row.time}-${index}`}>
+                  {index > 0 ? <Divider /> : null}
+                  <View style={styles.agendaRow}>
+                    {row.time ? (
+                      <Label size={15} color={colors.textMuted}>
+                        {row.time}
+                      </Label>
+                    ) : null}
+                    <Label size={15} weight={700} align={row.time ? 'right' : undefined} style={styles.flex}>
+                      {row.item}
+                    </Label>
+                  </View>
+                </Fragment>
+              ))}
+            </Card>
+          ) : null}
+        </View>
+      </ScrollView>
 
       {!cancelled && !over ? (
-        <SurfaceCard>
-          <AppText step="section" accessibilityRole="header">
-            {t('m.events.answer')}
-          </AppText>
-          <ChipRow
-            label={t('m.events.answer')}
-            selected={answer}
-            onSelect={(response) => void respond.run(response)}
-            options={[
-              { key: 'going', label: t('m.events.going') },
-              { key: 'maybe', label: t('m.events.maybe') },
-              { key: 'declined', label: t('m.events.declined') },
-            ]}
-          />
-          {respond.busy ? (
-            <AppText step="secondary" tone="muted">
-              {t('m.common.saving')}
-            </AppText>
-          ) : null}
-          {saved && !respond.busy ? (
-            <AppText step="secondary" tone="success" accessibilityLiveRegion="polite">
-              {saved === 'waitlisted' ? t('m.events.joinedWaitlist') : t('m.events.answerSaved', { answer: t(`m.events.${saved}`) })}
-            </AppText>
-          ) : null}
-          {event.myResponse === 'waitlisted' && !saved ? <StatusTag tone="pending" label={t('m.events.waitlisted')} /> : null}
-          {respond.error ? (
-            <Notice tone="error">{`${errorMessage(t, respond.error)} ${t('m.common.notSaved')}`}</Notice>
-          ) : null}
-          {event.myResponse === 'going' || saved === 'going' ? (
-            <Button
-              label={t('m.events.showPass')}
-              icon="qr-code-outline"
-              onPress={() => router.push({ pathname: '/events/[id]/pass', params: { id: event.id } })}
-            />
-          ) : null}
-        </SurfaceCard>
-      ) : null}
-
-      {hasDetails ? (
-        <>
-          <AppText step="section" accessibilityRole="header">{t('m.events.details')}</AppText>
-          <SurfaceCard>
-            {description ? <AppText step="body" tone="secondary">{description}</AppText> : null}
-            <Detail label={t('m.events.agenda')} value={event.agenda} />
-            <Detail label={t('m.events.accessibility')} value={event.accessibility} />
-            <Detail label={t('m.events.contact')} value={event.contactRoute} />
-          </SurfaceCard>
-        </>
+        <SafeAreaView edges={['bottom']} style={styles.footer}>
+          <Pressable
+            onPress={() =>
+              going
+                ? router.push({ pathname: '/events/[id]/pass', params: { id: event.id } })
+                : router.push({ pathname: '/events/[id]/rsvp', params: { id: event.id } })
+            }
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+            <Label size={18} weight={700} color={colors.onPrimary}>
+              {going ? t('m.events.showPass') : event.myResponse ? t('m.events.changeReply') : t('m.events.reply')}
+            </Label>
+          </Pressable>
+        </SafeAreaView>
       ) : null}
     </>
   );
 }
 
 const styles = figmaStyles({
-  summary: { backgroundColor: colors.primaryContainer, borderColor: colors.primaryContainer },
-  detail: { gap: 2, paddingVertical: spacing[1] },
+  page: { flex: 1, backgroundColor: colors.page },
+  flex: { flex: 1 },
+  scroll: { flexGrow: 1, paddingBottom: 32 },
+  // Figma's 250 px photo header; events carry no photo, so it keeps the soft-red cover E01 uses.
+  cover: { minHeight: 228, backgroundColor: homeColors.eventCover },
+  coverBar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 30, paddingTop: 16 },
+  body: { width: '100%', maxWidth: 440, alignSelf: 'center', paddingHorizontal: 30, paddingTop: 48, gap: 17 },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 18 },
+  infoCard: { paddingHorizontal: 23, paddingVertical: 16, gap: 13 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  infoTile: { width: 39, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: identityColors.amberPanel },
+  agenda: { paddingHorizontal: 10, paddingVertical: 14, gap: 14 },
+  agendaRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  footer: { backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: 30, paddingTop: 30, paddingBottom: 18 },
+  button: { height: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, width: '100%', maxWidth: 382, alignSelf: 'center' },
+  pressed: { opacity: 0.85 },
 });

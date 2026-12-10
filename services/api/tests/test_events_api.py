@@ -6,6 +6,7 @@ Everything is rolled back afterwards; SMS go to an in-memory outbox.
 import random
 import uuid
 import time
+from urllib.parse import quote
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
@@ -218,6 +219,48 @@ def test_changing_a_response_updates_the_one_rsvp_and_keeps_its_history(client, 
     ) == 1
     listed = client.get("/v1/events?participation=declined", headers=auth(member)).json()
     assert [e["myResponse"] for e in listed if e["id"] == event["id"]] == ["declined"]
+
+
+def test_the_list_shows_past_events_replied_events_and_events_from_a_date(client, db_session, auth, member, new_event):
+    later = new_event(titleEn="Sports day")
+    answered = new_event(titleEn="Youth workshop")
+    over = new_event(titleEn="Last month's meeting")
+    rsvp(client, auth, member, answered, "maybe")
+    db_session.execute(
+        text("UPDATE events.event SET starts_at = now() - interval '3 days', ends_at = now() - interval '3 days' + interval '2 hours' WHERE id = :id"),
+        {"id": over["id"]},
+    )
+    db_session.commit()
+    db_session.execute(
+        text("UPDATE events.event SET starts_at = now() + interval '40 days', ends_at = now() + interval '40 days 2 hours' WHERE id = :id"),
+        {"id": later["id"]},
+    )
+    db_session.commit()
+
+    def ids(query: str) -> list[str]:
+        response = client.get(f"/v1/events?scope=all&{query}", headers=auth(member))
+        assert response.status_code == 200, response.text
+        return [e["id"] for e in response.json()]
+
+    upcoming = ids("period=upcoming")
+    assert later["id"] in upcoming and answered["id"] in upcoming and over["id"] not in upcoming
+    assert over["id"] in ids("period=past") and later["id"] not in ids("period=past")
+    assert answered["id"] in ids("replied=true") and later["id"] not in ids("replied=true")
+    since = quote(iso(datetime.now(UTC) + timedelta(days=30)))
+    from_next_month = ids(f"since={since}")
+    assert later["id"] in from_next_month and answered["id"] not in from_next_month
+
+
+def test_my_area_can_be_narrowed_to_the_members_gn_ds_or_district(client, auth, member, new_event, area):
+    district_event = new_event(titleEn="District rally")  # the fixture scopes events to the district
+
+    def mine(level: str) -> set[str]:
+        response = client.get(f"/v1/events?scope=mine&level={level}", headers=auth(member))
+        assert response.status_code == 200, response.text
+        return {e["id"] for e in response.json()}
+
+    assert district_event["id"] in mine("district")
+    assert district_event["id"] not in mine("ds") and district_event["id"] not in mine("gn")
 
 
 def test_a_full_event_waitlists_and_a_freed_place_goes_to_the_longest_waiting(client, auth, member_in, area, new_event):

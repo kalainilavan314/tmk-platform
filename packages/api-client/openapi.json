@@ -5119,6 +5119,76 @@
               "default": 50,
               "title": "Limit"
             }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "upcoming",
+                "past"
+              ],
+              "type": "string",
+              "description": "past: events already over, latest first",
+              "default": "upcoming",
+              "title": "Period"
+            },
+            "description": "past: events already over, latest first"
+          },
+          {
+            "name": "replied",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only events the member has answered",
+              "default": false,
+              "title": "Replied"
+            },
+            "description": "Only events the member has answered"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only events starting at or after this time",
+              "title": "Since"
+            },
+            "description": "Only events starting at or after this time"
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "gn",
+                    "ds",
+                    "district"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "With scope=mine: the member's area up to this level",
+              "title": "Level"
+            },
+            "description": "With scope=mine: the member's area up to this level"
           }
         ],
         "responses": {

@@ -551,6 +551,14 @@ export type EventFilters = {
   participation?: RsvpState;
   q?: string;
   limit?: number;
+  /** 'past': events already over, latest first (E01's Past tab). */
+  period?: 'upcoming' | 'past';
+  /** Only events the member has answered (E01's My RSVPs, E05). */
+  replied?: 'true';
+  /** Only events starting at or after this time (E05's Today and Next month). */
+  since?: string;
+  /** With scope 'mine': the member's area up to this level (E05's My GN, My DS, District). */
+  level?: 'gn' | 'ds' | 'district';
 };
 export type ResetToken = Schemas['ResetTokenOut'];
 export type AssistedRecoveryInput = Schemas['AssistedRecoveryInput'];

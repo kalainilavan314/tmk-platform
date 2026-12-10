@@ -31389,6 +31389,14 @@ export interface operations {
                 /** @description Search titles and venues */
                 q?: string | null;
                 limit?: number;
+                /** @description past: events already over, latest first */
+                period?: "upcoming" | "past";
+                /** @description Only events the member has answered */
+                replied?: boolean;
+                /** @description Only events starting at or after this time */
+                since?: string | null;
+                /** @description With scope=mine: the member's area up to this level */
+                level?: ("gn" | "ds" | "district") | null;
             };
             header?: never;
             path?: never;

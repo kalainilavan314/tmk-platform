@@ -94,10 +94,20 @@ class EventFilters:
     participation: str | None = None
     search: str | None = None
     limit: int = 50
+    past: bool = False  # E01's Past tab: events already over, latest first
+    replied: bool = False  # E01's My RSVPs and E05's "Only events I have replied to"
+    starts_after: datetime | None = None  # E05's Today and Next month
+    level: str | None = None  # E05's My GN, My DS, District: "my area" up to that level only
+
+
+# E05's area chips: "My DS" keeps events for the member's DS and GN, not their district or province.
+_LEVELS_UP_TO = {"gn": {"gn"}, "ds": {"gn", "ds"}, "district": {"gn", "ds", "district"}}
 
 
 def list_events(db: Session, member_id: uuid.UUID, filters: EventFilters) -> list[EventListItem]:
-    member_areas = [area.key for area in access_repository.member_area_path(db, member_id)]
+    path = access_repository.member_area_path(db, member_id)
+    allowed = _LEVELS_UP_TO.get(filters.level or "")
+    member_areas = [area.key for area in path if allowed is None or area.level in allowed]
     items = repository.published_events(
         db,
         member_id=member_id,
@@ -108,6 +118,9 @@ def list_events(db: Session, member_id: uuid.UUID, filters: EventFilters) -> lis
         search=filters.search,
         participation=filters.participation,
         limit=filters.limit,
+        past=filters.past,
+        replied=filters.replied,
+        starts_after=filters.starts_after,
     )
     if filters.within_area is None:
         return items

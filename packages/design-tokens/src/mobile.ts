@@ -127,6 +127,16 @@ export const identityColors = {
   radioRing: '#767676',
   /** Figma's black text on the H07 category buttons and description, a shade darker than ink. */
   black: '#000000',
+  /** E01 and E06's red "Reply" pill text and grey event-type pill. */
+  replyText: '#930B12',
+  tagGrey: '#ECE8E9',
+  /** E05's section labels and chip edges; E07's grey note panel and the red choice tile. */
+  sectionLabel: '#55474A',
+  chipEdge: '#B6ACAF',
+  notePanel: '#F0EAE8',
+  choiceTileRed: '#FEEEEC',
+  /** E08's dark strip on the red pass page. */
+  passStrip: '#3F070B',
 } as const;
 
 /**

@@ -307,6 +307,10 @@ def list_events(
     participation: Annotated[Literal["going", "maybe", "declined", "waitlisted"] | None, Query()] = None,
     q: Annotated[str | None, Query(max_length=100, description="Search titles and venues")] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    period: Annotated[Literal["upcoming", "past"], Query(description="past: events already over, latest first")] = "upcoming",
+    replied: Annotated[bool, Query(description="Only events the member has answered")] = False,
+    since: Annotated[datetime | None, Query(description="Only events starting at or after this time")] = None,
+    level: Annotated[Literal["gn", "ds", "district"] | None, Query(description="With scope=mine: the member's area up to this level")] = None,
 ) -> list[EventSummaryOut]:
     """E01: published events still to come, soonest first, with the member's response (FR-EVT-001,
     002, 005). Cancelled ones stay listed, marked cancelled. "My area" is only a default (BR-057)."""
@@ -318,6 +322,10 @@ def list_events(
         participation=participation,
         search=q.strip() if q else None,
         limit=limit,
+        past=period == "past",
+        replied=replied,
+        level=level,
+        starts_after=since if since is None or since.tzinfo else since.replace(tzinfo=UTC),
     )
     return [EventSummaryOut.build(item.event, item.my_response) for item in service.list_events(db, member.id, filters)]
 
