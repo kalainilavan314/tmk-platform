@@ -44,7 +44,7 @@ export default function MemberLayout() {
       {/* H01's search button: a Figma-style header of its own. */}
       <Stack.Screen name="search" options={{ title: t('m.search.title'), headerShown: false }} />
       <Stack.Screen name="notifications" options={{ title: t('m.inbox.title'), headerShown: false }} />
-      <Stack.Screen name="assistant/index" options={{ title: t('m.assistant.title') }} />
+      <Stack.Screen name="assistant/index" options={{ title: t('m.assistant.title'), headerShown: false }} />
       <Stack.Screen name="assistant/help" options={{ title: t('m.assistant.helpTitle') }} />
       <Stack.Screen name="events/[id]" options={{ title: t('m.events.details'), headerShown: false }} />
       <Stack.Screen name="events/[id]/rsvp" options={{ title: t('m.events.rsvpTitle'), headerShown: false }} />

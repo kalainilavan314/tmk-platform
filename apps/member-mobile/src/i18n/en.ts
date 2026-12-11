@@ -3238,6 +3238,9 @@ export const en = {
       already_reported: 'You have already reported this answer.',
       conversation_required: 'Open a conversation first to share it.',
     },
+    subtitle: 'Answers from approved sources',
+    typeHere: 'Type here',
+    sourceLabel: 'Source: {{title}}',
   },
   // Voice input (M43, FR-VOI-001, FR-AIA-006) and read-aloud (FR-VOI-002).
   voice: {

@@ -3221,6 +3221,9 @@ export const ta: AppStrings = {
       already_reported: 'இந்தப் பதிலை ஏற்கனவே அறிவித்துவிட்டீர்கள்.',
       conversation_required: 'பகிர்வதற்கு முதலில் ஓர் உரையாடலைத் திறவுங்கள்.',
     },
+    subtitle: 'அங்கீகரிக்கப்பட்ட மூலங்களிலிருந்து பதில்கள்',
+    typeHere: 'இங்கே தட்டச்சு செய்யுங்கள்',
+    sourceLabel: 'மூலம்: {{title}}',
   },
   voice: {
     speak: 'பேசி எழுத',
