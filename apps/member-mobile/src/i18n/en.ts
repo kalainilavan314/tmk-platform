@@ -178,7 +178,7 @@ export const en = {
     confirmation_required: 'Confirm before sending.',
     not_confirmed: 'A change can be requested only once you are confirmed.',
     offer_closed: 'This offer is closed, so messages can no longer be sent.',
-    meeting_point_required: 'Give the meeting point in Tamil and English.',
+    meeting_point_required: 'Give the meeting point in Tamil and English.',
     report_time_invalid: 'The report time must be within 12 hours before the start, and before the end.',
     places_filled: 'All places are already filled.',
     reason_required: 'Give a reason.',
