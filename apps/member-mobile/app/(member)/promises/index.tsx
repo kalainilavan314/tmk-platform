@@ -1,135 +1,128 @@
-import type { PromiseStatus, PromiseTheme } from '@my-people/api-client';
+import type { PromiseStatus, PromiseSummary, PromiseTheme } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  ChipRow,
-  MenuRow,
-  Screen,
-  SurfaceCard,
-  useApiQuery,
-  useReloadOnFocus,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { FilterChip } from '@/components/FilterChip';
+import { RedHeader } from '@/components/RedHeader';
 import { useMyAreaKeys } from '@/features/area/useMyAreaKeys';
-import { PROMISE_STATUSES, PROMISE_THEMES } from '@/features/promises/labels';
+import { Label } from '@/features/identity/parts';
+import { FigmaSelect } from '@/features/profile/parts';
+import { PROMISE_THEMES } from '@/features/promises/labels';
 import { PromiseCard } from '@/features/promises/PromiseCard';
 import { api } from '@/lib/api';
 
-const ALL = 'all';
+type Show = 'all' | 'area' | 'delayed' | 'kept';
+
+const DELAYED: readonly PromiseStatus[] = ['delayed', 'blocked'];
 
 /**
- * M18 Promise Tracker: every published promise, open to everyone, filtered by status, theme and
- * the member's district, DS or GN division (FR-PRM-007). Withdrawn promises stay listed.
+ * M18 Promise tracker: every published promise, open to everyone (FR-PRM-007), with the counts for
+ * all, kept, ongoing and delayed, and All / My area / Delayed / Kept chips. My area is the member's
+ * district, so promises for any part of it show. The theme drop-down keeps FR-PRM-007's theme
+ * filter, which Figma does not draw. Withdrawn promises stay listed.
  */
 export default function PromisesScreen() {
   const { t } = useTranslation();
-  const areas = useMyAreaKeys();
-  const [status, setStatus] = useState<PromiseStatus | typeof ALL>(ALL);
-  const [theme, setTheme] = useState<PromiseTheme | typeof ALL>(ALL);
-  const [area, setArea] = useState<string>(ALL);
+  const district = useMyAreaKeys().find((area) => area.level === 'district');
+  const [show, setShow] = useState<Show>('all');
+  const [theme, setTheme] = useState<PromiseTheme | 'all'>('all');
+  const areaKey = show === 'area' ? district?.key : undefined;
   const promises = useApiQuery(
-    () =>
-      api().listPromises({
-        status: status === ALL ? undefined : status,
-        theme: theme === ALL ? undefined : theme,
-        area: area === ALL ? undefined : area,
-      }),
-    [status, theme, area],
+    () => api().listPromises({ area: areaKey, theme: theme === 'all' ? undefined : theme }),
+    [areaKey, theme],
   );
   useReloadOnFocus(promises.reload);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/hub'));
+
+  const shown = (items: PromiseSummary[]) => {
+    if (show === 'delayed') return items.filter((item) => DELAYED.includes(item.status));
+    if (show === 'kept') return items.filter((item) => item.status === 'completed');
+    return items;
+  };
 
   return (
-    <Screen
-      edges={['bottom']}
-      maxContentWidth={720}
-      onRefresh={promises.reload}
-      refreshing={promises.loading && promises.data !== undefined}>
-      <AppText step="body" tone="secondary">
-        {t('m.promises.intro')}
-      </AppText>
-      <SurfaceCard style={styles.rowCard}>
-        <MenuRow
-          first
-          icon="stats-chart-outline"
-          tint="teal"
-          label={t('m.scorecards.title')}
-          hint={t('m.scorecards.linkHint')}
-          onPress={() => router.push('/promises/scorecard')}
-        />
-        <MenuRow
-          icon="mic-outline"
-          tint="purple"
-          label={t('m.townHalls.title')}
-          hint={t('m.townHalls.linkHint')}
-          onPress={() => router.push('/town-halls')}
-        />
-      </SurfaceCard>
+    <View style={styles.page}>
+      <RedHeader title={t('m.promises.trackerTitle')} onBack={back} />
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.body}
+        refreshControl={<RefreshControl refreshing={promises.loading && promises.data !== undefined} onRefresh={promises.reload} />}>
+        <FeatureQueryView feature="promises" query={promises}>
+          {(items) => {
+            const list = shown(items);
+            return (
+              <>
+                <View style={styles.counts}>
+                  <Count value={items.length} label={t('m.promises.all')} />
+                  <Count value={items.filter((item) => item.status === 'completed').length} label={t('m.promises.kept')} />
+                  <Count value={items.filter((item) => item.status === 'in_progress').length} label={t('m.promises.ongoing')} />
+                  <Count value={items.filter((item) => DELAYED.includes(item.status)).length} label={t('m.promises.delayed')} red />
+                </View>
+                <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t('m.promises.trackerTitle')}>
+                  <FilterChip label={t('m.promises.all')} selected={show === 'all'} onPress={() => setShow('all')} />
+                  {district ? <FilterChip label={t('m.promises.myArea')} selected={show === 'area'} onPress={() => setShow('area')} /> : null}
+                  <FilterChip label={t('m.promises.delayed')} selected={show === 'delayed'} onPress={() => setShow('delayed')} />
+                  <FilterChip label={t('m.promises.kept')} selected={show === 'kept'} onPress={() => setShow('kept')} />
+                </View>
+                <FigmaSelect
+                  label={t('m.promises.filterTheme')}
+                  selected={theme}
+                  onSelect={setTheme}
+                  options={[
+                    { key: 'all' as const, label: t('m.promises.allThemes') },
+                    ...PROMISE_THEMES.map((key) => ({ key, label: t(`m.promises.theme_${key}`) })),
+                  ]}
+                />
+                {list.length === 0 ? (
+                  <Label size={15} color={colors.textMuted}>
+                    {t('m.promises.none')}
+                  </Label>
+                ) : (
+                  list.map((promise) => <PromiseCard key={promise.id} promise={promise} />)
+                )}
+              </>
+            );
+          }}
+        </FeatureQueryView>
+      </ScrollView>
+    </View>
+  );
+}
 
-      <View style={styles.filters}>
-        <AppText step="label">{t('m.promises.filterStatus')}</AppText>
-        <ChipRow
-          label={t('m.promises.filterStatus')}
-          selected={status}
-          onSelect={setStatus}
-          options={[
-            { key: ALL, label: t('m.promises.all') },
-            ...PROMISE_STATUSES.map((key) => ({ key, label: t(`m.promises.status_${key}`) })),
-          ]}
-        />
-        <AppText step="label">{t('m.promises.filterTheme')}</AppText>
-        <ChipRow
-          label={t('m.promises.filterTheme')}
-          selected={theme}
-          onSelect={setTheme}
-          options={[
-            { key: ALL, label: t('m.promises.all') },
-            ...PROMISE_THEMES.map((key) => ({ key, label: t(`m.promises.theme_${key}`) })),
-          ]}
-        />
-        {areas.length > 0 ? (
-          <>
-            <AppText step="label">{t('m.promises.filterArea')}</AppText>
-            <ChipRow
-              label={t('m.promises.filterArea')}
-              selected={area}
-              onSelect={setArea}
-              options={[
-                { key: ALL, label: t('m.promises.everywhere') },
-                ...areas.map((item) => ({ key: item.key, label: t(`m.promises.my_${item.level}`) })),
-              ]}
-            />
-          </>
-        ) : null}
-      </View>
-
-      <FeatureQueryView feature="promises" query={promises}>
-        {(items) =>
-          items.length === 0 ? (
-            <AppText step="secondary" tone="muted">
-              {t('m.promises.none')}
-            </AppText>
-          ) : (
-            <View style={styles.list}>
-              {items.map((promise) => (
-                <PromiseCard key={promise.id} promise={promise} />
-              ))}
-            </View>
-          )
-        }
-      </FeatureQueryView>
-    </Screen>
+/** One of M18's four count tiles; the Delayed count is red. */
+function Count({ value, label, red = false }: { value: number; label: string; red?: boolean }) {
+  return (
+    <View style={styles.count} accessible accessibilityLabel={`${label}: ${value}`}>
+      <Label size={20} weight={700} color={red && value > 0 ? colors.primary : identityColors.black}>
+        {String(value)}
+      </Label>
+      <Label size={12} color={colors.textMuted}>
+        {label}
+      </Label>
+    </View>
   );
 }
 
 const styles = figmaStyles({
-  rowCard: { paddingVertical: 0 },
-  filters: { gap: spacing[2] },
-  list: { gap: spacing[3] },
+  page: { flex: 1, backgroundColor: colors.page },
+  scroll: { flex: 1 },
+  body: { paddingHorizontal: 30, paddingTop: 57, paddingBottom: 40, gap: 17 },
+  counts: { flexDirection: 'row', gap: 13 },
+  count: {
+    flex: 1,
+    minHeight: 72,
+    justifyContent: 'center',
+    paddingHorizontal: 11,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: identityColors.chipEdge,
+    backgroundColor: colors.card,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 8 },
 });

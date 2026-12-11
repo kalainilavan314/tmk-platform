@@ -1,14 +1,14 @@
 import type { PromiseStatus, PromiseTheme } from '@my-people/api-client';
-import type { Tone } from '@my-people/mobile-ui';
+import type { PillTone } from '@/features/identity/parts';
 
-/** The status pill's colour; the words (m.promises.status_<status>) always go with it (FR-PRM-006). */
-export const STATUS_TONES: Record<PromiseStatus, Tone> = {
-  not_started: 'neutral',
-  in_progress: 'pending',
-  completed: 'verified',
-  delayed: 'error',
-  blocked: 'error',
-  withdrawn: 'neutral',
+/** The status pill's colour (M18, M19); the words (m.promises.status_<status>) always go with it (FR-PRM-006). */
+export const STATUS_PILL: Record<PromiseStatus, PillTone> = {
+  not_started: 'grey',
+  in_progress: 'amber',
+  completed: 'green',
+  delayed: 'red',
+  blocked: 'red',
+  withdrawn: 'grey',
 };
 
 export const PROMISE_STATUSES: readonly PromiseStatus[] = [

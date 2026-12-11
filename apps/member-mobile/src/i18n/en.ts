@@ -3309,6 +3309,21 @@ export const en = {
     refusals: {
       membership_not_active: 'Only members with a verified identity and an Active membership can give feedback.',
     },
+    trackerTitle: 'Promise tracker',
+    kept: 'Kept',
+    ongoing: 'Ongoing',
+    delayed: 'Delayed',
+    myArea: 'My area',
+    allThemes: 'All themes',
+    wasDue: 'Was due {{date}}',
+    checkedOn: 'checked {{date}}',
+    titleWithRef: 'Promise {{ref}}',
+    madeOn: 'Made on',
+    madeBy: 'Made by',
+    targetDate: 'Target date',
+    progressRecord: 'Progress record',
+    neverDeleted: 'Status changes need evidence. Earlier entries are never deleted.',
+    reportError: 'Report an error or give feedback',
   },
   // Area scorecard (M20).
   scorecards: {
@@ -3343,6 +3358,10 @@ export const en = {
     countOfCases: 'A count of issues',
     partsAndPeriod: '{{parts}} · quarter {{period}}',
     slaVersion: 'Measured against service levels: {{version}}',
+    areaLabel: 'Area',
+    periodLabel: 'Period',
+    moreFigures: 'More figures',
+    reviewedNote: 'Published only after review. No one is named, and areas with fewer than 10 issues show no figures.',
   },
   // Community Support (M11 to M14).
   support: {

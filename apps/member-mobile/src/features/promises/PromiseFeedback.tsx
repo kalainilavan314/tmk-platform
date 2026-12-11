@@ -1,31 +1,22 @@
 import type { PromiseFeedbackItem } from '@my-people/api-client';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  formatDate,
-  Notice,
-  SurfaceCard,
-  TextField,
-  useApiAction,
-  useLanguage,
-  useLocalized,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, formatDate, useApiAction, useLanguage, useLocalized } from '@my-people/mobile-ui';
 
-import { api } from '@/lib/api';
+import { Card, Divider, Label, Panel, PlainButton } from '@/features/identity/parts';
+import { FigmaField, SectionTitle } from '@/features/profile/parts';
 import { errorMessage } from '@/lib/errors';
+import { api } from '@/lib/api';
 
 import { FEEDBACK_MAX, FEEDBACK_MIN } from './labels';
 
 /**
  * Published feedback with the responsible office's replies, and the form for Verified and Active
- * members. Feedback is moderated: the writer's name is never shown and nothing appears before a
- * moderator publishes it.
+ * members (M19's "Report an error"). Feedback is moderated: the writer's name is never shown and
+ * nothing appears before a moderator publishes it.
  */
 export function PromiseFeedback({ promiseId, feedback }: { promiseId: string; feedback: PromiseFeedbackItem[] }) {
   const { t } = useTranslation();
@@ -44,73 +35,70 @@ export function PromiseFeedback({ promiseId, feedback }: { promiseId: string; fe
   const published = feedback.filter((item) => item.state === 'published');
 
   return (
-    <SurfaceCard style={styles.card}>
-      <AppText step="section" accessibilityRole="header">
-        {t('m.promises.feedback')}
-      </AppText>
-      {published.length === 0 ? (
-        <AppText step="secondary" tone="muted">
-          {t('m.promises.noFeedback')}
-        </AppText>
-      ) : (
-        published.map((item) => (
-          <View key={item.id} style={styles.item}>
-            <AppText step="caption" tone="muted">
-              {formatDate(item.createdAt, language)}
-            </AppText>
-            <AppText step="body">{item.body}</AppText>
-            {item.replyEn ? (
-              <View style={styles.reply}>
-                <AppText step="caption" tone="primary">
-                  {t('m.promises.officeReply')}
-                </AppText>
-                <AppText step="secondary">{localized(item.replyEn, item.replyTa ?? '')}</AppText>
+    <View style={styles.section}>
+      <SectionTitle>{t('m.promises.feedback')}</SectionTitle>
+      {published.length > 0 ? (
+        <Card style={styles.card}>
+          {published.map((item, index) => (
+            <Fragment key={item.id}>
+              {index > 0 ? <Divider /> : null}
+              <View style={styles.item}>
+                <Label size={12} color={colors.textMuted}>
+                  {formatDate(item.createdAt, language)}
+                </Label>
+                <Label size={14}>{item.body}</Label>
+                {item.replyEn ? (
+                  <View style={styles.reply}>
+                    <Label size={12} weight={700} color={colors.primary}>
+                      {t('m.promises.officeReply')}
+                    </Label>
+                    <Label size={13}>{localized(item.replyEn, item.replyTa ?? '')}</Label>
+                  </View>
+                ) : null}
               </View>
-            ) : null}
-          </View>
-        ))
+            </Fragment>
+          ))}
+        </Card>
+      ) : (
+        <Label size={13} color={colors.textMuted}>
+          {t('m.promises.noFeedback')}
+        </Label>
       )}
-
-      <View style={styles.form}>
-        <AppText step="label">{t('m.promises.giveFeedback')}</AppText>
-        <AppText step="secondary" tone="muted">
-          {t('m.promises.feedbackModerated')}
-        </AppText>
-        <TextField
-          label={t('m.promises.feedbackLabel')}
-          hint={t('m.promises.feedbackHint', { min: FEEDBACK_MIN })}
-          value={body}
-          multiline
-          textAlignVertical="top"
-          maxLength={FEEDBACK_MAX}
-          onChangeText={(text) => {
-            setSent(false);
-            setBody(text);
-          }}
-          error={showError && short ? t('m.promises.feedbackTooShort', { min: FEEDBACK_MIN }) : null}
-        />
-        {sent ? <Notice tone="success">{t('m.promises.feedbackSent')}</Notice> : null}
-        {send.error ? <Notice tone="error">{errorMessage(t, send.error, 'promises')}</Notice> : null}
-        <Button
-          label={t('m.promises.sendFeedback')}
-          icon="send-outline"
-          busy={send.busy}
-          onPress={() => {
-            if (short) {
-              setShowError(true);
-              return;
-            }
-            void send.run();
-          }}
-        />
-      </View>
-    </SurfaceCard>
+      <FigmaField
+        label={t('m.promises.reportError')}
+        value={body}
+        onChangeText={(text) => {
+          setSent(false);
+          setBody(text);
+        }}
+        placeholder={t('m.promises.feedbackHint', { min: FEEDBACK_MIN })}
+        maxLength={FEEDBACK_MAX}
+        multiline
+        error={showError && short ? t('m.promises.feedbackTooShort', { min: FEEDBACK_MIN }) : null}
+      />
+      <Label size={13} color={colors.textMuted}>
+        {t('m.promises.feedbackModerated')}
+      </Label>
+      {sent ? <Panel tone="info">{t('m.promises.feedbackSent')}</Panel> : null}
+      {send.error ? <Panel tone="amber">{errorMessage(t, send.error, 'promises')}</Panel> : null}
+      <PlainButton
+        label={send.busy ? t('m.common.saving') : t('m.promises.sendFeedback')}
+        onPress={() => {
+          if (send.busy) return;
+          if (short) {
+            setShowError(true);
+            return;
+          }
+          void send.run();
+        }}
+      />
+    </View>
   );
 }
 
 const styles = figmaStyles({
-  card: { gap: spacing[3] },
-  item: { gap: 2 },
-  reply: { gap: 2, marginTop: spacing[1], paddingLeft: spacing[3], borderLeftWidth: 3, borderLeftColor: colors.border },
-  form: { gap: spacing[2], borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: spacing[3] },
+  section: { gap: 12 },
+  card: { paddingHorizontal: 12, paddingVertical: 8 },
+  item: { gap: 4, paddingVertical: 6 },
+  reply: { gap: 2, marginTop: 4, paddingLeft: 10, borderLeftWidth: 3, borderLeftColor: colors.border },
 });
