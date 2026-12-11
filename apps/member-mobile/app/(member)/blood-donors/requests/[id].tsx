@@ -1,28 +1,17 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Fragment, useState } from 'react';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  Checkbox,
-  formatDateTime,
-  Notice,
-  Screen,
-  StatusTag,
-  SurfaceCard,
-  useApiAction,
-  useApiQuery,
-  useLanguage,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, formatDateTime, monoFontFamily, useApiAction, useApiQuery, useLanguage } from '@my-people/mobile-ui';
 
-import { DetailRow } from '@/components/DetailRow';
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { RedHeader } from '@/components/RedHeader';
 import { useAreaName } from '@/features/area/useAreaName';
-import { ANSWER_TONES, NOTICE_STATE_TONES, URGENCY_TONES } from '@/features/bloodDonors/labels';
+import { ANSWER_PILL, NOTICE_STATE_PILL, URGENCY_PILL } from '@/features/bloodDonors/labels';
+import { Card, Divider, Label, Panel, Pill, PlainButton, RedButton, TickRow } from '@/features/identity/parts';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
@@ -44,102 +33,152 @@ export default function BloodRequestScreen() {
     await api().answerBloodNotice(id, accept, accept && consent);
     notice.reload();
   });
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/blood-donors'));
+  const data = notice.data;
+  const open = data?.state === 'open' && data.answer === 'notified';
+
+  const footer = open ? (
+    <View style={styles.footerStack}>
+      <RedButton
+        label={t('m.bloodDonors.accept')}
+        icon="checkmark"
+        busy={answer.busy}
+        busyLabel={t('m.common.sending')}
+        onPress={() => {
+          if (!consent) {
+            setConsentMissing(true);
+            return;
+          }
+          void answer.run(true);
+        }}
+      />
+      <View style={styles.pair}>
+        <View style={styles.flex}>
+          <PlainButton
+            label={t('m.bloodDonors.decline')}
+            color={colors.text}
+            onPress={() => {
+              if (!answer.busy) void answer.run(false);
+            }}
+          />
+        </View>
+        <View style={styles.flex}>
+          <PlainButton label={t('m.bloodDonors.pauseRequests')} color={colors.text} onPress={() => router.push('/blood-donors/enrol')} />
+        </View>
+      </View>
+    </View>
+  ) : null;
 
   return (
-    <Screen edges={['bottom']} maxContentWidth={720} onRefresh={notice.reload} refreshing={notice.loading && notice.data !== undefined}>
-      <FeatureQueryView feature="bloodDonors" query={notice}>
-        {(data) => (
-          <View style={styles.body}>
-            <View style={styles.tags}>
-              <StatusTag tone={URGENCY_TONES[data.urgency]} label={t(`m.bloodDonors.urgency_${data.urgency}`)} />
-              <StatusTag tone={NOTICE_STATE_TONES[data.state]} label={t(`m.bloodDonors.noticeState_${data.state}`)} />
-            </View>
-            <AppText step="page" accessibilityRole="header">
-              {t('m.bloodDonors.requestHeading', { partner: data.partnerName })}
-            </AppText>
-            <SurfaceCard style={styles.card}>
-              <DetailRow label={t('m.bloodDonors.bloodGroup')} value={data.bloodGroup} />
-              <DetailRow label={t('m.bloodDonors.area')} value={area ?? data.areaKey} />
-              <DetailRow label={t('m.bloodDonors.neededByLabel')} value={formatDateTime(data.neededBy, language)} />
-              <DetailRow label={t('m.bloodDonors.partnerKind')} value={t(`m.bloodDonors.kind_${data.partnerKind}`)} />
-              <DetailRow label={t('m.bloodDonors.reference')} value={data.requestRef} mono />
-            </SurfaceCard>
-            <Notice tone="info" title={t('m.bloodDonors.medicalTitle')}>
-              {t('m.bloodDonors.medicalStatement')}
-            </Notice>
+    <View style={styles.page}>
+      <RedHeader
+        title={data ? data.bloodGroup : t('m.bloodDonors.requestTitle')}
+        subtitle={data ? t('m.bloodDonors.neededAt', { partner: data.partnerName }) : undefined}
+        onBack={back}
+      />
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.body}
+        refreshControl={<RefreshControl refreshing={notice.loading && data !== undefined} onRefresh={notice.reload} />}>
+        <FeatureQueryView feature="bloodDonors" query={notice}>
+          {(found) => {
+            const facts: [string, string, boolean?][] = [
+              [t('m.bloodDonors.neededByLabel'), formatDateTime(found.neededBy, language)],
+              [t('m.bloodDonors.area'), area ?? found.areaKey],
+              [t('m.bloodDonors.partnerKind'), t(`m.bloodDonors.kind_${found.partnerKind}`)],
+              [t('m.bloodDonors.reference'), found.requestRef, true],
+            ];
+            return (
+              <>
+                <View style={styles.tags}>
+                  <Pill tone={URGENCY_PILL[found.urgency]} label={t(`m.bloodDonors.urgency_${found.urgency}`)} />
+                  <Pill tone={NOTICE_STATE_PILL[found.state]} label={t(`m.bloodDonors.noticeState_${found.state}`)} />
+                </View>
+                <Card style={styles.facts}>
+                  {facts.map(([label, value, mono], index) => (
+                    <Fragment key={label}>
+                      {index > 0 ? <Divider /> : null}
+                      <View style={styles.fact}>
+                        <Label size={15} color={colors.textMuted}>
+                          {label}
+                        </Label>
+                        <Label size={15} weight={700} align="right" style={[styles.factValue, mono ? styles.mono : null]}>
+                          {value}
+                        </Label>
+                      </View>
+                    </Fragment>
+                  ))}
+                </Card>
 
-            {data.answer !== 'notified' ? (
-              <SurfaceCard style={styles.card}>
-                <StatusTag tone={ANSWER_TONES[data.answer]} label={t(`m.bloodDonors.answer_${data.answer}`)} />
-                <AppText step="body" tone="secondary">
-                  {data.answer === 'accepted'
-                    ? t('m.bloodDonors.acceptedBody', { partner: data.partnerName })
-                    : t('m.bloodDonors.declinedBody')}
-                </AppText>
-                {data.answeredAt ? (
-                  <AppText step="caption" tone="muted">
-                    {t('m.bloodDonors.answeredOn', { time: formatDateTime(data.answeredAt, language) })}
-                  </AppText>
+                {found.answer !== 'notified' ? (
+                  <Card style={styles.answered}>
+                    <Pill tone={ANSWER_PILL[found.answer]} tick={found.answer === 'accepted'} label={t(`m.bloodDonors.answer_${found.answer}`)} />
+                    <Label size={15} color={colors.textSecondary}>
+                      {found.answer === 'accepted'
+                        ? t('m.bloodDonors.acceptedBody', { partner: found.partnerName })
+                        : t('m.bloodDonors.declinedBody')}
+                    </Label>
+                    {found.answeredAt ? (
+                      <Label size={13} color={colors.textMuted}>
+                        {t('m.bloodDonors.answeredOn', { time: formatDateTime(found.answeredAt, language) })}
+                      </Label>
+                    ) : null}
+                  </Card>
+                ) : found.state !== 'open' ? (
+                  <Panel tone="grey">{`${t('m.bloodDonors.closedTitle')}. ${t('m.bloodDonors.closedBody')}`}</Panel>
+                ) : (
+                  <>
+                    <Label size={13} color={colors.textMuted}>
+                      {t('m.bloodDonors.answerIntro')}
+                    </Label>
+                    <TickRow
+                      checked={consent}
+                      onChange={(on) => {
+                        setConsent(on);
+                        setConsentMissing(false);
+                      }}
+                      label={t('m.bloodDonors.shareConsent', { partner: found.partnerName })}
+                    />
+                    {consentMissing ? (
+                      <Label size={13} weight={500} color={colors.error}>
+                        {t('m.bloodDonors.shareConsentError')}
+                      </Label>
+                    ) : null}
+                    {answer.error ? <Panel tone="amber">{errorMessage(t, answer.error, 'bloodDonors')}</Panel> : null}
+                  </>
+                )}
+                <Panel tone="amber">{t('m.bloodDonors.donationFree')}</Panel>
+                <Panel tone="info">{t('m.bloodDonors.medicalStatement')}</Panel>
+                {open ? (
+                  <Label size={13} color={colors.textMuted}>
+                    {t('m.bloodDonors.noAnswerShares')}
+                  </Label>
                 ) : null}
-              </SurfaceCard>
-            ) : data.state !== 'open' ? (
-              <Notice tone="info" title={t('m.bloodDonors.closedTitle')}>
-                {t('m.bloodDonors.closedBody')}
-              </Notice>
-            ) : (
-              <SurfaceCard style={styles.card}>
-                <AppText step="section" accessibilityRole="header">
-                  {t('m.bloodDonors.answerHeading')}
-                </AppText>
-                <AppText step="secondary" tone="secondary">
-                  {t('m.bloodDonors.answerIntro')}
-                </AppText>
-                <Checkbox
-                  label={t('m.bloodDonors.shareConsent', { partner: data.partnerName })}
-                  checked={consent}
-                  onChange={(on) => {
-                    setConsent(on);
-                    setConsentMissing(false);
-                  }}
-                />
-                {consentMissing ? (
-                  <AppText step="secondary" tone="error">
-                    {t('m.bloodDonors.shareConsentError')}
-                  </AppText>
-                ) : null}
-                {answer.error ? <Notice tone="error">{errorMessage(t, answer.error, 'bloodDonors')}</Notice> : null}
-                <Button
-                  label={t('m.bloodDonors.accept')}
-                  icon="checkmark-circle-outline"
-                  busy={answer.busy}
-                  onPress={() => {
-                    if (!consent) {
-                      setConsentMissing(true);
-                      return;
-                    }
-                    void answer.run(true);
-                  }}
-                />
-                <Button
-                  label={t('m.bloodDonors.decline')}
-                  variant="secondary"
-                  disabled={answer.busy}
-                  onPress={() => void answer.run(false)}
-                />
-                <AppText step="caption" tone="muted">
-                  {t('m.bloodDonors.noAnswerShares')}
-                </AppText>
-              </SurfaceCard>
-            )}
-          </View>
-        )}
-      </FeatureQueryView>
-    </Screen>
+              </>
+            );
+          }}
+        </FeatureQueryView>
+      </ScrollView>
+      {footer ? (
+        <SafeAreaView edges={['bottom']} style={styles.footer}>
+          {footer}
+        </SafeAreaView>
+      ) : null}
+    </View>
   );
 }
 
 const styles = figmaStyles({
-  body: { gap: spacing[3] },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
-  card: { gap: spacing[3] },
+  page: { flex: 1, backgroundColor: colors.page },
+  flex: { flex: 1 },
+  body: { paddingHorizontal: 29, paddingTop: 48, paddingBottom: 40, gap: 16 },
+  footer: { backgroundColor: colors.card, paddingHorizontal: 29, paddingTop: 34, paddingBottom: 30, borderTopWidth: 1, borderTopColor: colors.border },
+  footerStack: { gap: 14 },
+  pair: { flexDirection: 'row', gap: 26 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  facts: { paddingHorizontal: 10, paddingVertical: 4 },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  factValue: { flex: 1 },
+  mono: { fontFamily: monoFontFamily },
+  answered: { paddingHorizontal: 14, paddingVertical: 14, gap: 8, alignItems: 'flex-start' },
 });

@@ -1,11 +1,12 @@
 import type { BloodContactMethod, BloodNotice, BloodUrgency } from '@my-people/api-client';
-import type { Tone } from '@my-people/mobile-ui';
 
-export const URGENCY_TONES: Record<BloodUrgency, Tone> = { routine: 'neutral', urgent: 'pending', critical: 'error' };
+import type { PillTone } from '@/features/identity/parts';
 
-export const NOTICE_STATE_TONES: Record<BloodNotice['state'], Tone> = { open: 'pending', closed: 'neutral', expired: 'neutral' };
+export const URGENCY_PILL: Record<BloodUrgency, PillTone> = { routine: 'grey', urgent: 'amber', critical: 'red' };
 
-export const ANSWER_TONES: Record<BloodNotice['answer'], Tone> = { notified: 'pending', accepted: 'verified', declined: 'neutral' };
+export const NOTICE_STATE_PILL: Record<BloodNotice['state'], PillTone> = { open: 'amber', closed: 'grey', expired: 'grey' };
+
+export const ANSWER_PILL: Record<BloodNotice['answer'], PillTone> = { notified: 'amber', accepted: 'green', declined: 'grey' };
 
 export const CONTACT_METHODS: readonly BloodContactMethod[] = ['call', 'sms', 'whatsapp'];
 

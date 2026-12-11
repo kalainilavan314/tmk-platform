@@ -2,16 +2,19 @@ import type { Place } from '@my-people/api-client';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import { SelectField, type SelectOption, useApiQuery, useLanguage, figmaStyles } from '@my-people/mobile-ui';
+import { figmaStyles, useApiQuery, useLanguage } from '@my-people/mobile-ui';
 
+import { FigmaSelect } from '@/features/profile/parts';
 import { api } from '@/lib/api';
 
 export type BroadArea = { district: string | null; ds: string | null };
 
-function options(places: Place[] | undefined, language: string): SelectOption[] {
+/** The whole district, as a choice of the DS list. */
+const WHOLE = '';
+
+function options(places: Place[] | undefined, language: string) {
   return (places ?? []).map((place) => ({
-    value: place.code,
+    key: place.code,
     label: (language === 'ta' ? place.nameTa : place.nameEn) ?? place.nameEn ?? place.code,
   }));
 }
@@ -27,24 +30,24 @@ export function BroadAreaFields({ value, onChange, error }: { value: BroadArea; 
   const divisions = useApiQuery(async () => (value.district ? api().listDsDivisions(value.district) : []), [value.district]);
   return (
     <View style={styles.group}>
-      <SelectField
+      <FigmaSelect
         label={t('m.register.district')}
         placeholder={t('m.register.choose')}
-        value={value.district}
+        selected={value.district}
         options={options(districts.data, language)}
-        onChange={(district) => onChange({ district, ds: null })}
+        onSelect={(district) => onChange({ district, ds: null })}
         error={districts.error ? t('m.common.loadFailed') : (error ?? null)}
       />
-      <SelectField
-        label={t('m.bloodDonors.dsOptional')}
-        placeholder={t('m.bloodDonors.wholeDistrict')}
-        value={value.ds ?? ''}
-        options={[{ value: '', label: t('m.bloodDonors.wholeDistrict') }, ...options(divisions.data, language)]}
-        disabled={!value.district}
-        onChange={(ds) => onChange({ ...value, ds: ds || null })}
-      />
+      {value.district ? (
+        <FigmaSelect
+          label={t('m.bloodDonors.dsOptional')}
+          selected={value.ds ?? WHOLE}
+          options={[{ key: WHOLE, label: t('m.bloodDonors.wholeDistrict') }, ...options(divisions.data, language)]}
+          onSelect={(ds) => onChange({ ...value, ds: ds || null })}
+        />
+      ) : null}
     </View>
   );
 }
 
-const styles = figmaStyles({ group: { gap: spacing[3] } });
+const styles = figmaStyles({ group: { gap: 16 } });

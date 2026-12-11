@@ -109,9 +109,9 @@ export default function MemberLayout() {
       <Stack.Screen name="alerts/history" options={{ title: t('m.safety.historyTitle') }} />
       <Stack.Screen name="alerts/help" options={{ title: t('m.safety.helpTitle'), headerShown: false }} />
       <Stack.Screen name="alerts/volunteer" options={{ title: t('m.safety.reliefTitle') }} />
-      <Stack.Screen name="blood-donors/index" options={{ title: t('m.bloodDonors.title') }} />
-      <Stack.Screen name="blood-donors/enrol" options={{ title: t('m.bloodDonors.enrolTitle') }} />
-      <Stack.Screen name="blood-donors/requests/[id]" options={{ title: t('m.bloodDonors.requestTitle') }} />
+      <Stack.Screen name="blood-donors/index" options={{ title: t('m.bloodDonors.title'), headerShown: false }} />
+      <Stack.Screen name="blood-donors/enrol" options={{ title: t('m.bloodDonors.enrolTitle'), headerShown: false }} />
+      <Stack.Screen name="blood-donors/requests/[id]" options={{ title: t('m.bloodDonors.requestTitle'), headerShown: false }} />
       <Stack.Screen name="town-halls/index" options={{ title: t('m.townHalls.title'), headerShown: false }} />
       <Stack.Screen name="town-halls/[id]" options={{ title: t('m.townHalls.sessionTitle'), headerShown: false }} />
       <Stack.Screen name="town-halls/questions" options={{ title: t('m.townHalls.questions'), headerShown: false }} />
@@ -132,8 +132,8 @@ export default function MemberLayout() {
       <Stack.Screen name="committees/[id]/coordinate" options={{ title: t('s.committees.toolsTitle') }} />
       <Stack.Screen name="diaspora/index" options={{ title: t('m.diaspora.title') }} />
       <Stack.Screen name="diaspora/register" options={{ title: t('m.diaspora.registerTitle') }} />
-      <Stack.Screen name="livelihood/index" options={{ title: t('m.livelihood.title') }} />
-      <Stack.Screen name="livelihood/[id]" options={{ title: t('m.livelihood.entryTitle') }} />
+      <Stack.Screen name="livelihood/index" options={{ title: t('m.livelihood.title'), headerShown: false }} />
+      <Stack.Screen name="livelihood/[id]" options={{ title: t('m.livelihood.entryTitle'), headerShown: false }} />
       <Stack.Screen name="representatives/index" options={{ title: t('m.representatives.title') }} />
       <Stack.Screen name="representatives/[id]" options={{ title: t('m.representatives.profileTitle') }} />
       <Stack.Screen name="representatives/book" options={{ title: t('m.representatives.bookScreenTitle') }} />

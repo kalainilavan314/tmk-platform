@@ -2652,6 +2652,9 @@ export const en = {
       request_closed: 'This request has closed.',
       unknown_area: 'That area was not found. Choose it again.',
     },
+    neededAt: "Blood needed at {{partner}}",
+    pauseRequests: "Pause requests",
+    donationFree: "Donation is free. Never ask for or pay money.",
   },
   // Development proposals (M15 to M17).
   proposals: {
@@ -2818,6 +2821,13 @@ export const en = {
     refusals: {
       already_reported: 'You have already reported this entry. Our team will check it.',
     },
+    schemes: "Schemes",
+    closing: "Closing",
+    open: "Open",
+    lastChecked: "last checked {{date}}",
+    reference: "Reference",
+    officialPage: "Official page",
+    reportOutdated: "Report outdated information",
   },
   // Meet your representative (M41, M42).
   representatives: {

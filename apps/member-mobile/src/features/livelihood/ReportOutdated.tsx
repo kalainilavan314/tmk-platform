@@ -1,22 +1,12 @@
 import type { GuideReport, GuideReportReason } from '@my-people/api-client';
 import { useState } from 'react';
-import {  } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  formatDate,
-  Notice,
-  SelectField,
-  SurfaceCard,
-  TextField,
-  useApiAction,
-  useLanguage,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, formatDate, useApiAction, useLanguage } from '@my-people/mobile-ui';
 
+import { Card, Label, Panel, RedButton, TextAction } from '@/features/identity/parts';
+import { FigmaField, FigmaSelect } from '@/features/profile/parts';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
@@ -52,60 +42,53 @@ export function ReportOutdated({
 
   if (openReport) {
     return (
-      <Notice tone="success" title={t('m.livelihood.reportedTitle')}>
-        {t('m.livelihood.reportedBody', { date: formatDate(openReport.createdAt, language) })}
-      </Notice>
+      <Panel tone="info" icon="checkmark-circle-outline">
+        {`${t('m.livelihood.reportedTitle')}. ${t('m.livelihood.reportedBody', { date: formatDate(openReport.createdAt, language) })}`}
+      </Panel>
     );
   }
+  if (!open) return <TextAction label={t('m.livelihood.reportOutdated')} align="center" onPress={() => setOpen(true)} />;
 
   return (
-    <SurfaceCard style={styles.card}>
-      <AppText step="section" accessibilityRole="header">
+    <Card style={styles.card}>
+      <Label size={15} weight={700} header>
         {t('m.livelihood.reportTitle')}
-      </AppText>
-      <AppText step="secondary" tone="secondary">
+      </Label>
+      <Label size={13} color={colors.textMuted}>
         {t('m.livelihood.reportIntro')}
-      </AppText>
-      {open ? (
-        <>
-          <SelectField
-            label={t('m.livelihood.reportReason')}
-            placeholder={t('m.livelihood.chooseReason')}
-            value={reason}
-            options={REPORT_REASONS.map((key) => ({ value: key, label: t(`m.livelihood.reason_${key}`) }))}
-            onChange={(value) => setReason(REPORT_REASONS.find((key) => key === value) ?? null)}
-            error={showError && !reason ? t('m.livelihood.reasonRequired') : null}
-          />
-          <TextField
-            label={t('m.livelihood.reportNote')}
-            hint={t('m.livelihood.reportNoteHint')}
-            optional
-            value={note}
-            multiline
-            textAlignVertical="top"
-            maxLength={REPORT_NOTE_MAX}
-            onChangeText={setNote}
-          />
-          {send.error ? <Notice tone="error">{errorMessage(t, send.error, 'livelihood')}</Notice> : null}
-          <Button
-            label={t('m.livelihood.sendReport')}
-            icon="send-outline"
-            busy={send.busy}
-            onPress={() => {
-              if (!reason) {
-                setShowError(true);
-                return;
-              }
-              void send.run();
-            }}
-          />
-          <Button label={t('m.common.cancel')} variant="quiet" onPress={() => setOpen(false)} />
-        </>
-      ) : (
-        <Button label={t('m.livelihood.reportOpen')} icon="alert-circle-outline" variant="secondary" onPress={() => setOpen(true)} />
-      )}
-    </SurfaceCard>
+      </Label>
+      <FigmaSelect
+        label={t('m.livelihood.reportReason')}
+        placeholder={t('m.livelihood.chooseReason')}
+        selected={reason}
+        options={REPORT_REASONS.map((key) => ({ key, label: t(`m.livelihood.reason_${key}`) }))}
+        onSelect={setReason}
+        error={showError && !reason ? t('m.livelihood.reasonRequired') : null}
+      />
+      <FigmaField
+        label={t('m.livelihood.reportNote')}
+        placeholder={t('m.livelihood.reportNoteHint')}
+        value={note}
+        multiline
+        maxLength={REPORT_NOTE_MAX}
+        onChangeText={setNote}
+      />
+      {send.error ? <Panel tone="amber">{errorMessage(t, send.error, 'livelihood')}</Panel> : null}
+      <RedButton
+        label={t('m.livelihood.sendReport')}
+        busy={send.busy}
+        busyLabel={t('m.common.sending')}
+        onPress={() => {
+          if (!reason) {
+            setShowError(true);
+            return;
+          }
+          void send.run();
+        }}
+      />
+      <TextAction label={t('m.common.cancel')} align="center" onPress={() => setOpen(false)} />
+    </Card>
   );
 }
 
-const styles = figmaStyles({ card: { gap: spacing[3] } });
+const styles = figmaStyles({ card: { paddingHorizontal: 14, paddingVertical: 14, gap: 12 } });

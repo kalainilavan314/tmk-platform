@@ -2642,6 +2642,9 @@ export const ta: AppStrings = {
       request_closed: 'இந்தக் கோரிக்கை மூடப்பட்டுவிட்டது.',
       unknown_area: 'அந்தப் பகுதி காணப்படவில்லை. மீண்டும் தெரிவுசெய்யுங்கள்.',
     },
+    neededAt: "{{partner}} இல் இரத்தம் தேவை",
+    pauseRequests: "கோரிக்கைகளை நிறுத்து",
+    donationFree: "இரத்த தானம் இலவசம். ஒருபோதும் பணம் கேட்கவோ கொடுக்கவோ வேண்டாம்.",
   },
   proposals: {
     newTitle: 'புதிய முன்மொழிவு',
@@ -2806,6 +2809,13 @@ export const ta: AppStrings = {
     refusals: {
       already_reported: 'இந்தப் பதிவைப் பற்றி ஏற்கெனவே அறிவித்துவிட்டீர்கள். எமது குழு அதைச் சரிபார்க்கும்.',
     },
+    schemes: "திட்டங்கள்",
+    closing: "முடிவடைகிறது",
+    open: "திறந்துள்ளது",
+    lastChecked: "கடைசியாகச் சரிபார்த்தது {{date}}",
+    reference: "குறிப்பு இலக்கம்",
+    officialPage: "அதிகாரபூர்வ பக்கம்",
+    reportOutdated: "பழைய தகவலைத் தெரிவியுங்கள்",
   },
   representatives: {
     title: 'பிரதிநிதிகள்',

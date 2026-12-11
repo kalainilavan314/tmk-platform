@@ -1,23 +1,17 @@
 import type { GuideCategory } from '@my-people/api-client';
-import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  ChipRow,
-  Notice,
-  Screen,
-  SearchField,
-  useApiQuery,
-  useReloadOnFocus,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
-import { GuideEntryCard } from '@/features/livelihood/GuideEntryCard';
+import { FigmaSearch } from '@/components/FigmaSearch';
+import { StepScreen } from '@/components/StepScreen';
+import { IconTile, Label, Panel } from '@/features/identity/parts';
+import { CategoryTile, GuideEntryList } from '@/features/livelihood/GuideEntryCard';
 import { GUIDE_CATEGORIES, isGuideCategory } from '@/features/livelihood/labels';
 import { api } from '@/lib/api';
 
@@ -33,9 +27,7 @@ const SEARCH_PAUSE_MS = 400;
 export default function LivelihoodGuideScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ category?: string }>();
-  const [category, setCategory] = useState<GuideCategory | typeof ALL>(
-    isGuideCategory(params.category) ? params.category : ALL,
-  );
+  const [category, setCategory] = useState<GuideCategory | typeof ALL>(isGuideCategory(params.category) ? params.category : ALL);
   const [typed, setTyped] = useState('');
   const [query, setQuery] = useState('');
   // Searching waits for a short pause in typing, so each letter does not start a request.
@@ -51,62 +43,81 @@ export default function LivelihoodGuideScreen() {
   const filtered = query !== '' || category !== ALL;
 
   return (
-    <Screen
-      edges={['bottom']}
-      maxContentWidth={720}
+    <StepScreen
+      title={t('m.livelihood.title')}
+      steps={0}
+      current={0}
+      panelTop={42}
+      gap={18}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       onRefresh={entries.reload}
       refreshing={entries.loading && entries.data !== undefined}>
-      <AppText step="body" tone="secondary">
-        {t('m.livelihood.intro')}
-      </AppText>
-      <Notice tone="info" title={t('m.livelihood.checkEligibility')}>
-        {t('m.livelihood.disclaimerShort')}
-      </Notice>
-      <SearchField
-        label={t('m.livelihood.search')}
-        value={typed}
-        onChangeText={setTyped}
-        returnKeyType="search"
-        onSubmitEditing={() => setQuery(typed.trim())}
-        maxLength={80}
-        autoCorrect={false}
-      />
-      <View style={styles.filters}>
-        <AppText step="label">{t('m.livelihood.category')}</AppText>
-        <ChipRow
-          label={t('m.livelihood.category')}
-          selected={category}
-          onSelect={setCategory}
-          options={[
-            { key: ALL, label: t('m.livelihood.all') },
-            ...GUIDE_CATEGORIES.map((key) => ({ key, label: t(`m.livelihood.category_${key}`) })),
-          ]}
-        />
-      </View>
+      <FigmaSearch value={typed} onChangeText={setTyped} onSubmit={() => setQuery(typed.trim())} placeholder={t('m.livelihood.search')} />
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>
+        <View style={styles.tileRow} accessibilityRole="radiogroup" accessibilityLabel={t('m.livelihood.category')}>
+          <CategoryChoice label={t('m.livelihood.all')} selected={category === ALL} onPress={() => setCategory(ALL)}>
+            <IconTile icon="apps-outline" background={colors.surfaceVariant} color={identityColors.sectionLabel} size={24} />
+          </CategoryChoice>
+          {GUIDE_CATEGORIES.map((key) => (
+            <CategoryChoice key={key} label={t(`m.livelihood.category_${key}`)} selected={category === key} onPress={() => setCategory(key)}>
+              <CategoryTile category={key} size={24} />
+            </CategoryChoice>
+          ))}
+        </View>
+      </ScrollView>
 
       <FeatureQueryView feature="livelihood" query={entries}>
-        {(items) =>
-          items.length === 0 ? (
-            <AppText step="secondary" tone="muted">
-              {filtered ? t('m.livelihood.noMatch') : t('m.livelihood.none')}
-            </AppText>
-          ) : (
-            <View style={styles.list}>
-              <AppText step="caption" tone="muted" accessibilityLiveRegion="polite">
+        {(items) => (
+          <>
+            <View style={styles.heading}>
+              <Label size={15} weight={700} header>
+                {t('m.livelihood.schemes')}
+              </Label>
+              <Label size={15} color={colors.textMuted} style={styles.count}>
                 {t('m.livelihood.count', { count: items.length })}
-              </AppText>
-              {items.map((entry) => (
-                <GuideEntryCard key={entry.id} entry={entry} />
-              ))}
+              </Label>
             </View>
-          )
-        }
+            {items.length === 0 ? (
+              <Label size={13} color={colors.textMuted}>
+                {filtered ? t('m.livelihood.noMatch') : t('m.livelihood.none')}
+              </Label>
+            ) : (
+              <GuideEntryList entries={items} />
+            )}
+          </>
+        )}
       </FeatureQueryView>
-    </Screen>
+      <Panel tone="grey">{`${t('m.livelihood.checkEligibility')}. ${t('m.livelihood.disclaimerShort')}`}</Panel>
+    </StepScreen>
+  );
+}
+
+/** One of M39's category tiles: a tinted icon over a 13 px name, red and bold when chosen. */
+function CategoryChoice({ label, selected, onPress, children }: { label: string; selected: boolean; onPress: () => void; children: ReactNode }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
+      aria-checked={selected}
+      style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
+      <View style={[styles.tileFrame, selected && styles.tileOn]}>{children}</View>
+      <Label size={13} weight={700} align="center" color={selected ? colors.primary : identityColors.black}>
+        {label}
+      </Label>
+    </Pressable>
   );
 }
 
 const styles = figmaStyles({
-  filters: { gap: spacing[2] },
-  list: { gap: spacing[3] },
+  tiles: { paddingRight: 8 },
+  tileRow: { flexDirection: 'row', gap: 14 },
+  tile: { width: 76, alignItems: 'center', gap: 6 },
+  tileFrame: { borderRadius: 14, borderWidth: 2, borderColor: 'transparent', padding: 2 },
+  tileOn: { borderColor: colors.primary },
+  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  count: { textAlign: 'right' },
+  pressed: { opacity: 0.75 },
 });

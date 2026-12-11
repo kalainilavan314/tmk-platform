@@ -4,25 +4,14 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  Checkbox,
-  ChipRow,
-  Notice,
-  Screen,
-  SelectField,
-  SurfaceCard,
-  TextField,
-  useApiAction,
-  useApiQuery,
-  useMember,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, useApiAction, useApiQuery, useMember } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { FilterChip } from '@/components/FilterChip';
+import { StepScreen } from '@/components/StepScreen';
 import { BroadAreaFields, type BroadArea } from '@/features/bloodDonors/BroadAreaFields';
+import { DropMark } from '@/features/bloodDonors/DropMark';
 import {
   AVAILABILITY,
   availabilityOf,
@@ -31,19 +20,24 @@ import {
   DONOR_LIMITS,
   type Availability,
 } from '@/features/bloodDonors/labels';
+import { Label, Panel, RedButton, TickRow } from '@/features/identity/parts';
+import { FigmaField } from '@/features/profile/parts';
 import { PHONE } from '@/features/support/labels';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
 /** M37: opt in as a blood donor, or change the details. Consent is given again every time (FR-BLD-001). */
 export default function DonorEnrolScreen() {
+  const { t } = useTranslation();
   const home = useApiQuery(() => api().getMyBloodDonor());
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/blood-donors'));
+  if (home.data) return <DonorForm data={home.data} onBack={back} />;
   return (
-    <Screen edges={['bottom']} maxContentWidth={720}>
+    <StepScreen title={t('m.bloodDonors.enrolTitle')} steps={0} current={0} panelTop={42} onBack={back}>
       <FeatureQueryView feature="bloodDonors" query={home}>
-        {(data) => <DonorForm data={data} />}
+        {() => null}
       </FeatureQueryView>
-    </Screen>
+    </StepScreen>
   );
 }
 
@@ -54,7 +48,7 @@ function areaFrom(donor: BloodDonorHome['donor'], memberDistrict: string | null)
   return { district, ds: donor.areaKey.startsWith('ds:') ? donor.areaKey.slice('ds:'.length) : null };
 }
 
-function DonorForm({ data }: { data: BloodDonorHome }) {
+function DonorForm({ data, onBack }: { data: BloodDonorHome; onBack: () => void }) {
   const { t } = useTranslation();
   const member = useMember();
   const donor = data.donor;
@@ -92,7 +86,7 @@ function DonorForm({ data }: { data: BloodDonorHome }) {
       ...values,
       consent,
     });
-    router.back();
+    onBack();
   });
   const submit = () => {
     if (Object.values(problems).some(Boolean)) {
@@ -103,113 +97,114 @@ function DonorForm({ data }: { data: BloodDonorHome }) {
   };
   const toggle = (method: BloodContactMethod, on: boolean) =>
     setMethods((current) => (on ? [...current, method] : current.filter((item) => item !== method)));
+  const error = (problem: boolean, message: string) => (showErrors && problem ? message : null);
 
   return (
-    <View style={styles.body}>
-      <Notice tone="info" title={t('m.bloodDonors.medicalTitle')}>
-        {t('m.bloodDonors.medicalStatement')}
-      </Notice>
-      <SurfaceCard style={styles.card}>
-        <SelectField
-          label={t('m.bloodDonors.bloodGroup')}
-          placeholder={t('m.bloodDonors.chooseGroup')}
-          value={group}
-          options={data.bloodGroups.map((value) => ({ value, label: value }))}
-          onChange={(value) => setGroup(data.bloodGroups.find((g) => g === value) ?? null)}
-          error={showErrors && problems.group ? t('m.bloodDonors.groupError') : null}
-        />
-        <AppText step="secondary" tone="muted">
-          {t('m.bloodDonors.selfDeclared')}
-        </AppText>
-      </SurfaceCard>
-
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.bloodDonors.areaHeading')}
-        </AppText>
-        <AppText step="secondary" tone="secondary">
-          {t('m.bloodDonors.areaHint')}
-        </AppText>
-        <BroadAreaFields value={area} onChange={setArea} error={showErrors && problems.area ? t('m.bloodDonors.areaError') : null} />
-      </SurfaceCard>
-
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.bloodDonors.contactHeading')}
-        </AppText>
-        <AppText step="secondary" tone="secondary">
-          {t('m.bloodDonors.contactHint')}
-        </AppText>
-        <TextField
-          label={t('m.bloodDonors.contactName')}
-          value={name}
-          maxLength={DONOR_LIMITS.nameMax}
-          autoComplete="name"
-          onChangeText={setName}
-          error={showErrors && problems.name ? t('m.bloodDonors.nameError') : null}
-        />
-        <TextField
-          label={t('m.bloodDonors.contactPhone')}
-          value={phone}
-          keyboardType="phone-pad"
-          maxLength={16}
-          onChangeText={setPhone}
-          error={showErrors && problems.phone ? t('m.bloodDonors.phoneError') : null}
-        />
-        <AppText step="label">{t('m.bloodDonors.contactWays')}</AppText>
-        {CONTACT_METHODS.map((method) => (
-          <Checkbox
-            key={method}
-            label={t(`m.bloodDonors.method_${method}`)}
-            checked={methods.includes(method)}
-            onChange={(on) => toggle(method, on)}
-          />
-        ))}
-        {showErrors && problems.methods ? (
-          <AppText step="secondary" tone="error">
-            {t('m.bloodDonors.methodsError')}
-          </AppText>
-        ) : null}
-      </SurfaceCard>
-
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.bloodDonors.availabilityHeading')}
-        </AppText>
-        <ChipRow
-          label={t('m.bloodDonors.availabilityHeading')}
-          selected={availability}
-          onSelect={(choice) => {
-            setAvailability(choice);
-            setAvailabilityChanged(true);
-          }}
-          options={AVAILABILITY.map((key) => ({ key, label: t(`m.bloodDonors.availability_${key}`) }))}
-        />
-        <AppText step="secondary" tone="muted">
-          {t(`m.bloodDonors.availabilityHelp_${availability}`)}
-        </AppText>
-      </SurfaceCard>
-
-      <SurfaceCard style={styles.card}>
-        <Checkbox label={t('m.bloodDonors.consentLabel')} checked={consent} onChange={setConsent} />
-        {showErrors && problems.consent ? (
-          <AppText step="secondary" tone="error">
-            {t('m.bloodDonors.consentError')}
-          </AppText>
-        ) : null}
-        {save.error ? <Notice tone="error">{errorMessage(t, save.error, 'bloodDonors')}</Notice> : null}
-        <Button
+    <StepScreen
+      title={t('m.bloodDonors.enrolTitle')}
+      steps={0}
+      current={0}
+      panelTop={42}
+      gap={16}
+      onBack={onBack}
+      footer={
+        <RedButton
           label={donor ? t('m.bloodDonors.saveChanges') : t('m.bloodDonors.join')}
           busy={save.busy}
           busyLabel={t('m.common.saving')}
           onPress={submit}
         />
-      </SurfaceCard>
-    </View>
+      }>
+      <DropMark />
+
+      <Label size={15} weight={700} header>
+        {t('m.bloodDonors.bloodGroup')}
+      </Label>
+      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t('m.bloodDonors.bloodGroup')}>
+        {data.bloodGroups.map((value) => (
+          <FilterChip key={value} label={value} selected={group === value} onPress={() => setGroup(value)} />
+        ))}
+      </View>
+      <ErrorLine message={error(problems.group, t('m.bloodDonors.groupError'))} />
+      <Label size={13} color={colors.textMuted}>
+        {t('m.bloodDonors.selfDeclared')}
+      </Label>
+
+      <Label size={15} weight={700} header>
+        {t('m.bloodDonors.areaHeading')}
+      </Label>
+      <Label size={13} color={colors.textMuted}>
+        {t('m.bloodDonors.areaHint')}
+      </Label>
+      <BroadAreaFields value={area} onChange={setArea} error={error(problems.area, t('m.bloodDonors.areaError'))} />
+
+      <Label size={15} weight={700} header>
+        {t('m.bloodDonors.contactHeading')}
+      </Label>
+      <Label size={13} color={colors.textMuted}>
+        {t('m.bloodDonors.contactHint')}
+      </Label>
+      <FigmaField
+        label={t('m.bloodDonors.contactName')}
+        value={name}
+        maxLength={DONOR_LIMITS.nameMax}
+        autoCapitalize="words"
+        onChangeText={setName}
+        error={error(problems.name, t('m.bloodDonors.nameError'))}
+      />
+      <FigmaField
+        label={t('m.bloodDonors.contactPhone')}
+        value={phone}
+        keyboardType="phone-pad"
+        maxLength={16}
+        onChangeText={setPhone}
+        error={error(problems.phone, t('m.bloodDonors.phoneError'))}
+      />
+      <Label size={15} weight={700} color={colors.textSecondary}>
+        {t('m.bloodDonors.contactWays')}
+      </Label>
+      {CONTACT_METHODS.map((method) => (
+        <TickRow key={method} label={t(`m.bloodDonors.method_${method}`)} checked={methods.includes(method)} onChange={(on) => toggle(method, on)} />
+      ))}
+      <ErrorLine message={error(problems.methods, t('m.bloodDonors.methodsError'))} />
+
+      <Label size={15} weight={700} header>
+        {t('m.bloodDonors.availabilityHeading')}
+      </Label>
+      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t('m.bloodDonors.availabilityHeading')}>
+        {AVAILABILITY.map((key) => (
+          <FilterChip
+            key={key}
+            label={t(`m.bloodDonors.availability_${key}`)}
+            selected={availability === key}
+            onPress={() => {
+              setAvailability(key);
+              setAvailabilityChanged(true);
+            }}
+          />
+        ))}
+      </View>
+      <Label size={13} color={colors.textMuted}>
+        {t(`m.bloodDonors.availabilityHelp_${availability}`)}
+      </Label>
+
+      <TickRow checked={consent} onChange={setConsent} label={t('m.bloodDonors.consentLabel')} />
+      <ErrorLine message={error(problems.consent, t('m.bloodDonors.consentError'))} />
+      <Panel tone="info">{t('m.bloodDonors.medicalStatement')}</Panel>
+      {save.error ? <Panel tone="amber">{errorMessage(t, save.error, 'bloodDonors')}</Panel> : null}
+    </StepScreen>
+  );
+}
+
+function ErrorLine({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <Label size={13} weight={500} color={colors.error}>
+      {message}
+    </Label>
   );
 }
 
 const styles = figmaStyles({
-  body: { gap: spacing[3] },
-  card: { gap: spacing[3] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
 });

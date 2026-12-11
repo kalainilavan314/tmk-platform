@@ -1,29 +1,28 @@
 import type { BloodDonor } from '@my-people/api-client';
 import { router } from 'expo-router';
+import { Fragment } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
+import { colors } from '@my-people/design-tokens/mobile';
 import {
-  AppText,
-  Button,
   confirmAction,
+  figmaStyles,
   formatDate,
-  Notice,
-  Screen,
-  StatusTag,
-  SurfaceCard,
+  monoFontFamily,
   useApiAction,
   useApiQuery,
   useLanguage,
   useReloadOnFocus,
-  figmaStyles,
 } from '@my-people/mobile-ui';
 
-import { DetailRow } from '@/components/DetailRow';
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { StepScreen } from '@/components/StepScreen';
 import { useAreaName } from '@/features/area/useAreaName';
+import { DropMark } from '@/features/bloodDonors/DropMark';
 import { NoticeCard } from '@/features/bloodDonors/NoticeCard';
+import { Card, Divider, Label, Panel, Pill, RedButton, TextAction } from '@/features/identity/parts';
+import { SectionTitle } from '@/features/profile/parts';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
@@ -51,68 +50,68 @@ export default function BloodDonorsScreen() {
       destructive: true,
     }).then((yes) => yes && void withdraw.run());
 
+  const donor = home.data?.donor;
+  const footer = home.data ? (
+    <RedButton
+      label={donor ? t('m.bloodDonors.change') : t('m.bloodDonors.join')}
+      icon={donor ? undefined : 'water-outline'}
+      onPress={() => router.push('/blood-donors/enrol')}
+    />
+  ) : undefined;
+
   return (
-    <Screen edges={['bottom']} maxContentWidth={720} onRefresh={home.reload} refreshing={home.loading && home.data !== undefined}>
+    <StepScreen
+      title={t('m.bloodDonors.title')}
+      steps={0}
+      current={0}
+      panelTop={42}
+      gap={16}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      footer={footer}
+      onRefresh={home.reload}
+      refreshing={home.loading && home.data !== undefined}>
       <FeatureQueryView feature="bloodDonors" query={home}>
         {(data) => (
-          <View style={styles.body}>
-            <Notice tone="info" title={t('m.bloodDonors.medicalTitle')}>
-              {t('m.bloodDonors.medicalStatement')}
-            </Notice>
+          <>
             {data.donor ? (
               <DonorCard donor={data.donor} />
             ) : (
-              <SurfaceCard style={styles.card}>
-                <AppText step="section" accessibilityRole="header">
+              <>
+                <DropMark />
+                <Label size={22} weight={700} align="center" header>
                   {t('m.bloodDonors.joinHeading')}
-                </AppText>
-                <AppText step="body" tone="secondary">
+                </Label>
+                <Label size={15} color={colors.textMuted} align="center">
                   {t('m.bloodDonors.joinIntro')}
-                </AppText>
-                <Button label={t('m.bloodDonors.join')} icon="water-outline" onPress={() => router.push('/blood-donors/enrol')} />
-              </SurfaceCard>
+                </Label>
+              </>
             )}
-            <SurfaceCard style={styles.card}>
-              <AppText step="section" accessibilityRole="header">
-                {t('m.bloodDonors.privacyHeading')}
-              </AppText>
-              <AppText step="secondary" tone="secondary">
-                {t('m.bloodDonors.privacyBody')}
-              </AppText>
-            </SurfaceCard>
+            <Panel tone="info">{`${t('m.bloodDonors.medicalStatement')} ${t('m.bloodDonors.privacyBody')}`}</Panel>
 
             {data.donor ? (
               <>
-                <AppText step="section" accessibilityRole="header">
-                  {t('m.bloodDonors.noticesHeading')}
-                </AppText>
+                <SectionTitle>{t('m.bloodDonors.noticesHeading')}</SectionTitle>
                 {data.notices.length === 0 ? (
-                  <AppText step="secondary" tone="muted">
+                  <Label size={13} color={colors.textMuted}>
                     {t('m.bloodDonors.noNotices')}
-                  </AppText>
+                  </Label>
                 ) : (
                   data.notices.map((notice) => <NoticeCard key={notice.requestId} notice={notice} />)
                 )}
-                <Button
-                  label={t('m.bloodDonors.change')}
-                  variant="secondary"
-                  icon="create-outline"
-                  onPress={() => router.push('/blood-donors/enrol')}
-                />
-                {withdraw.error ? <Notice tone="error">{errorMessage(t, withdraw.error, 'bloodDonors')}</Notice> : null}
-                <Button
-                  label={t('m.bloodDonors.withdraw')}
-                  variant="danger"
-                  icon="trash-outline"
-                  busy={withdraw.busy}
-                  onPress={confirmWithdraw}
+                {withdraw.error ? <Panel tone="amber">{errorMessage(t, withdraw.error, 'bloodDonors')}</Panel> : null}
+                <TextAction
+                  label={withdraw.busy ? t('m.common.sending') : t('m.bloodDonors.withdraw')}
+                  align="center"
+                  onPress={() => {
+                    if (!withdraw.busy) confirmWithdraw();
+                  }}
                 />
               </>
             ) : null}
-          </View>
+          </>
         )}
       </FeatureQueryView>
-    </Screen>
+    </StepScreen>
   );
 }
 
@@ -126,32 +125,52 @@ function DonorCard({ donor }: { donor: BloodDonor }) {
     : paused && donor.pausedUntil
       ? t('m.bloodDonors.statusPaused', { date: formatDate(donor.pausedUntil, language) })
       : t('m.bloodDonors.statusOn');
+  const facts: [string, string, boolean?][] = [
+    [t('m.bloodDonors.area'), area ?? donor.areaKey],
+    [t('m.bloodDonors.contactName'), donor.contactName],
+    [t('m.bloodDonors.contactPhone'), donor.contactPhone, true],
+    [t('m.bloodDonors.contactWays'), donor.contactMethods.map((method) => t(`m.bloodDonors.method_${method}`)).join(', ')],
+  ];
   return (
-    <SurfaceCard style={styles.card}>
-      <View style={styles.titleRow}>
-        <AppText step="section" accessibilityRole="header" style={styles.flex}>
-          {t('m.bloodDonors.youAreDonor')}
-        </AppText>
-        <StatusTag tone={donor.available && !paused ? 'verified' : 'neutral'} label={status} />
+    <Card style={styles.card}>
+      <View style={styles.head}>
+        <View style={styles.group}>
+          <Label size={22} weight={700} color={colors.primary}>
+            {donor.bloodGroup}
+          </Label>
+        </View>
+        <View style={styles.flex}>
+          <Label size={15} weight={700} header>
+            {t('m.bloodDonors.youAreDonor')}
+          </Label>
+          <Label size={13} color={colors.textMuted}>
+            {t('m.bloodDonors.consentedOn', { date: formatDate(donor.consentedAt, language) })}
+          </Label>
+        </View>
+        <Pill tone={donor.available && !paused ? 'green' : 'grey'} tick={Boolean(donor.available && !paused)} label={status} />
       </View>
-      <DetailRow label={t('m.bloodDonors.bloodGroup')} value={donor.bloodGroup} />
-      <DetailRow label={t('m.bloodDonors.area')} value={area ?? donor.areaKey} />
-      <DetailRow label={t('m.bloodDonors.contactName')} value={donor.contactName} />
-      <DetailRow label={t('m.bloodDonors.contactPhone')} value={donor.contactPhone} mono />
-      <DetailRow
-        label={t('m.bloodDonors.contactWays')}
-        value={donor.contactMethods.map((method) => t(`m.bloodDonors.method_${method}`)).join(', ')}
-      />
-      <AppText step="caption" tone="muted">
-        {t('m.bloodDonors.consentedOn', { date: formatDate(donor.consentedAt, language) })}
-      </AppText>
-    </SurfaceCard>
+      {facts.map(([label, value, mono]) => (
+        <Fragment key={label}>
+          <Divider />
+          <View style={styles.fact}>
+            <Label size={13} color={colors.textMuted}>
+              {label}
+            </Label>
+            <Label size={15} weight={700} style={mono ? styles.mono : undefined}>
+              {value}
+            </Label>
+          </View>
+        </Fragment>
+      ))}
+    </Card>
   );
 }
 
 const styles = figmaStyles({
-  body: { gap: spacing[3] },
-  card: { gap: spacing[3] },
-  titleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing[2] },
-  flex: { flex: 1, minWidth: 0 },
+  card: { paddingHorizontal: 12, paddingVertical: 12, gap: 8 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  group: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primaryContainer },
+  flex: { flex: 1 },
+  fact: { gap: 2 },
+  mono: { fontFamily: monoFontFamily },
 });
