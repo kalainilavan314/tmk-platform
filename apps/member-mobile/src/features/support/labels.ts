@@ -1,4 +1,4 @@
-import type { MySupportReferral, MySupportRequest, SupportAppeal, SupportCategory } from '@my-people/api-client';
+import type { MySupportReferral, MySupportRequest, SupportCategory } from '@my-people/api-client';
 import type { Tone } from '@my-people/mobile-ui';
 
 /** The ten categories (FR-AST-002); words are m.support.category_<key>. */
@@ -14,21 +14,6 @@ export const SUPPORT_CATEGORIES: readonly SupportCategory[] = [
   'vocational_training',
   'livelihood',
 ];
-
-/** Quiet colours for a private matter; the words (m.support.state_<state>) carry the meaning. */
-export const STATE_TONES: Record<MySupportRequest['state'], Tone> = {
-  screening: 'neutral',
-  assessment: 'pending',
-  decided: 'verified',
-  closed: 'neutral',
-  withdrawn: 'neutral',
-};
-
-export const APPEAL_TONES: Record<SupportAppeal['state'], Tone> = {
-  open: 'pending',
-  upheld: 'neutral',
-  changed: 'verified',
-};
 
 /** A proposal waits for the applicant's answer; the words are m.support.referralState_<state>. */
 export const REFERRAL_TONES: Record<MySupportReferral['state'], Tone> = {
@@ -57,3 +42,12 @@ export const PHONE = /^\+?[0-9 ]{9,15}$/;
 export function isSupportCategory(value: string | undefined): value is SupportCategory {
   return SUPPORT_CATEGORIES.some((category) => category === value);
 }
+
+/** M13 and the case list: amber while someone is working on it, green once decided, grey otherwise. */
+export const CASE_PILL: Record<MySupportRequest['state'], 'amber' | 'green' | 'grey'> = {
+  screening: 'grey',
+  assessment: 'amber',
+  decided: 'green',
+  closed: 'grey',
+  withdrawn: 'grey',
+};

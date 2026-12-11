@@ -40,18 +40,20 @@ export type SettingRowProps = {
   detail?: string | null;
   /** A 39 × 38 grey tile at the start (P06's "What we keep and why" rows). */
   icon?: IconName;
+  /** M11's tinted tiles (green, blue, amber); grey when not given. */
+  tile?: { background: string; color: string };
   /** A switch on the right; otherwise a chevron when the row opens something. */
   toggle?: { value: boolean; onChange: (value: boolean) => void; disabled?: boolean };
   onPress?: () => void;
 };
 
 /** A row of the white settings cards: a 15 px title over an optional 13 px grey line, then a switch or a chevron. */
-export function SettingRow({ title, detail, icon, toggle, onPress }: SettingRowProps) {
+export function SettingRow({ title, detail, icon, tile, toggle, onPress }: SettingRowProps) {
   const body = (
     <>
       {icon ? (
-        <View style={styles.tile} accessible={false}>
-          <Ionicons name={icon} size={px(20)} color={identityColors.sectionLabel} />
+        <View style={[styles.tile, tile && { backgroundColor: tile.background }]} accessible={false}>
+          <Ionicons name={icon} size={px(20)} color={tile?.color ?? identityColors.sectionLabel} />
         </View>
       ) : null}
       <View style={styles.flex}>
@@ -70,7 +72,11 @@ export function SettingRow({ title, detail, icon, toggle, onPress }: SettingRowP
   );
   if (!toggle && onPress) {
     return (
-      <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={title} style={({ pressed }) => [styles.row, icon ? styles.rowIcon : null, pressed && styles.pressed]}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="link"
+        accessibilityLabel={detail ? `${title}, ${detail}` : title}
+        style={({ pressed }) => [styles.row, icon ? styles.rowIcon : null, pressed && styles.pressed]}>
         {body}
       </Pressable>
     );
@@ -142,6 +148,7 @@ export function FigmaField({
   keyboardType,
   autoCapitalize,
   error,
+  multiline = false,
 }: {
   label: string;
   value: string;
@@ -150,9 +157,11 @@ export function FigmaField({
   locked?: boolean;
   action?: { label: string; onPress: () => void };
   maxLength?: number;
-  keyboardType?: 'default' | 'number-pad';
+  keyboardType?: 'default' | 'number-pad' | 'phone-pad';
   autoCapitalize?: 'none' | 'words' | 'characters';
   error?: string | null;
+  /** M12 and M14's 88 px box for a few lines of text. */
+  multiline?: boolean;
 }) {
   const language = useLanguage();
   const [focused, setFocused] = useState(false);
@@ -164,7 +173,7 @@ export function FigmaField({
       <Label size={15} weight={700} color={identityColors.sectionLabel}>
         {label}
       </Label>
-      <View style={[styles.box, locked && styles.boxLocked, (focused || Boolean(error)) && styles.boxFocused]}>
+      <View style={[styles.box, multiline && styles.boxTall, locked && styles.boxLocked, (focused || Boolean(error)) && styles.boxFocused]}>
         {editable ? (
           <TextInput
             value={value}
@@ -175,9 +184,11 @@ export function FigmaField({
             maxLength={maxLength}
             keyboardType={keyboardType}
             autoCapitalize={autoCapitalize}
+            multiline={multiline}
+            textAlignVertical={multiline ? 'top' : undefined}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            style={[styles.input, font, { color: colors.text }]}
+            style={[styles.input, multiline && styles.inputTall, font, { color: colors.text }]}
           />
         ) : (
           <Label size={13} weight={500} color={locked ? colors.textMuted : colors.text} style={styles.input}>
@@ -297,6 +308,8 @@ const styles = figmaStyles({
     paddingRight: 17,
   },
   boxLocked: { backgroundColor: colors.surfaceVariant },
+  boxTall: { height: 88, alignItems: 'flex-start', paddingTop: 10, paddingBottom: 10 },
+  inputTall: { alignSelf: 'stretch' },
   option: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: 12 },
   boxFocused: { borderColor: colors.primary },
   input: { flex: 1, paddingVertical: 0 },

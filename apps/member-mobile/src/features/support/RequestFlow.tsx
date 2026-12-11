@@ -1,26 +1,18 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { SupportCategory, SupportHome, SupportRequestInput } from '@my-people/api-client';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  Checkbox,
-  Notice,
-  SelectField,
-  SurfaceCard,
-  TextField,
-  useApiAction,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, px, useApiAction } from '@my-people/mobile-ui';
 
-import { FieldError } from '@/components/FieldError';
 import { AreaFields, NO_AREA, type AreaChoice } from '@/features/area/AreaFields';
 import { chosenArea } from '@/features/area/chosenArea';
+import { Label, Panel, PlainButton, RedButton, TickRow } from '@/features/identity/parts';
+import { FigmaField } from '@/features/profile/parts';
 import { EmergencyNumbers } from '@/features/support/EmergencyNumbers';
-import { isSupportCategory, LIMITS, PHONE } from '@/features/support/labels';
+import { LIMITS, PHONE } from '@/features/support/labels';
 import { errorMessage, problemsOf } from '@/lib/errors';
 
 type Step = 'danger' | 'emergency' | 'form';
@@ -42,7 +34,8 @@ type Props = {
  * M12 Ask for support, in the app and on the public web form. The first question is whether anyone is
  * in immediate danger; if so, the emergency numbers come again before anything else (FR-AST-003).
  * Nothing is sent without the person's consent to collect the case details (FR-AST-004), and
- * membership, party, donations or voting are never asked about.
+ * membership, party, donations or voting are never asked about. Figma's "How urgent is it?" and
+ * "Who is it for?" are not asked: the request records neither.
  */
 export function RequestFlow({ contacts, categories, initialCategory, publicForm = false, onSend }: Props) {
   const { t } = useTranslation();
@@ -52,31 +45,26 @@ export function RequestFlow({ contacts, categories, initialCategory, publicForm 
   if (step === 'danger') {
     return (
       <View style={styles.body}>
-        <SurfaceCard style={styles.card}>
-          <AppText step="section" accessibilityRole="header">
-            {t('m.support.dangerQuestion')}
-          </AppText>
-          <Button
-            label={t('m.support.dangerYes')}
-            variant="danger"
-            icon="alert-circle-outline"
-            onPress={() => {
-              setEmergency(true);
-              setStep('emergency');
-            }}
-          />
-          <Button
-            label={t('m.support.dangerNo')}
-            variant="secondary"
-            onPress={() => {
-              setEmergency(false);
-              setStep('form');
-            }}
-          />
-        </SurfaceCard>
-        <AppText step="secondary" tone="secondary">
-          {t('m.support.neverDepends')}
-        </AppText>
+        <Label size={22} weight={700} header>
+          {t('m.support.dangerQuestion')}
+        </Label>
+        <RedButton
+          label={t('m.support.dangerYes')}
+          icon="alert-circle-outline"
+          onPress={() => {
+            setEmergency(true);
+            setStep('emergency');
+          }}
+        />
+        <PlainButton
+          label={t('m.support.dangerNo')}
+          color={colors.text}
+          onPress={() => {
+            setEmergency(false);
+            setStep('form');
+          }}
+        />
+        <Panel tone="grey">{t('m.support.neverDepends')}</Panel>
       </View>
     );
   }
@@ -85,7 +73,7 @@ export function RequestFlow({ contacts, categories, initialCategory, publicForm 
     return (
       <View style={styles.body}>
         <EmergencyNumbers contacts={contacts} lead={t('m.support.emergencyNow')} />
-        <Button label={t('m.support.continueRequest')} variant="secondary" icon="arrow-forward" iconAfter onPress={() => setStep('form')} />
+        <PlainButton label={t('m.support.continueRequest')} icon="arrow-forward" color={colors.text} onPress={() => setStep('form')} />
       </View>
     );
   }
@@ -160,107 +148,137 @@ function RequestForm({
       : send.error
         ? errorMessage(t, send.error, 'support')
         : null;
+  let phoneError: string | null = null;
+  if (showErrors && problems.phoneMissing) phoneError = t('m.support.phoneRequired');
+  else if (showErrors && problems.phone) phoneError = t('m.support.phoneError');
 
   return (
     <View style={styles.body}>
-      {emergency ? <Notice tone="warning">{t('m.support.emergencyFlagged')}</Notice> : null}
-      <AppText step="body" tone="secondary">
-        {t('m.support.formIntro')}
-      </AppText>
+      {emergency ? <Panel tone="amber">{t('m.support.emergencyFlagged')}</Panel> : null}
 
-      <SurfaceCard style={styles.card}>
-        <SelectField
-          label={t('m.support.category')}
-          placeholder={t('m.support.chooseCategory')}
-          value={category}
-          options={categories.map((key) => ({ value: key, label: t(`m.support.category_${key}`) }))}
-          onChange={(value) => setCategory(isSupportCategory(value) ? value : null)}
-          error={showErrors && problems.category ? t('m.support.categoryError') : null}
-        />
-        <TextField
-          label={t('m.support.whatHappened')}
-          hint={t('m.support.whatHappenedHint', { min: LIMITS.summaryMin })}
-          value={summary}
-          multiline
-          textAlignVertical="top"
-          maxLength={LIMITS.summaryMax}
-          onChangeText={setSummary}
-          error={showErrors && problems.summary ? t('m.support.atLeast', { min: LIMITS.summaryMin }) : null}
-        />
-      </SurfaceCard>
+      <View style={styles.field}>
+        <FieldLabel>{t('m.support.whatDoYouNeed')}</FieldLabel>
+        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t('m.support.whatDoYouNeed')}>
+          {categories.map((key) => (
+            <CategoryChip key={key} label={t(`m.support.category_${key}`)} chosen={category === key} onPress={() => setCategory(key)} />
+          ))}
+        </View>
+        {showErrors && problems.category ? <ErrorText>{t('m.support.categoryError')}</ErrorText> : null}
+      </View>
 
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.support.whoNeedsHelp')}
-        </AppText>
-        <TextField
-          label={t('m.support.name')}
-          value={fullName}
-          maxLength={LIMITS.nameMax}
-          autoComplete="name"
-          onChangeText={setFullName}
-          error={showErrors && problems.name ? t('m.support.nameError') : null}
-        />
-        <TextField
-          label={t('m.support.phone')}
-          hint={publicForm ? t('m.support.phoneHintPublic') : t('m.support.phoneHint')}
-          optional={!publicForm}
+      <FigmaField
+        label={t('m.support.tellBriefly')}
+        value={summary}
+        onChangeText={setSummary}
+        placeholder={t('m.support.tellBrieflyHint')}
+        maxLength={LIMITS.summaryMax}
+        multiline
+        error={showErrors && problems.summary ? t('m.support.atLeast', { min: LIMITS.summaryMin }) : null}
+      />
+      <FigmaField
+        label={t('m.support.whoNeedsHelp')}
+        value={fullName}
+        onChangeText={setFullName}
+        placeholder={t('m.support.name')}
+        maxLength={LIMITS.nameMax}
+        autoCapitalize="words"
+        error={showErrors && problems.name ? t('m.support.nameError') : null}
+      />
+      <FigmaField
+        label={t('m.support.household')}
+        value={household}
+        onChangeText={setHousehold}
+        placeholder={t('m.support.householdHint')}
+        maxLength={LIMITS.householdMax}
+      />
+      <View style={styles.field}>
+        <FigmaField
+          label={t('m.support.safeContact')}
           value={phone}
-          keyboardType="phone-pad"
-          maxLength={16}
           onChangeText={setPhone}
-          error={
-            showErrors && problems.phoneMissing
-              ? t('m.support.phoneRequired')
-              : showErrors && problems.phone
-                ? t('m.support.phoneError')
-                : null
-          }
+          placeholder={t('m.support.phone')}
+          maxLength={16}
+          keyboardType="phone-pad"
+          error={phoneError}
         />
-        <TextField
-          label={t('m.support.household')}
-          hint={t('m.support.householdHint')}
-          optional
-          value={household}
-          maxLength={LIMITS.householdMax}
-          onChangeText={setHousehold}
-        />
-      </SurfaceCard>
+        <Label size={13} color={colors.textMuted}>
+          {publicForm ? t('m.support.phoneHintPublic') : t('m.support.phoneHint')}
+        </Label>
+      </View>
 
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.support.area')}
-        </AppText>
-        <AppText step="secondary" tone="muted">
+      <View style={styles.field}>
+        <FieldLabel>{t('m.support.area')}</FieldLabel>
+        <Label size={13} color={colors.textMuted}>
           {publicForm ? t('m.support.areaHintPublic') : t('m.support.areaHint')}
-        </AppText>
+        </Label>
         <AreaFields value={area} onChange={setArea} />
-        {showErrors && problems.area ? <FieldError text={t('m.support.districtRequired')} /> : null}
-      </SurfaceCard>
+        {showErrors && problems.area ? <ErrorText>{t('m.support.districtRequired')}</ErrorText> : null}
+      </View>
 
-      <SurfaceCard style={styles.card}>
-        <Checkbox label={t('m.support.consent')} checked={consent} onChange={setConsent} />
-        <AppText step="secondary" tone="muted">
+      <View style={styles.field}>
+        <TickRow checked={consent} onChange={setConsent} label={t('m.support.consent')} />
+        <Label size={13} color={colors.textMuted}>
           {t('m.support.consentNote')}
-        </AppText>
-        {showErrors && problems.consent ? <FieldError text={t('m.support.consentError')} /> : null}
-      </SurfaceCard>
+        </Label>
+        {showErrors && problems.consent ? <ErrorText>{t('m.support.consentError')}</ErrorText> : null}
+      </View>
 
-      <AppText step="secondary" tone="secondary">
-        {t('m.support.neverDepends')}
-      </AppText>
-      {failure ? <Notice tone="error">{failure}</Notice> : null}
-      <Button label={t('m.support.send')} icon="send-outline" busy={send.busy} disabled={!consent} onPress={submit} />
-      {!consent ? (
-        <AppText step="secondary" tone="muted">
-          {t('m.support.consentError')}
-        </AppText>
-      ) : null}
+      {failure ? <ErrorText>{failure}</ErrorText> : null}
+      <RedButton label={t('m.support.sendConfidential')} busy={send.busy} busyLabel={t('m.common.saving')} disabled={!consent} onPress={submit} />
+      <Panel tone="grey">{t('m.support.neverDepends')}</Panel>
     </View>
   );
 }
 
+function FieldLabel({ children }: { children: string }) {
+  return (
+    <Label size={15} weight={700} color={identityColors.sectionLabel}>
+      {children}
+    </Label>
+  );
+}
+
+function ErrorText({ children }: { children: string }) {
+  return (
+    <Label size={13} weight={500} color={colors.error}>
+      {children}
+    </Label>
+  );
+}
+
+/** M12's 41 px chip: red with white words once chosen, white with a grey edge otherwise. */
+function CategoryChip({ label, chosen, onPress }: { label: string; chosen: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: chosen }}
+      aria-checked={chosen}
+      style={({ pressed }) => [styles.chip, chosen && styles.chipOn, pressed && styles.pressed]}>
+      {chosen ? <Ionicons name="checkmark" size={px(15)} color={colors.onPrimary} accessible={false} /> : null}
+      <Label size={15} weight={700} color={chosen ? colors.onPrimary : identityColors.black}>
+        {label}
+      </Label>
+    </Pressable>
+  );
+}
+
 const styles = figmaStyles({
-  body: { gap: spacing[4] },
-  card: { gap: spacing[3] },
+  body: { gap: 18 },
+  field: { gap: 8 },
+  pressed: { opacity: 0.8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 11 },
+  chip: {
+    minHeight: 41,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 18,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: identityColors.chipEdge,
+    backgroundColor: colors.card,
+  },
+  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
 });

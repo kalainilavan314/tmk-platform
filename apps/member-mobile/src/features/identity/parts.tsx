@@ -178,7 +178,7 @@ export function PlainButton({
       accessibilityRole="button"
       style={({ pressed }) => [styles.plain, onPage && styles.plainOnPage, pressed && styles.plainPressed]}>
       {icon ? <Ionicons name={icon} size={px(20)} color={color} accessible={false} /> : null}
-      <Label size={18} weight={700} color={color}>
+      <Label size={18} weight={700} color={color} align="center" style={styles.buttonText}>
         {label}
       </Label>
     </Pressable>
@@ -211,7 +211,7 @@ export function RedButton({
       accessibilityState={{ disabled: off, busy }}
       style={({ pressed }) => [styles.red, off && styles.redOff, pressed && styles.pressed]}>
       {icon ? <Ionicons name={icon} size={px(20)} color={colors.onPrimary} accessible={false} /> : null}
-      <Label size={18} weight={700} color={colors.onPrimary}>
+      <Label size={18} weight={700} color={colors.onPrimary} align="center" style={styles.buttonText}>
         {busy && busyLabel ? busyLabel : label}
       </Label>
     </Pressable>
@@ -229,7 +229,7 @@ export function SoftButton({ label, onPress, icon, disabled = false }: { label: 
       accessibilityState={{ disabled }}
       style={({ pressed }) => [styles.soft, disabled && styles.redOff, pressed && styles.pressed]}>
       {icon ? <Ionicons name={icon} size={px(22)} color={identityColors.replyText} accessible={false} /> : null}
-      <Label size={18} weight={700} color={identityColors.replyText}>
+      <Label size={18} weight={700} color={identityColors.replyText} align="center" style={styles.buttonText}>
         {label}
       </Label>
     </Pressable>
@@ -258,11 +258,12 @@ const styles = figmaStyles({
   textAction: { minHeight: 32, justifyContent: 'center' },
   pressed: { opacity: 0.7 },
   plainOnPage: { backgroundColor: 'transparent' },
-  plain: { height: 50, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
+  plain: { minHeight: 50, paddingHorizontal: 16, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   plainPressed: { backgroundColor: colors.surfaceVariant },
-  red: { height: 50, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  red: { minHeight: 50, paddingHorizontal: 16, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
   redOff: { opacity: 0.5 },
-  soft: { height: 50, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: homeColors.updateTile },
+  buttonText: { flexShrink: 1 },
+  soft: { minHeight: 50, paddingHorizontal: 16, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: homeColors.updateTile },
   avatar: {
     width: 91,
     height: 89,

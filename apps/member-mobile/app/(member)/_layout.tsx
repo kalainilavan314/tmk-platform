@@ -98,9 +98,11 @@ export default function MemberLayout() {
       <Stack.Screen name="promises/index" options={{ title: t('m.promises.title') }} />
       <Stack.Screen name="promises/[id]" options={{ title: t('m.promises.detailTitle') }} />
       <Stack.Screen name="promises/scorecard" options={{ title: t('m.scorecards.title') }} />
-      <Stack.Screen name="support/index" options={{ title: t('m.support.title') }} />
-      <Stack.Screen name="support/request" options={{ title: t('m.support.requestTitle') }} />
-      <Stack.Screen name="support/[id]" options={{ title: t('m.support.detailTitle') }} />
+      <Stack.Screen name="support/index" options={{ title: t('m.support.title'), headerShown: false }} />
+      <Stack.Screen name="support/request" options={{ title: t('m.support.requestTitle'), headerShown: false }} />
+      <Stack.Screen name="support/cases" options={{ title: t('m.support.myCases'), headerShown: false }} />
+      <Stack.Screen name="support/[id]" options={{ title: t('m.support.detailTitle'), headerShown: false }} />
+      <Stack.Screen name="support/appeal" options={{ title: t('m.support.appealTitle'), headerShown: false }} />
       <Stack.Screen name="alerts/index" options={{ title: t('m.safety.title') }} />
       <Stack.Screen name="alerts/[id]" options={{ title: t('m.safety.alertTitle') }} />
       <Stack.Screen name="alerts/history" options={{ title: t('m.safety.historyTitle') }} />
