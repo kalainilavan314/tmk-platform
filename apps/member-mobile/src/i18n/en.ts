@@ -2543,6 +2543,13 @@ export const en = {
       availability_too_long: 'An offer lasts at most 90 days; you can renew it.',
       home_area_required: 'Add your home area in your profile first.',
     },
+    requestHelp: "Request emergency help",
+    whatToDo: "What to do",
+    emergencyNumbers: "Emergency numbers",
+    worksOffline: "works offline",
+    earlier: "Earlier",
+    callNow: "Life in danger? Call now",
+    phoneLabelOptional: "Phone number (optional)",
   },
   // Blood donor network (M37, M38, FR-BLD).
   bloodDonors: {

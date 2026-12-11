@@ -9,7 +9,6 @@ import {
   formatDateTime,
   Notice,
   Screen,
-  StatusTag,
   SurfaceCard,
   useApiQuery,
   useLanguage,
@@ -19,7 +18,8 @@ import {
 
 import { DetailRow } from '@/components/DetailRow';
 import { FeatureQueryView } from '@/components/FeatureQueryView';
-import { ALERT_STATE_TONES, SEVERITY_TONES } from '@/features/safety/labels';
+import { Pill } from '@/features/identity/parts';
+import { ALERT_STATE_PILL, SEVERITY_PILL } from '@/features/safety/labels';
 import { NotDispatchNotice } from '@/features/safety/NotDispatchNotice';
 import { EmergencyNumbers } from '@/features/support/EmergencyNumbers';
 import { api } from '@/lib/api';
@@ -42,9 +42,9 @@ export default function AlertScreen() {
         {(data) => (
           <View style={styles.body}>
             <View style={styles.tags}>
-              <StatusTag tone={SEVERITY_TONES[data.severity]} label={t(`m.safety.severity_${data.severity}`)} />
-              <StatusTag tone="neutral" label={t(`m.safety.hazard_${data.hazard}`)} />
-              <StatusTag tone={ALERT_STATE_TONES[data.state]} label={t(`m.safety.state_${data.state}`)} />
+              <Pill tone={SEVERITY_PILL[data.severity]} label={t(`m.safety.severity_${data.severity}`)} />
+              <Pill tone="grey" label={t(`m.safety.hazard_${data.hazard}`)} />
+              <Pill tone={ALERT_STATE_PILL[data.state]} label={t(`m.safety.state_${data.state}`)} />
             </View>
             <AppText step="page" accessibilityRole="header">
               {localized(data.titleEn, data.titleTa)}

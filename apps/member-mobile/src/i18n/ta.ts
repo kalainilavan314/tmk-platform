@@ -2533,6 +2533,13 @@ export const ta: AppStrings = {
       availability_too_long: 'ஒரு விருப்பம் அதிகபட்சம் 90 நாட்கள் நீடிக்கும்; பின்னர் புதுப்பிக்கலாம்.',
       home_area_required: 'முதலில் உங்கள் சுயவிவரத்தில் வசிப்பிடப் பகுதியைச் சேருங்கள்.',
     },
+    requestHelp: "அவசர உதவி கோருங்கள்",
+    whatToDo: "என்ன செய்ய வேண்டும்",
+    emergencyNumbers: "அவசர இலக்கங்கள்",
+    worksOffline: "இணையம் இல்லாமலும் இயங்கும்",
+    earlier: "முன்னர்",
+    callNow: "உயிருக்கு ஆபத்தா? இப்போதே அழையுங்கள்",
+    phoneLabelOptional: "தொலைபேசி இலக்கம் (விரும்பினால்)",
   },
   // Blood donor network (M37, M38, FR-BLD).
   bloodDonors: {

@@ -104,10 +104,10 @@ export default function MemberLayout() {
       <Stack.Screen name="support/cases" options={{ title: t('m.support.myCases'), headerShown: false }} />
       <Stack.Screen name="support/[id]" options={{ title: t('m.support.detailTitle'), headerShown: false }} />
       <Stack.Screen name="support/appeal" options={{ title: t('m.support.appealTitle'), headerShown: false }} />
-      <Stack.Screen name="alerts/index" options={{ title: t('m.safety.title') }} />
+      <Stack.Screen name="alerts/index" options={{ title: t('m.safety.title'), headerShown: false }} />
       <Stack.Screen name="alerts/[id]" options={{ title: t('m.safety.alertTitle') }} />
       <Stack.Screen name="alerts/history" options={{ title: t('m.safety.historyTitle') }} />
-      <Stack.Screen name="alerts/help" options={{ title: t('m.safety.helpTitle') }} />
+      <Stack.Screen name="alerts/help" options={{ title: t('m.safety.helpTitle'), headerShown: false }} />
       <Stack.Screen name="alerts/volunteer" options={{ title: t('m.safety.reliefTitle') }} />
       <Stack.Screen name="blood-donors/index" options={{ title: t('m.bloodDonors.title') }} />
       <Stack.Screen name="blood-donors/enrol" options={{ title: t('m.bloodDonors.enrolTitle') }} />

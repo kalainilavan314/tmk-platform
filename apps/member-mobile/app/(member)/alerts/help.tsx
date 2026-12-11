@@ -1,34 +1,23 @@
 import type { SafetyHelpNeed, SafetyHelpReceipt } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  Checkbox,
-  Notice,
-  Screen,
-  SelectField,
-  SurfaceCard,
-  TextField,
-  useApiAction,
-  useMember,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, useApiAction, useMember } from '@my-people/mobile-ui';
 
+import { StepScreen } from '@/components/StepScreen';
 import { AreaFields, NO_AREA, type AreaChoice } from '@/features/area/AreaFields';
 import { chosenArea } from '@/features/area/chosenArea';
+import { Card, Label, Panel, RedButton, TickRow } from '@/features/identity/parts';
+import { FigmaField } from '@/features/profile/parts';
 import { CALL_FIRST, HELP_LIMITS, HELP_NEEDS, OFFLINE_EMERGENCY_CONTACTS } from '@/features/safety/labels';
 import { NotDispatchNotice } from '@/features/safety/NotDispatchNotice';
 import { EmergencyNumbers } from '@/features/support/EmergencyNumbers';
 import { PHONE } from '@/features/support/labels';
 import { api } from '@/lib/api';
 import { errorMessage, featureClosed } from '@/lib/errors';
-
-const isNeed = (value: string): value is SafetyHelpNeed => (HELP_NEEDS as readonly string[]).includes(value);
 
 /**
  * M36 Emergency help request. The emergency numbers and the statement that this app sends no help come
@@ -82,118 +71,149 @@ export default function EmergencyHelpScreen() {
     }
     void send.run();
   };
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/alerts'));
+  const closed = featureClosed(send.error);
+  const error = (problem: boolean, message: string) => (showErrors && problem ? message : null);
+
+  const footer = receipt ? (
+    <RedButton label={t('m.safety.followRequest')} onPress={() => router.replace({ pathname: '/support/[id]', params: { id: receipt.caseId } })} />
+  ) : closed ? undefined : (
+    <RedButton label={t('m.safety.sendHelp')} busy={send.busy} busyLabel={t('m.common.sending')} onPress={submit} />
+  );
 
   return (
-    <Screen edges={['bottom']} maxContentWidth={720}>
+    <StepScreen
+      title={t('m.safety.title')}
+      steps={0}
+      current={0}
+      panelTop={42}
+      gap={16}
+      onBack={close}
+      backIcon="close"
+      footer={footer}>
+      <EmergencyNumbers contacts={[...OFFLINE_EMERGENCY_CONTACTS]} lead={t('m.safety.callNow')} />
       <NotDispatchNotice />
-      <EmergencyNumbers contacts={[...OFFLINE_EMERGENCY_CONTACTS]} lead={t('m.safety.helpCallFirst')} />
 
       {receipt ? (
-        <SurfaceCard style={styles.card}>
-          <Notice tone="success" title={t('m.safety.helpSentTitle')}>
+        <Card style={styles.card}>
+          <Label size={15} weight={700} header>
+            {t('m.safety.helpSentTitle')}
+          </Label>
+          <Label size={13} color={colors.textMuted}>
             {t('m.safety.helpSentBody', { ref: receipt.caseRef })}
-          </Notice>
-          <AppText step="secondary" tone="secondary">
+          </Label>
+          <Label size={13} color={colors.textMuted}>
             {t('m.safety.helpSentNotDispatch')}
-          </AppText>
-          <Button
-            label={t('m.safety.followRequest')}
-            icon="document-text-outline"
-            onPress={() => router.replace({ pathname: '/support/[id]', params: { id: receipt.caseId } })}
-          />
-        </SurfaceCard>
-      ) : featureClosed(send.error) ? (
-        <Notice tone="info" title={t('m.safety.notOpenTitle')}>
-          {t('m.safety.notOpenBody')}
-        </Notice>
+          </Label>
+        </Card>
+      ) : closed ? (
+        <Panel tone="info">{`${t('m.safety.notOpenTitle')}. ${t('m.safety.notOpenBody')}`}</Panel>
       ) : (
-        <View style={styles.body}>
-          <AppText step="body" tone="secondary">
-            {t('m.safety.helpFormIntro')}
-          </AppText>
-          <SurfaceCard style={styles.card}>
-            <SelectField
-              label={t('m.safety.needLabel')}
-              placeholder={t('m.safety.needChoose')}
-              value={need}
-              options={HELP_NEEDS.map((key) => ({ value: key, label: t(`m.safety.need_${key}`) }))}
-              onChange={(value) => setNeed(isNeed(value) ? value : null)}
-              error={showErrors && problems.need ? t('m.safety.needError') : null}
-            />
-            {need && CALL_FIRST.has(need) ? <Notice tone="error">{t(`m.safety.callFirst_${need}`)}</Notice> : null}
-            <TextField
-              label={t('m.safety.peopleLabel')}
-              value={people}
-              keyboardType="number-pad"
-              maxLength={3}
-              onChangeText={setPeople}
-              error={showErrors && problems.people ? t('m.safety.peopleError', { max: HELP_LIMITS.peopleMax }) : null}
-            />
-            <TextField
-              label={t('m.safety.detailsLabel')}
-              hint={t('m.safety.detailsHint', { min: HELP_LIMITS.detailsMin })}
-              value={details}
-              multiline
-              textAlignVertical="top"
-              maxLength={HELP_LIMITS.detailsMax}
-              onChangeText={setDetails}
-              error={showErrors && problems.details ? t('m.safety.detailsError', { min: HELP_LIMITS.detailsMin }) : null}
-            />
-          </SurfaceCard>
+        <>
+          <Label size={15} weight={700} header>
+            {t('m.safety.needLabel')}
+          </Label>
+          <View style={styles.needs} accessibilityRole="radiogroup" accessibilityLabel={t('m.safety.needLabel')}>
+            {HELP_NEEDS.map((key) => (
+              <NeedChoice key={key} label={t(`m.safety.need_${key}`)} selected={need === key} onPress={() => setNeed(key)} />
+            ))}
+          </View>
+          {showErrors && problems.need ? (
+            <Label size={13} weight={500} color={colors.error}>
+              {t('m.safety.needError')}
+            </Label>
+          ) : null}
+          {need && CALL_FIRST.has(need) ? <Panel tone="amber">{t(`m.safety.callFirst_${need}`)}</Panel> : null}
 
-          <SurfaceCard style={styles.card}>
-            <AppText step="section" accessibilityRole="header">
-              {t('m.safety.contactHeading')}
-            </AppText>
-            <TextField
-              label={t('m.safety.nameLabel')}
-              hint={t('m.safety.nameHint')}
-              value={fullName}
-              maxLength={HELP_LIMITS.nameMax}
-              autoComplete="name"
-              onChangeText={setFullName}
-              error={showErrors && problems.name ? t('m.safety.nameError') : null}
-            />
-            <TextField
-              label={t('m.safety.phoneLabel')}
-              hint={t('m.safety.phoneHint')}
-              optional
-              value={phone}
-              keyboardType="phone-pad"
-              maxLength={16}
-              onChangeText={setPhone}
-              error={showErrors && problems.phone ? t('m.safety.phoneError') : null}
-            />
-            <Checkbox label={t('m.safety.elsewhere')} checked={elsewhere} onChange={setElsewhere} />
-            {elsewhere ? (
-              <AreaFields value={area} onChange={setArea} error={showErrors && problems.area ? t('m.safety.areaError') : null} />
-            ) : (
-              <AppText step="secondary" tone="muted">
-                {t('m.safety.homeAreaUsed')}
-              </AppText>
-            )}
-          </SurfaceCard>
-
-          <SurfaceCard style={styles.card}>
-            <Checkbox label={t('m.safety.consentLabel')} checked={consent} onChange={setConsent} />
-            {showErrors && problems.consent ? (
-              <AppText step="secondary" tone="error">
-                {t('m.safety.consentError')}
-              </AppText>
-            ) : null}
-            <AppText step="secondary" tone="secondary">
-              {t('m.safety.neverDepends')}
-            </AppText>
-            {send.error ? <Notice tone="error">{errorMessage(t, send.error, 'safety')}</Notice> : null}
-            <Button label={t('m.safety.sendHelp')} busy={send.busy} busyLabel={t('m.common.sending')} onPress={submit} />
-          </SurfaceCard>
-        </View>
+          <FigmaField
+            label={t('m.safety.peopleLabel')}
+            value={people}
+            keyboardType="number-pad"
+            maxLength={3}
+            onChangeText={setPeople}
+            error={error(problems.people, t('m.safety.peopleError', { max: HELP_LIMITS.peopleMax }))}
+          />
+          <FigmaField
+            label={t('m.safety.detailsLabel')}
+            placeholder={t('m.safety.detailsHint', { min: HELP_LIMITS.detailsMin })}
+            value={details}
+            multiline
+            maxLength={HELP_LIMITS.detailsMax}
+            onChangeText={setDetails}
+            error={error(problems.details, t('m.safety.detailsError', { min: HELP_LIMITS.detailsMin }))}
+          />
+          <FigmaField
+            label={t('m.safety.nameLabel')}
+            placeholder={t('m.safety.nameHint')}
+            value={fullName}
+            maxLength={HELP_LIMITS.nameMax}
+            autoCapitalize="words"
+            onChangeText={setFullName}
+            error={error(problems.name, t('m.safety.nameError'))}
+          />
+          <FigmaField
+            label={t('m.safety.phoneLabelOptional')}
+            placeholder={t('m.safety.phoneHint')}
+            value={phone}
+            keyboardType="phone-pad"
+            maxLength={16}
+            onChangeText={setPhone}
+            error={error(problems.phone, t('m.safety.phoneError'))}
+          />
+          <TickRow checked={elsewhere} onChange={setElsewhere} label={t('m.safety.elsewhere')} />
+          {elsewhere ? (
+            <AreaFields value={area} onChange={setArea} error={error(problems.area, t('m.safety.areaError'))} />
+          ) : (
+            <Label size={13} color={colors.textMuted}>
+              {t('m.safety.homeAreaUsed')}
+            </Label>
+          )}
+          <TickRow checked={consent} onChange={setConsent} label={t('m.safety.consentLabel')} />
+          {showErrors && problems.consent ? (
+            <Label size={13} weight={500} color={colors.error}>
+              {t('m.safety.consentError')}
+            </Label>
+          ) : null}
+          <Panel tone="grey">{t('m.safety.neverDepends')}</Panel>
+          {send.error ? <Panel tone="amber">{errorMessage(t, send.error, 'safety')}</Panel> : null}
+        </>
       )}
-    </Screen>
+    </StepScreen>
+  );
+}
+
+/** M36's help choices: a white box with a fine edge, red with white words when chosen. */
+function NeedChoice({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
+      aria-checked={selected}
+      style={({ pressed }) => [styles.need, selected && styles.needOn, pressed && styles.pressed]}>
+      <Label size={15} weight={700} color={selected ? colors.onPrimary : colors.text}>
+        {label}
+      </Label>
+    </Pressable>
   );
 }
 
 const styles = figmaStyles({
-  body: { gap: spacing[3] },
-  card: { gap: spacing[3] },
+  card: { paddingHorizontal: 14, paddingVertical: 14, gap: 6 },
+  needs: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  need: {
+    flexBasis: '45%',
+    flexGrow: 1,
+    minHeight: 42,
+    justifyContent: 'center',
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  needOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  pressed: { opacity: 0.85 },
 });

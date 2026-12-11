@@ -1,12 +1,12 @@
 import type { DisasterAlert, DisasterSeverity, ReliefTask, SafetyContact, SafetyHelpNeed, ShelterStatus } from '@my-people/api-client';
-import type { Tone } from '@my-people/mobile-ui';
+import type { PillTone } from '@/features/identity/parts';
 
 /** A warning is red, a watch amber; an advisory stays calm. The words (m.safety.severity_<key>) carry the meaning. */
-export const SEVERITY_TONES: Record<DisasterSeverity, Tone> = { advisory: 'neutral', watch: 'pending', warning: 'error' };
+export const SEVERITY_PILL: Record<DisasterSeverity, PillTone> = { advisory: 'grey', watch: 'amber', warning: 'red' };
 
-export const SHELTER_TONES: Record<ShelterStatus, Tone> = { open: 'verified', full: 'pending', closed: 'neutral' };
+export const SHELTER_PILL: Record<ShelterStatus, PillTone> = { open: 'green', full: 'amber', closed: 'grey' };
 
-export const ALERT_STATE_TONES: Record<DisasterAlert['state'], Tone> = { current: 'pending', expired: 'neutral', withdrawn: 'neutral' };
+export const ALERT_STATE_PILL: Record<DisasterAlert['state'], PillTone> = { current: 'amber', expired: 'grey', withdrawn: 'grey' };
 
 /** M36: what kind of urgent help; words are m.safety.need_<key>. The same list as the API's HELP_NEEDS. */
 export const HELP_NEEDS: readonly SafetyHelpNeed[] = ['food_water', 'shelter', 'evacuation', 'medical', 'missing_person', 'other'];

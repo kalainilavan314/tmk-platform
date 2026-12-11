@@ -2,10 +2,12 @@ import type { Shelter } from '@my-people/api-client';
 import { Linking, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, formatDateTime, StatusTag, SurfaceCard, useLanguage, useLocalized, figmaStyles } from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, formatDateTime, useLanguage, useLocalized } from '@my-people/mobile-ui';
 
-import { SHELTER_TONES } from './labels';
+import { Card, IconTile, Label, Pill, TextAction } from '@/features/identity/parts';
+
+import { SHELTER_PILL } from './labels';
 
 /**
  * A shelter from an authorised source (FR-DIS-006): its status, where it is, who reported it and when.
@@ -16,40 +18,35 @@ export function ShelterCard({ shelter }: { shelter: Shelter }) {
   const language = useLanguage();
   const localized = useLocalized();
   const sourceUrl = shelter.sourceUrl;
+  const place = localized(shelter.placeEn, shelter.placeTa);
   return (
-    <SurfaceCard style={styles.card}>
-      <View style={styles.tags}>
-        <StatusTag tone={SHELTER_TONES[shelter.status]} label={t(`m.safety.shelter_${shelter.status}`)} />
-        {shelter.outOfDate ? <StatusTag tone="pending" label={t('m.safety.mayBeOutOfDate')} /> : null}
+    <Card style={styles.card}>
+      <View style={styles.row}>
+        <IconTile icon="location-outline" background={identityColors.amberPanel} color={identityColors.amberText} />
+        <View style={styles.flex}>
+          <Label size={15} weight={700}>
+            {localized(shelter.nameEn, shelter.nameTa)}
+          </Label>
+          <Label size={13} color={colors.textMuted}>
+            {shelter.capacity ? `${place} · ${t('m.safety.capacity', { count: shelter.capacity })}` : place}
+          </Label>
+        </View>
+        <Pill tone={SHELTER_PILL[shelter.status]} label={t(`m.safety.shelter_${shelter.status}`)} />
       </View>
-      <AppText step="card">{localized(shelter.nameEn, shelter.nameTa)}</AppText>
-      <AppText step="secondary" tone="secondary">
-        {localized(shelter.placeEn, shelter.placeTa)}
-      </AppText>
-      {shelter.capacity ? (
-        <AppText step="secondary" tone="secondary">
-          {t('m.safety.capacity', { count: shelter.capacity })}
-        </AppText>
-      ) : null}
-      <AppText step="caption" tone="muted">
+      {shelter.outOfDate ? <Pill tone="amber" label={t('m.safety.mayBeOutOfDate')} /> : null}
+      <Label size={13} color={colors.textMuted}>
         {t('m.safety.reportedBy', {
           source: localized(shelter.sourceNameEn, shelter.sourceNameTa),
           time: formatDateTime(shelter.sourceReportedAt, language),
         })}
-      </AppText>
-      {sourceUrl ? (
-        <Button
-          label={t('m.safety.openSource')}
-          variant="quiet"
-          icon="open-outline"
-          onPress={() => void Linking.openURL(sourceUrl)}
-        />
-      ) : null}
-    </SurfaceCard>
+      </Label>
+      {sourceUrl ? <TextAction label={t('m.safety.openSource')} size={13} onPress={() => void Linking.openURL(sourceUrl)} /> : null}
+    </Card>
   );
 }
 
 const styles = figmaStyles({
-  card: { gap: spacing[2] },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
+  card: { paddingHorizontal: 10, paddingVertical: 12, gap: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  flex: { flex: 1 },
 });

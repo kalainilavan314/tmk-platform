@@ -1,30 +1,28 @@
 import type { SafetyHome } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
 import {
-  AppText,
-  Button,
+  figmaStyles,
   formatDate,
   formatDateTime,
-  Notice,
-  Screen,
-  SurfaceCard,
   useApiQuery,
   useLanguage,
+  useLocalized,
   useMember,
   useReloadOnFocus,
-  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { StepScreen } from '@/components/StepScreen';
 import { AreaFields, NO_AREA, type AreaChoice } from '@/features/area/AreaFields';
 import { chosenArea } from '@/features/area/chosenArea';
 import { useAreaName } from '@/features/area/useAreaName';
-import { AlertCard } from '@/features/safety/AlertCard';
+import { Card, Label, Panel, RedButton, TextAction } from '@/features/identity/parts';
+import { SectionTitle, SettingsCard, type SettingRowProps } from '@/features/profile/parts';
+import { AlertCard, AlertHero } from '@/features/safety/AlertCard';
 import { OFFLINE_EMERGENCY_CONTACTS } from '@/features/safety/labels';
 import { NotDispatchNotice } from '@/features/safety/NotDispatchNotice';
 import { readSavedAlerts, saveAlerts } from '@/features/safety/savedAlerts';
@@ -43,42 +41,51 @@ export default function AlertsScreen() {
   const { t } = useTranslation();
   const [area, setArea] = useState<AreaChoice>(NO_AREA);
   const [choosing, setChoosing] = useState(false);
+  const [alertId, setAlertId] = useState<string | undefined>(undefined);
   const chosen = chosenArea(area);
   const areaKey = chosen ? `${chosen.level}:${chosen.code}` : null;
 
   return (
-    <Screen edges={['bottom']} maxContentWidth={720}>
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.safety.areaHeading')}
-        </AppText>
-        {choosing ? (
-          <>
-            <AppText step="secondary" tone="secondary">
-              {t('m.safety.chooseAreaHint')}
-            </AppText>
-            <AreaFields value={area} onChange={setArea} />
-            <Button
-              label={t('m.safety.useHomeArea')}
-              variant="quiet"
-              icon="home-outline"
-              onPress={() => {
-                setArea(NO_AREA);
-                setChoosing(false);
-              }}
-            />
-          </>
-        ) : (
-          <Button label={t('m.safety.chooseArea')} variant="secondary" icon="location-outline" onPress={() => setChoosing(true)} />
-        )}
-      </SurfaceCard>
+    <StepScreen
+      title={t('m.safety.title')}
+      steps={0}
+      current={0}
+      panelTop={42}
+      gap={16}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      footer={
+        <RedButton
+          label={t('m.safety.requestHelp')}
+          icon="call-outline"
+          onPress={() => router.push({ pathname: '/alerts/help', params: alertId ? { alertId } : {} })}
+        />
+      }>
       {/* A fresh query for each area, so alerts of one area are never shown under another. */}
-      <AreaAlerts key={areaKey ?? 'home'} areaKey={areaKey} />
-    </Screen>
+      <AreaAlerts key={areaKey ?? 'home'} areaKey={areaKey} onFirstAlert={setAlertId} />
+
+      <SectionTitle>{t('m.safety.areaHeading')}</SectionTitle>
+      {choosing ? (
+        <>
+          <Label size={13} color={colors.textMuted}>
+            {t('m.safety.chooseAreaHint')}
+          </Label>
+          <AreaFields value={area} onChange={setArea} />
+          <TextAction
+            label={t('m.safety.useHomeArea')}
+            onPress={() => {
+              setArea(NO_AREA);
+              setChoosing(false);
+            }}
+          />
+        </>
+      ) : (
+        <TextAction label={t('m.safety.chooseArea')} onPress={() => setChoosing(true)} />
+      )}
+    </StepScreen>
   );
 }
 
-function AreaAlerts({ areaKey }: { areaKey: string | null }) {
+function AreaAlerts({ areaKey, onFirstAlert }: { areaKey: string | null; onFirstAlert: (id: string | undefined) => void }) {
   const { t } = useTranslation();
   const language = useLanguage();
   const member = useMember();
@@ -86,10 +93,12 @@ function AreaAlerts({ areaKey }: { areaKey: string | null }) {
   useReloadOnFocus(home.reload);
   const [saved, setSaved] = useState<SafetyHome | null>(null);
   const offline = home.data === undefined && !home.loading && noAnswer(home.error);
+  const firstCurrent = home.data?.current[0]?.id;
 
   useEffect(() => {
     if (home.data) void saveAlerts(member.id, areaKey, home.data);
   }, [home.data, member.id, areaKey]);
+  useEffect(() => onFirstAlert(firstCurrent), [firstCurrent, onFirstAlert]);
   useEffect(() => {
     if (!offline) return;
     let active = true;
@@ -102,10 +111,10 @@ function AreaAlerts({ areaKey }: { areaKey: string | null }) {
   if (offline && saved) {
     return (
       <>
-        <Notice tone="warning" title={t('m.safety.offlineTitle')}>
-          {t('m.safety.offlineSaved', { time: formatDateTime(saved.checkedAt, language) })}
-        </Notice>
-        <Button label={t('m.common.retry')} variant="secondary" icon="refresh-outline" onPress={home.reload} />
+        <Panel tone="amber" icon="cloud-offline-outline">
+          {`${t('m.safety.offlineTitle')}. ${t('m.safety.offlineSaved', { time: formatDateTime(saved.checkedAt, language) })}`}
+        </Panel>
+        <TextAction label={t('m.common.retry')} onPress={home.reload} />
         <SafetyBody data={saved} areaKey={areaKey} offline />
       </>
     );
@@ -122,9 +131,9 @@ function AreaAlerts({ areaKey }: { areaKey: string | null }) {
         {(data) => <SafetyBody data={data} areaKey={areaKey} offline={false} />}
       </FeatureQueryView>
       {home.data?.checkedAt ? (
-        <AppText step="caption" tone="muted">
+        <Label size={13} color={colors.textMuted}>
           {t('m.safety.checkedAt', { time: formatDateTime(home.data.checkedAt, language) })}
-        </AppText>
+        </Label>
       ) : null}
     </>
   );
@@ -133,100 +142,99 @@ function AreaAlerts({ areaKey }: { areaKey: string | null }) {
 function SafetyBody({ data, areaKey, offline }: { data: SafetyHome; areaKey: string | null; offline: boolean }) {
   const { t } = useTranslation();
   const language = useLanguage();
+  const localized = useLocalized();
   const mostLocal = data.areaKeys.length ? data.areaKeys[data.areaKeys.length - 1] : null;
   const areaName = useAreaName(mostLocal);
-  const firstCurrent = data.current[0]?.id;
+  const [showNumbers, setShowNumbers] = useState(false);
+  const [showShelters, setShowShelters] = useState(false);
+  const [hero, ...others] = data.current;
+  const firstShelter = data.shelters[0];
+
+  const places: SettingRowProps[] = [
+    {
+      title: t('m.safety.sheltersHeading'),
+      detail: firstShelter
+        ? `${localized(firstShelter.nameEn, firstShelter.nameTa)} · ${localized(firstShelter.placeEn, firstShelter.placeTa)}`
+        : t('m.safety.noShelters'),
+      icon: 'location-outline',
+      tile: { background: identityColors.amberPanel, color: identityColors.amberText },
+      onPress: data.shelters.length > 0 ? () => setShowShelters((open) => !open) : undefined,
+    },
+    {
+      title: t('m.safety.emergencyNumbers'),
+      detail: `${data.emergencyContacts
+        .slice(0, 3)
+        .map((contact) => contact.number)
+        .join(' · ')} · ${t('m.safety.worksOffline')}`,
+      icon: 'call-outline',
+      tile: { background: identityColors.infoPanel, color: identityColors.infoText },
+      onPress: () => setShowNumbers((open) => !open),
+    },
+  ];
 
   return (
-    <View style={styles.body}>
-      <NotDispatchNotice />
-      <EmergencyNumbers contacts={data.emergencyContacts} lead={t('m.safety.emergencyLead')} />
-
+    <>
       {data.areaKeys.length === 0 ? (
-        <Notice tone="info" title={t('m.safety.noAreaTitle')}>
-          {t('m.safety.noAreaBody')}
-        </Notice>
+        <Panel tone="info">{`${t('m.safety.noAreaTitle')}. ${t('m.safety.noAreaBody')}`}</Panel>
       ) : (
-        <AppText step="secondary" tone="secondary">
+        <Label size={13} color={colors.textMuted}>
           {areaKey ? t('m.safety.showingChosen', { area: areaName ?? '' }) : t('m.safety.showingHome', { area: areaName ?? '' })}
-        </AppText>
+        </Label>
       )}
 
-      <AppText step="section" accessibilityRole="header">
-        {t('m.safety.currentHeading')}
-      </AppText>
-      {data.current.length === 0 ? (
-        <SurfaceCard>
-          <AppText step="body" tone="secondary">
+      {hero ? (
+        <AlertHero alert={hero} />
+      ) : (
+        <Card style={styles.none}>
+          <Label size={15} weight={700}>
+            {t('m.safety.currentHeading')}
+          </Label>
+          <Label size={13} color={colors.textMuted}>
             {t('m.safety.noCurrent')}
-          </AppText>
-        </SurfaceCard>
-      ) : (
-        data.current.map((alert) => <AlertCard key={alert.id} alert={alert} />)
+          </Label>
+        </Card>
       )}
-      {!offline ? (
-        <Button
-          label={t('m.safety.pastAlerts')}
-          variant="quiet"
-          icon="time-outline"
-          onPress={() => router.push({ pathname: '/alerts/history', params: areaKey ? { area: areaKey } : {} })}
-        />
-      ) : null}
+      {others.map((alert) => (
+        <AlertCard key={alert.id} alert={alert} />
+      ))}
+      <NotDispatchNotice />
 
-      <AppText step="section" accessibilityRole="header">
-        {t('m.safety.sheltersHeading')}
-      </AppText>
-      {data.shelters.length === 0 ? (
-        <AppText step="secondary" tone="muted">
-          {t('m.safety.noShelters')}
-        </AppText>
-      ) : (
-        data.shelters.map((shelter) => <ShelterCard key={shelter.id} shelter={shelter} />)
-      )}
-
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.safety.helpHeading')}
-        </AppText>
-        <AppText step="body" tone="secondary">
-          {t('m.safety.helpIntro')}
-        </AppText>
-        <Button
-          label={t('m.safety.askForHelp')}
-          icon="alert-circle-outline"
-          onPress={() => router.push({ pathname: '/alerts/help', params: firstCurrent ? { alertId: firstCurrent } : {} })}
-        />
-      </SurfaceCard>
+      <SettingsCard rows={places} />
+      {showShelters ? data.shelters.map((shelter) => <ShelterCard key={shelter.id} shelter={shelter} />) : null}
+      {showNumbers ? <EmergencyNumbers contacts={data.emergencyContacts} lead={t('m.safety.emergencyLead')} /> : null}
 
       {!offline ? (
-        <SurfaceCard style={styles.card}>
-          <AppText step="section" accessibilityRole="header">
-            {t('m.safety.reliefHeading')}
-          </AppText>
-          <AppText step="body" tone="secondary">
-            {data.reliefOffer
-              ? t('m.safety.reliefOffered', { date: formatDate(data.reliefOffer.availableUntil, language) })
-              : t('m.safety.reliefIntro')}
-          </AppText>
-          {data.reliefOfferLock ? (
-            <AppText step="secondary" tone="muted">
-              {t(`m.safety.reliefLock_${data.reliefOfferLock}`)}
-            </AppText>
-          ) : (
-            <Button
-              label={data.reliefOffer ? t('m.safety.reliefChange') : t('m.safety.reliefOffer')}
-              variant="secondary"
-              icon="people-outline"
-              onPress={() => router.push('/alerts/volunteer')}
-            />
-          )}
-        </SurfaceCard>
+        <>
+          <SectionTitle>{t('m.safety.earlier')}</SectionTitle>
+          <SettingsCard
+            rows={[
+              {
+                title: t('m.safety.pastAlerts'),
+                detail: t('m.safety.historyIntro'),
+                icon: 'time-outline',
+                onPress: () => router.push({ pathname: '/alerts/history', params: areaKey ? { area: areaKey } : {} }),
+              },
+            ]}
+          />
+          <SettingsCard
+            rows={[
+              {
+                title: t('m.safety.reliefHeading'),
+                detail: data.reliefOfferLock
+                  ? t(`m.safety.reliefLock_${data.reliefOfferLock}`)
+                  : data.reliefOffer
+                    ? t('m.safety.reliefOffered', { date: formatDate(data.reliefOffer.availableUntil, language) })
+                    : t('m.safety.reliefIntro'),
+                icon: 'people-outline',
+                tile: { background: colors.successBackground, color: colors.success },
+                onPress: data.reliefOfferLock ? undefined : () => router.push('/alerts/volunteer'),
+              },
+            ]}
+          />
+        </>
       ) : null}
-    </View>
+    </>
   );
 }
 
-const styles = figmaStyles({
-  body: { gap: spacing[3] },
-  card: { gap: spacing[3] },
-});
+const styles = figmaStyles({ none: { paddingHorizontal: 14, paddingVertical: 14, gap: 6 } });

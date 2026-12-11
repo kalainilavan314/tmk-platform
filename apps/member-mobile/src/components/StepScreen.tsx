@@ -20,6 +20,8 @@ type Props = {
   panelTop?: number;
   /** The back tile; a tab's own screen (E01, G01, P01) has none and its title starts at the edge. */
   onBack?: () => void;
+  /** The back tile's icon: a chevron, or M36's cross. */
+  backIcon?: IconName;
   /** The buttons in the white strip under the cream panel; none on A16, whose buttons sit in the panel. */
   footer?: ReactNode;
   /** The filled segments' colour: red for sign-up and identity, gold for the optional questions (A15). */
@@ -49,7 +51,7 @@ export function HeaderTile({ icon, label, onPress, dot = false }: { icon: IconNa
  * the 22 px title and its step line; a cream panel between two fine lines holding the progress bar
  * and the form in a 382 px column; the buttons fixed in a white strip at the bottom (A15, A16 too).
  */
-export function StepScreen({ title, subtitle, steps, current, onBack, footer, progressColor = colors.primary, gap = 28, panelTop = 50, action, onRefresh, refreshing = false, children }: Props) {
+export function StepScreen({ title, subtitle, steps, current, onBack, backIcon = 'chevron-back', footer, progressColor = colors.primary, gap = 28, panelTop = 50, action, onRefresh, refreshing = false, children }: Props) {
   const { t } = useTranslation();
   const language = useLanguage();
   const font = (weight: 400 | 700) => ({ fontFamily: fontFamilyFor(language, weight) });
@@ -57,7 +59,7 @@ export function StepScreen({ title, subtitle, steps, current, onBack, footer, pr
   return (
     <View style={styles.page}>
       <SafeAreaView edges={['top']} style={styles.header}>
-        {onBack ? <HeaderTile icon="chevron-back" label={t('m.common.back')} onPress={onBack} /> : null}
+        {onBack ? <HeaderTile icon={backIcon} label={backIcon === 'close' ? t('m.common.close') : t('m.common.back')} onPress={onBack} /> : null}
         <View style={[styles.titles, !subtitle && styles.titleOnly]}>
           <Text style={[styles.title, font(700)]} accessibilityRole="header">
             {title}

@@ -78,6 +78,8 @@ export const colors = {
   highlightGold: figma.gold,
   /** The zig-zag edge under red headers: gold strokes with brighter gold dots at the corners. */
   zigzagLine: '#F7BC00',
+  /** M35's gold "What to do" button on the dark red warning card. */
+  actionGold: '#F7BC00',
   zigzagDot: '#FFD452',
   /** The password strength bars (A03): a full gold bar, softer gold bars, then the empty track. */
   strengthStrong: '#F7BC00',
