@@ -1,67 +1,79 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { TownHallSession } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Fragment } from 'react';
+import { Linking, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, spacing } from '@my-people/design-tokens/mobile';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
 import {
-  AppText,
-  Button,
-  Checkbox,
+  figmaStyles,
   formatDateTime,
   formatSpan,
-  Notice,
-  Screen,
-  SearchField,
-  StatusTag,
-  SurfaceCard,
+  px,
   useApiAction,
   useApiQuery,
   useLanguage,
   useLocalized,
   useReloadOnFocus,
-  figmaStyles,
 } from '@my-people/mobile-ui';
 
 import { Collapsible } from '@/components/Collapsible';
-import { DetailRow } from '@/components/DetailRow';
 import { FeatureQueryView } from '@/components/FeatureQueryView';
-import { AskQuestion } from '@/features/townhalls/AskQuestion';
-import { readOutcomes, STATE_TONES } from '@/features/townhalls/labels';
+import { FilterChip } from '@/components/FilterChip';
+import { StepScreen } from '@/components/StepScreen';
+import { Card, Divider, Label, Panel, Pill, PlainButton, RedButton } from '@/features/identity/parts';
+import { SectionTitle, SettingsCard } from '@/features/profile/parts';
+import { readOutcomes, STATE_PILL } from '@/features/townhalls/labels';
 import { QuestionItem } from '@/features/townhalls/QuestionItem';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
-const SEARCH_DELAY_MS = 400;
+/** How many questions M21 shows under "Up next" before "All questions". */
+const TOP_QUESTIONS = 3;
 
 /**
- * M22, M23 Town hall session: details, the stream or audio-only link while live, a reminder,
- * questions (moderated before others see them) with vote totals, and afterwards the recording,
- * transcripts, answers and outcomes. The question history can be searched.
+ * M21 Town hall: the stream (or the recording afterwards) in Figma's media block, Video / Audio only /
+ * Tamil captions, the session's details, a reminder while it is scheduled, the top questions with
+ * votes, and afterwards transcripts and outcomes. "Ask a question" and "All questions" open M22.
+ * Figma's "Being answered now" is not built: the session does not record which question is current.
  */
 export default function TownHallScreen() {
+  const { t } = useTranslation();
+  const localized = useLocalized();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [text, setText] = useState('');
-  const [words, setWords] = useState('');
-  useEffect(() => {
-    const timer = setTimeout(() => setWords(text.trim()), SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [text]);
-  const session = useApiQuery(() => api().getTownHall(id, words || undefined), [id, words]);
+  const session = useApiQuery(() => api().getTownHall(id), [id]);
   useReloadOnFocus(session.reload);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/town-halls'));
+  const data = session.data;
+  const open = data?.state === 'scheduled' || data?.state === 'live';
+  const questions = () => router.push({ pathname: '/town-halls/questions', params: { id } });
+
+  let action;
+  if (data?.state === 'live') action = <Pill tone="red" label={`• ${t('m.townHalls.liveBadge')}`} />;
+  else if (data) action = <Pill tone={STATE_PILL[data.state]} label={t(`m.townHalls.state_${data.state}`)} />;
+
   return (
-    <Screen edges={['bottom']} maxContentWidth={720} onRefresh={session.reload} refreshing={session.loading && session.data !== undefined}>
+    <StepScreen
+      title={t('m.townHalls.sessionTitle')}
+      subtitle={data ? localized(data.titleEn, data.titleTa) : undefined}
+      steps={0}
+      current={0}
+      panelTop={0}
+      gap={18}
+      onBack={back}
+      action={action}
+      onRefresh={session.reload}
+      refreshing={session.loading && data !== undefined}
+      footer={open ? <RedButton label={t('m.townHalls.askAQuestion')} icon="chatbox-ellipses-outline" onPress={questions} /> : undefined}>
       <FeatureQueryView feature="townHalls" query={session}>
-        {(data) => <SessionBody session={data} reload={session.reload} search={text} onSearch={setText} searching={words !== ''} />}
+        {(found) => <SessionBody session={found} reload={session.reload} onQuestions={questions} />}
       </FeatureQueryView>
-    </Screen>
+    </StepScreen>
   );
 }
 
-type BodyProps = { session: TownHallSession; reload: () => void; search: string; onSearch: (text: string) => void; searching: boolean };
-
-function SessionBody({ session, reload, search, onSearch, searching }: BodyProps) {
+function SessionBody({ session, reload, onQuestions }: { session: TownHallSession; reload: () => void; onQuestions: () => void }) {
   const { t } = useTranslation();
   const language = useLanguage();
   const localized = useLocalized();
@@ -72,116 +84,103 @@ function SessionBody({ session, reload, search, onSearch, searching }: BodyProps
   const live = session.state === 'live';
   const past = session.state === 'ended';
   const open = session.state === 'scheduled' || live;
-  const approved = session.questions.filter((question) => question.state === 'approved' && !question.mine).sort((a, b) => (b.votes ?? 0) - (a.votes ?? 0));
-  const mine = session.questions.filter((question) => question.mine);
+  const media = live ? session.streamUrl : past ? session.recordingUrl : null;
+  const top = session.questions
+    .filter((question) => question.state === 'approved')
+    .sort((a, b) => (b.votes ?? 0) - (a.votes ?? 0))
+    .slice(0, TOP_QUESTIONS);
   const outcomes = readOutcomes(session.outcomes);
+  const facts: [string, string][] = [
+    [t('m.townHalls.when'), `${formatDateTime(session.startsAt, language)} (${formatSpan(session.startsAt, session.endsAt, language)})`],
+    [t('m.townHalls.speakers'), localized(session.speakersEn, session.speakersTa)],
+    [t('m.townHalls.language'), t(`m.townHalls.language_${session.language}`)],
+    [t('m.townHalls.reference'), session.sessionRef],
+  ];
+
+  let mediaWords = t('m.townHalls.streamLater');
+  if (live) mediaWords = t('m.townHalls.noStreamYet');
+  if (past) mediaWords = t('m.townHalls.noRecording');
+  if (session.state === 'cancelled') mediaWords = t('m.townHalls.state_cancelled');
 
   return (
     <>
-      <View style={styles.header}>
-        <StatusTag tone={STATE_TONES[session.state]} label={t(`m.townHalls.state_${session.state}`)} />
-        <AppText step="page" accessibilityRole="header">
-          {localized(session.titleEn, session.titleTa)}
-        </AppText>
-        <AppText step="secondary" tone="muted" mono>
-          {session.sessionRef}
-        </AppText>
-        <AppText step="body" tone="secondary">
-          {localized(session.descriptionEn, session.descriptionTa)}
-        </AppText>
-      </View>
-
-      <SurfaceCard style={styles.card}>
-        <DetailRow label={t('m.townHalls.when')} value={`${formatDateTime(session.startsAt, language)} (${formatSpan(session.startsAt, session.endsAt, language)})`} />
-        <DetailRow label={t('m.townHalls.speakers')} value={localized(session.speakersEn, session.speakersTa)} />
-        <DetailRow label={t('m.townHalls.language')} value={t(`m.townHalls.language_${session.language}`)} />
-        {session.cancelReason ? <DetailRow label={t('m.townHalls.cancelReason')} value={session.cancelReason} /> : null}
-      </SurfaceCard>
-
-      {live ? (
-        <SurfaceCard style={styles.card}>
-          {session.streamUrl ? (
-            <Button label={t('m.townHalls.watch')} icon="play-circle-outline" onPress={() => void Linking.openURL(session.streamUrl ?? '')} />
-          ) : null}
-          {session.audioUrl ? (
-            <Button
-              label={t('m.townHalls.listen')}
-              variant="secondary"
-              icon="headset-outline"
-              onPress={() => void Linking.openURL(session.audioUrl ?? '')}
-            />
-          ) : null}
-          {session.captionsUrl ? (
-            <Button
-              label={t('m.townHalls.captions')}
-              variant="quiet"
-              icon="text-outline"
-              onPress={() => void Linking.openURL(session.captionsUrl ?? '')}
-            />
-          ) : null}
-          {!session.streamUrl && !session.audioUrl ? (
-            <AppText step="secondary" tone="muted">
-              {t('m.townHalls.noStreamYet')}
-            </AppText>
-          ) : null}
-        </SurfaceCard>
-      ) : null}
-      {session.state === 'scheduled' ? (
-        <SurfaceCard style={styles.card}>
-          <AppText step="secondary" tone="muted">
-            {t('m.townHalls.streamLater')}
-          </AppText>
-          <Checkbox
-            label={t('m.townHalls.remindMe')}
-            checked={session.reminded}
-            disabled={remind.busy}
-            onChange={(on) => void remind.run(on)}
-          />
-          {remind.error ? <Notice tone="error">{errorMessage(t, remind.error, 'townHalls')}</Notice> : null}
-        </SurfaceCard>
-      ) : null}
-
-      {past ? <PastSession session={session} outcomes={outcomes} /> : null}
-
-      {open ? (
-        <SurfaceCard style={styles.card}>
-          <AppText step="section" accessibilityRole="header">
-            {t('m.townHalls.askTitle')}
-          </AppText>
-          <AskQuestion townHallId={session.id} onAsked={reload} />
-        </SurfaceCard>
-      ) : null}
-
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.townHalls.questions')}
-        </AppText>
-        <SearchField label={t('m.townHalls.searchQuestions')} value={search} onChangeText={onSearch} returnKeyType="search" />
-        {approved.length === 0 ? (
-          <AppText step="secondary" tone="muted">
-            {searching ? t('m.townHalls.noMatches') : t('m.townHalls.noQuestions')}
-          </AppText>
+      <Pressable
+        onPress={media ? () => void Linking.openURL(media) : undefined}
+        disabled={!media}
+        accessibilityRole="button"
+        accessibilityLabel={media ? (live ? t('m.townHalls.watch') : t('m.townHalls.recording')) : mediaWords}
+        style={({ pressed }) => [styles.media, pressed && styles.pressed]}>
+        {media ? (
+          <View style={styles.play}>
+            <Ionicons name="play" size={px(26)} color={identityColors.dangerPanel} accessible={false} />
+          </View>
         ) : (
-          approved.map((question, index) => (
-            <View key={question.id} style={index > 0 ? styles.divider : undefined}>
-              <QuestionItem question={question} canVote={open} onChanged={reload} />
-            </View>
-          ))
+          <Label size={14} color={colors.textMuted} style={styles.mediaWords}>
+            {mediaWords}
+          </Label>
         )}
-      </SurfaceCard>
+      </Pressable>
 
-      {mine.length > 0 ? (
-        <SurfaceCard style={styles.card}>
-          <AppText step="section" accessibilityRole="header">
-            {t('m.townHalls.myQuestions')}
-          </AppText>
-          {mine.map((question, index) => (
-            <View key={question.id} style={index > 0 ? styles.divider : undefined}>
-              <QuestionItem question={question} canVote={false} onChanged={reload} />
-            </View>
+      <View style={styles.page}>
+        {live && (session.streamUrl || session.audioUrl || session.captionsUrl) ? (
+          <View style={styles.chips}>
+            {session.streamUrl ? <FilterChip label={t('m.townHalls.video')} selected onPress={() => void Linking.openURL(session.streamUrl ?? '')} /> : null}
+            {session.audioUrl ? <FilterChip label={t('m.townHalls.audioOnly')} selected={false} onPress={() => void Linking.openURL(session.audioUrl ?? '')} /> : null}
+            {session.captionsUrl ? <FilterChip label={t('m.townHalls.captions')} selected={false} onPress={() => void Linking.openURL(session.captionsUrl ?? '')} /> : null}
+          </View>
+        ) : null}
+
+        <Label size={14} color={colors.textMuted}>
+          {localized(session.descriptionEn, session.descriptionTa)}
+        </Label>
+        <Card style={styles.facts}>
+          {facts.map(([label, value], index) => (
+            <Fragment key={label}>
+              {index > 0 ? <Divider /> : null}
+              <View style={styles.fact} accessible accessibilityLabel={`${label}: ${value}`}>
+                <Label size={14} color={colors.textMuted}>
+                  {label}
+                </Label>
+                <Label size={14} weight={700} style={styles.value}>
+                  {value}
+                </Label>
+              </View>
+            </Fragment>
           ))}
-        </SurfaceCard>
-      ) : null}
+        </Card>
+        {session.cancelReason ? <Panel tone="amber">{`${t('m.townHalls.cancelReason')}: ${session.cancelReason}`}</Panel> : null}
+
+        {session.state === 'scheduled' ? (
+          <>
+            <SettingsCard rows={[{ title: t('m.townHalls.remindMe'), icon: 'notifications-outline', toggle: { value: session.reminded, onChange: (on) => void remind.run(on), disabled: remind.busy } }]} />
+            {remind.error ? (
+              <Label size={13} weight={500} color={colors.error}>
+                {errorMessage(t, remind.error, 'townHalls')}
+              </Label>
+            ) : null}
+          </>
+        ) : null}
+
+        {past ? <PastSession session={session} outcomes={outcomes} /> : null}
+
+        <View style={styles.heading}>
+          <Label size={15} weight={700} color={identityColors.sectionLabel} style={styles.flex}>
+            {open ? t('m.townHalls.upNext') : t('m.townHalls.questions')}
+          </Label>
+          <Pressable onPress={onQuestions} accessibilityRole="link" hitSlop={8}>
+            <Label size={15} weight={700} color={colors.primary}>
+              {t('m.townHalls.allQuestions')}
+            </Label>
+          </Pressable>
+        </View>
+        {top.length === 0 ? (
+          <Label size={14} color={colors.textMuted}>
+            {t('m.townHalls.noQuestions')}
+          </Label>
+        ) : (
+          top.map((question) => <QuestionItem key={question.id} question={question} canVote={open} onChanged={reload} />)
+        )}
+      </View>
     </>
   );
 }
@@ -190,74 +189,71 @@ function PastSession({ session, outcomes }: { session: TownHallSession; outcomes
   const { t } = useTranslation();
   const localized = useLocalized();
   return (
-    <SurfaceCard style={styles.card}>
-      <AppText step="section" accessibilityRole="header">
-        {t('m.townHalls.afterSession')}
-      </AppText>
-      {session.recordingUrl ? (
-        <Button
-          label={t('m.townHalls.recording')}
-          variant="secondary"
-          icon="play-circle-outline"
-          onPress={() => void Linking.openURL(session.recordingUrl ?? '')}
-        />
-      ) : (
-        <AppText step="secondary" tone="muted">
-          {t('m.townHalls.noRecording')}
-        </AppText>
-      )}
+    <>
       {session.transcriptTa ? (
         <Collapsible title={t('m.townHalls.transcriptTa')}>
-          <AppText step="body" selectable>
+          <Label size={14}>
             {session.transcriptTa}
-          </AppText>
+          </Label>
         </Collapsible>
       ) : null}
       {session.transcriptEn ? (
         <Collapsible title={t('m.townHalls.transcriptEn')}>
-          <AppText step="body" selectable>
+          <Label size={14}>
             {session.transcriptEn}
-          </AppText>
+          </Label>
         </Collapsible>
       ) : null}
       {outcomes.length > 0 ? (
-        <View style={styles.outcomes}>
-          <AppText step="label">{t('m.townHalls.outcomes')}</AppText>
-          {outcomes.map((outcome, index) => (
-            <View key={`${outcome.textEn}-${index}`} style={styles.outcome}>
-              <AppText step="body">{localized(outcome.textEn, outcome.textTa)}</AppText>
-              {outcome.caseNumber && outcome.caseId ? (
-                <Button
-                  label={t('m.townHalls.viewCase', { number: outcome.caseNumber })}
-                  variant="quiet"
-                  icon="document-text-outline"
-                  onPress={() => router.push({ pathname: '/issues/[id]', params: { id: outcome.caseId ?? '' } })}
-                />
-              ) : outcome.caseNumber ? (
-                <AppText step="secondary" tone="muted" mono>
-                  {t('m.townHalls.caseNumber', { number: outcome.caseNumber })}
-                </AppText>
-              ) : null}
-              {outcome.promiseId ? (
-                <Button
-                  label={t('m.townHalls.viewPromise')}
-                  variant="quiet"
-                  icon="flag-outline"
-                  onPress={() => router.push({ pathname: '/promises/[id]', params: { id: outcome.promiseId ?? '' } })}
-                />
-              ) : null}
-            </View>
-          ))}
-        </View>
+        <>
+          <SectionTitle>{t('m.townHalls.outcomes')}</SectionTitle>
+          <Card style={styles.facts}>
+            {outcomes.map((outcome, index) => (
+              <Fragment key={`${outcome.textEn}-${index}`}>
+                {index > 0 ? <Divider /> : null}
+                <View style={styles.outcome}>
+                  <Label size={14}>{localized(outcome.textEn, outcome.textTa)}</Label>
+                  {outcome.caseNumber && outcome.caseId ? (
+                    <PlainButton
+                      label={t('m.townHalls.viewCase', { number: outcome.caseNumber })}
+                      icon="document-text-outline"
+                      onPress={() => router.push({ pathname: '/issues/[id]', params: { id: outcome.caseId ?? '' } })}
+                    />
+                  ) : null}
+                  {outcome.caseNumber && !outcome.caseId ? (
+                    <Label size={13} color={colors.textMuted}>
+                      {t('m.townHalls.caseNumber', { number: outcome.caseNumber })}
+                    </Label>
+                  ) : null}
+                  {outcome.promiseId ? (
+                    <PlainButton
+                      label={t('m.townHalls.viewPromise')}
+                      icon="flag-outline"
+                      onPress={() => router.push({ pathname: '/promises/[id]', params: { id: outcome.promiseId ?? '' } })}
+                    />
+                  ) : null}
+                </View>
+              </Fragment>
+            ))}
+          </Card>
+        </>
       ) : null}
-    </SurfaceCard>
+      <Panel tone="grey">{t('m.townHalls.writtenReplies')}</Panel>
+    </>
   );
 }
 
 const styles = figmaStyles({
-  header: { gap: spacing[2] },
-  card: { gap: spacing[3] },
-  divider: { borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: spacing[3] },
-  outcomes: { gap: spacing[2] },
-  outcome: { gap: 2 },
+  flex: { flex: 1 },
+  pressed: { opacity: 0.85 },
+  media: { height: 248, marginHorizontal: -29, backgroundColor: identityColors.dangerPanel, alignItems: 'center', justifyContent: 'center' },
+  mediaWords: { paddingHorizontal: 40, textAlign: 'center' },
+  play: { width: 50, height: 50, borderRadius: 25, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', paddingLeft: 4 },
+  page: { gap: 18 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  facts: { paddingHorizontal: 10, paddingVertical: 4 },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46 },
+  value: { flex: 1, textAlign: 'right' },
+  heading: { flexDirection: 'row', alignItems: 'center' },
+  outcome: { gap: 8, paddingVertical: 8 },
 });

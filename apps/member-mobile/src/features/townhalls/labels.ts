@@ -1,19 +1,21 @@
 import type { TownHall, TownHallQuestion } from '@my-people/api-client';
-import type { Tone } from '@my-people/mobile-ui';
+import type { PillTone } from '@/features/identity/parts';
 
-export const STATE_TONES: Record<TownHall['state'], Tone> = {
-  draft: 'neutral',
-  scheduled: 'pending',
-  live: 'verified',
-  ended: 'neutral',
-  cancelled: 'error',
+/** A session's state pill (M21, M23). */
+export const STATE_PILL: Record<TownHall['state'], PillTone> = {
+  draft: 'grey',
+  scheduled: 'amber',
+  live: 'red',
+  ended: 'grey',
+  cancelled: 'grey',
 };
 
-export const QUESTION_TONES: Record<TownHallQuestion['state'], Tone> = {
-  pending: 'pending',
-  approved: 'verified',
-  rejected: 'error',
-  merged: 'neutral',
+/** The author's own question while it is not yet approved (M22). */
+export const QUESTION_PILL: Record<TownHallQuestion['state'], PillTone> = {
+  pending: 'amber',
+  approved: 'green',
+  rejected: 'red',
+  merged: 'grey',
 };
 
 /** The API's limits on a question (QuestionIn). */

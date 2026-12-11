@@ -111,8 +111,9 @@ export default function MemberLayout() {
       <Stack.Screen name="blood-donors/index" options={{ title: t('m.bloodDonors.title') }} />
       <Stack.Screen name="blood-donors/enrol" options={{ title: t('m.bloodDonors.enrolTitle') }} />
       <Stack.Screen name="blood-donors/requests/[id]" options={{ title: t('m.bloodDonors.requestTitle') }} />
-      <Stack.Screen name="town-halls/index" options={{ title: t('m.townHalls.title') }} />
-      <Stack.Screen name="town-halls/[id]" options={{ title: t('m.townHalls.sessionTitle') }} />
+      <Stack.Screen name="town-halls/index" options={{ title: t('m.townHalls.title'), headerShown: false }} />
+      <Stack.Screen name="town-halls/[id]" options={{ title: t('m.townHalls.sessionTitle'), headerShown: false }} />
+      <Stack.Screen name="town-halls/questions" options={{ title: t('m.townHalls.questions'), headerShown: false }} />
       <Stack.Screen name="official/index" options={{ title: t('m.official.title') }} />
       <Stack.Screen name="official/report" options={{ title: t('m.official.reportTitle') }} />
       <Stack.Screen name="budgeting/index" options={{ title: t('m.budgeting.title') }} />

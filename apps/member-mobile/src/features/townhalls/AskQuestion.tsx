@@ -2,53 +2,51 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, TextField, useApiAction, figmaStyles } from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, useApiAction } from '@my-people/mobile-ui';
 
-import { api } from '@/lib/api';
+import { Label, RedButton } from '@/features/identity/parts';
+import { FigmaField } from '@/features/profile/parts';
 import { errorMessage } from '@/lib/errors';
+import { api } from '@/lib/api';
 
 import { QUESTION_MAX, QUESTION_MIN } from './labels';
 
-/** M22 Ask a question: others see it only after a moderator approves it (FR-THL-004). */
+/**
+ * M22's foot: "Your question" and Send question. Others see a question only after a moderator approves
+ * it (FR-THL-004); the screen shows "Your question is with a moderator" meanwhile.
+ */
 export function AskQuestion({ townHallId, onAsked }: { townHallId: string; onAsked: () => void }) {
   const { t } = useTranslation();
   const [body, setBody] = useState('');
   const [showError, setShowError] = useState(false);
-  const [sent, setSent] = useState(false);
   const ask = useApiAction(async () => {
     await api().askTownHallQuestion(townHallId, body.trim());
     setBody('');
     setShowError(false);
-    setSent(true);
     onAsked();
   });
   const short = body.trim().length < QUESTION_MIN;
-
   return (
     <View style={styles.form}>
-      <AppText step="secondary" tone="muted">
-        {t('m.townHalls.askModerated')}
-      </AppText>
-      <TextField
+      <FigmaField
         label={t('m.townHalls.questionLabel')}
-        hint={t('m.townHalls.questionHint', { min: QUESTION_MIN, max: QUESTION_MAX })}
         value={body}
-        multiline
-        textAlignVertical="top"
+        onChangeText={setBody}
+        placeholder={t('m.townHalls.keepItRespectful')}
         maxLength={QUESTION_MAX}
-        onChangeText={(text) => {
-          setSent(false);
-          setBody(text);
-        }}
         error={showError && short ? t('m.townHalls.questionTooShort', { min: QUESTION_MIN }) : null}
       />
-      {sent ? <Notice tone="success">{t('m.townHalls.questionSent')}</Notice> : null}
-      {ask.error ? <Notice tone="error">{errorMessage(t, ask.error, 'townHalls')}</Notice> : null}
-      <Button
-        label={t('m.townHalls.ask')}
+      {ask.error ? (
+        <Label size={13} weight={500} color={colors.error}>
+          {errorMessage(t, ask.error, 'townHalls')}
+        </Label>
+      ) : null}
+      <RedButton
+        label={t('m.townHalls.sendQuestion')}
         icon="send-outline"
         busy={ask.busy}
+        busyLabel={t('m.common.saving')}
         onPress={() => {
           if (short) {
             setShowError(true);
@@ -61,4 +59,4 @@ export function AskQuestion({ townHallId, onAsked }: { townHallId: string; onAsk
   );
 }
 
-const styles = figmaStyles({ form: { gap: spacing[2] } });
+const styles = figmaStyles({ form: { gap: 12 } });
