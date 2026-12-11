@@ -1,62 +1,66 @@
 import type { CommitteeCard as Card } from '@my-people/api-client';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, iconSize, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, IconTile, StatusTag, SurfaceCard, useLocalized, figmaStyles, px } from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, formatDate, useLanguage, useLocalized } from '@my-people/mobile-ui';
 
-import { STATE_TONES, wingIcon } from './labels';
+import { IconTile, Label, Pill } from '@/features/identity/parts';
 
-/** One approved committee in M31: its wing, name, size and the member's own state; opens M32. */
+import { STATE_PILL, wingIcon } from './labels';
+
+/**
+ * One committee in M31: the wing tile (red once the member belongs, grey otherwise), the name, the wing
+ * and the member's role, its size, and a pill while a request waits; it opens M32.
+ */
 export function CommitteeCard({ committee }: { committee: Card }) {
   const { t } = useTranslation();
+  const language = useLanguage();
   const localized = useLocalized();
   const name = localized(committee.nameEn, committee.nameTa);
-  const wing = committee.wingNameEn
-    ? localized(committee.wingNameEn, committee.wingNameTa ?? '')
-    : t(`m.committees.wing_${committee.wingType}`);
+  const wing = committee.wingNameEn ? localized(committee.wingNameEn, committee.wingNameTa ?? '') : t(`m.committees.wing_${committee.wingType}`);
   const membership = committee.myMembership;
-  const state = membership
-    ? membership.state === 'approved' && membership.role
-      ? t(`m.committees.role_${membership.role}`)
-      : t(`m.committees.state_${membership.state}`)
-    : null;
-
+  const approved = membership?.state === 'approved';
+  const role = approved && membership?.role ? t(`m.committees.role_${membership.role}`) : null;
+  const waiting = membership && !approved ? t(`m.committees.state_${membership.state}`) : null;
+  const line = [wing, role].filter(Boolean).join(' · ');
+  const under = waiting && membership ? t('m.committees.requestSent', { date: formatDate(membership.appliedAt, language) }) : t('m.committees.members', { count: committee.members });
   return (
-    <SurfaceCard
+    <Pressable
       onPress={() => router.push({ pathname: '/committees/[id]', params: { id: committee.id } })}
-      accessibilityLabel={[name, wing, t('m.committees.members', { count: committee.members }), state]
-        .filter(Boolean)
-        .join('. ')}
-      accessibilityHint={t('m.committees.opensCommittee')}>
+      accessibilityRole="button"
+      accessibilityLabel={[name, line, under, waiting].filter(Boolean).join('. ')}
+      accessibilityHint={t('m.committees.opensCommittee')}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={styles.row}>
-        <IconTile icon={wingIcon(committee.wingType)} tint="brand" size={40} />
-        <View style={styles.text}>
-          <AppText step="card">{name}</AppText>
-          <AppText step="secondary" tone="secondary">
-            {wing}
-          </AppText>
-          <AppText step="caption" tone="muted">
-            {t('m.committees.members', { count: committee.members })}
-          </AppText>
-        </View>
-        <Ionicons
-          accessible={false}
-          name="chevron-forward"
-          size={px(iconSize.row)}
-          color={colors.textMuted}
-          style={styles.arrow}
+        <IconTile
+          icon={waiting ? 'time-outline' : wingIcon(committee.wingType)}
+          background={approved ? colors.primary : identityColors.tagGrey}
+          color={approved ? colors.onPrimary : identityColors.black}
         />
+        <View style={styles.text}>
+          <Label size={15} weight={700}>
+            {name}
+          </Label>
+          <Label size={13} color={colors.textMuted}>
+            {waiting ? under : line}
+          </Label>
+        </View>
+        {waiting ? <Pill tone={STATE_PILL[membership?.state ?? 'applied']} label={waiting} /> : null}
       </View>
-      {membership && state ? <StatusTag tone={STATE_TONES[membership.state]} label={state} /> : null}
-    </SurfaceCard>
+      {!waiting ? (
+        <Label size={13} color={colors.textMuted}>
+          {under}
+        </Label>
+      ) : null}
+    </Pressable>
   );
 }
 
 const styles = figmaStyles({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
+  card: { gap: 10, paddingHorizontal: 10, paddingVertical: 12, borderRadius: 15, borderWidth: 1, borderColor: identityColors.chipEdge, backgroundColor: colors.card },
+  pressed: { opacity: 0.8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   text: { flex: 1, minWidth: 0, gap: 2 },
-  arrow: { flexShrink: 0 },
 });

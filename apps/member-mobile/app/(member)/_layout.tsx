@@ -126,8 +126,8 @@ export default function MemberLayout() {
       <Stack.Screen name="official/updates/index" options={{ title: t('m.official.updatesTitle') }} />
       <Stack.Screen name="official/updates/[id]" options={{ title: t('m.official.updatesDetailTitle') }} />
       <Stack.Screen name="election" options={{ title: t('m.election.infoTitle'), headerShown: false }} />
-      <Stack.Screen name="committees/index" options={{ title: t('m.committees.title') }} />
-      <Stack.Screen name="committees/[id]/index" options={{ title: t('m.committees.detailTitle') }} />
+      <Stack.Screen name="committees/index" options={{ title: t('m.committees.title'), headerShown: false }} />
+      <Stack.Screen name="committees/[id]/index" options={{ title: t('m.committees.detailTitle'), headerShown: false }} />
       <Stack.Screen name="committees/[id]/thread/[threadId]" options={{ title: t('m.committees.threadTitle') }} />
       <Stack.Screen name="committees/[id]/coordinate" options={{ title: t('s.committees.toolsTitle') }} />
       <Stack.Screen name="diaspora/index" options={{ title: t('m.diaspora.title') }} />

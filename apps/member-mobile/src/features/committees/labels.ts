@@ -9,6 +9,8 @@ import type { ComponentProps } from 'react';
 
 import type { Tone } from '@my-people/mobile-ui';
 
+import type { PillTone } from '@/features/identity/parts';
+
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 export const WING_TYPES: readonly CommitteeWingType[] = ['youth', 'women', 'farmers', 'fishers', 'professional', 'diaspora'];
@@ -27,6 +29,16 @@ export const STATE_TONES: Record<CommitteeMembershipState, Tone> = {
   withdrawn: 'neutral',
   left: 'neutral',
   removed: 'error',
+};
+
+/** M31's pill for the member's own state. */
+export const STATE_PILL: Record<CommitteeMembershipState, PillTone> = {
+  applied: 'amber',
+  approved: 'green',
+  declined: 'red',
+  withdrawn: 'grey',
+  left: 'grey',
+  removed: 'red',
 };
 
 export const THREAD_TITLE_MIN = 3;

@@ -2,10 +2,11 @@ import type { CommitteeItem } from '@my-people/api-client';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, formatDate, formatDateTime, StatusTag, SurfaceCard, useLanguage, figmaStyles } from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, formatDate, formatDateTime, useLanguage } from '@my-people/mobile-ui';
 
 import { Collapsible } from '@/components/Collapsible';
+import { Card, Label, Pill } from '@/features/identity/parts';
 
 import { deviceTime, meetingsWithMinutes } from './labels';
 
@@ -18,13 +19,13 @@ export function Announcements({ items }: { items: CommitteeItem[] }) {
   return (
     <View style={styles.list}>
       {news.map((item) => (
-        <SurfaceCard key={item.id} style={styles.card}>
-          <AppText step="card">{item.title}</AppText>
-          <AppText step="caption" tone="muted">
+        <Card key={item.id} style={styles.card}>
+          <Label size={15} weight={700}>{item.title}</Label>
+          <Label size={12} color={colors.textMuted}>
             {t('m.committees.byOn', { name: item.authorName, date: formatDate(item.createdAt, language) })}
-          </AppText>
-          <AppText step="body">{item.body}</AppText>
-        </SurfaceCard>
+          </Label>
+          <Label size={14}>{item.body}</Label>
+        </Card>
       ))}
     </View>
   );
@@ -42,39 +43,39 @@ export function Meetings({ items, abroad }: { items: CommitteeItem[]; abroad: bo
   return (
     <View style={styles.list}>
       {meetings.map(({ meeting, minutes }) => (
-        <SurfaceCard key={meeting.id} style={styles.card}>
-          <AppText step="card">{meeting.title}</AppText>
+        <Card key={meeting.id} style={styles.card}>
+          <Label size={15} weight={700}>{meeting.title}</Label>
           {meeting.startsAt ? (
-            <AppText step="secondary" tone="secondary">
+            <Label size={13} color={colors.textMuted}>
               {t('m.committees.sriLankaTime', { time: formatDateTime(meeting.startsAt, language) })}
-            </AppText>
+            </Label>
           ) : null}
           {abroad && meeting.startsAt ? (
-            <AppText step="secondary" tone="secondary">
+            <Label size={13} color={colors.textMuted}>
               {t('m.committees.yourTime', { time: deviceTime(meeting.startsAt, language) })}
-            </AppText>
+            </Label>
           ) : null}
           {meeting.place ? (
-            <AppText step="secondary" tone="muted">
+            <Label size={13} color={colors.textMuted}>
               {t('m.committees.place', { place: meeting.place })}
-            </AppText>
+            </Label>
           ) : null}
-          <AppText step="body">{meeting.body}</AppText>
+          <Label size={14}>{meeting.body}</Label>
           <View style={styles.minutes}>
-            <AppText step="label">{t('m.committees.minutes')}</AppText>
+            <Label size={13} weight={700}>{t('m.committees.minutes')}</Label>
             {minutes.length === 0 ? (
-              <AppText step="secondary" tone="muted">
+              <Label size={13} color={colors.textMuted}>
                 {t('m.committees.noMinutes')}
-              </AppText>
+              </Label>
             ) : (
               minutes.map((item) => (
                 <Collapsible key={item.id} title={item.title}>
-                  <AppText step="body">{item.body}</AppText>
+                  <Label size={14}>{item.body}</Label>
                 </Collapsible>
               ))
             )}
           </View>
-        </SurfaceCard>
+        </Card>
       ))}
     </View>
   );
@@ -86,40 +87,38 @@ export function Documents({ items }: { items: CommitteeItem[] }) {
   const documents = items.filter((item) => item.itemType === 'document');
   if (documents.length === 0) return <Empty text={t('m.committees.noDocuments')} />;
   return (
-    <SurfaceCard style={styles.card}>
+    <Card style={styles.card}>
       {documents.map((item) => (
         <View key={item.id} style={styles.document}>
           <Collapsible title={item.title}>
             <View style={styles.documentBody}>
               {item.accessRoles.length < 3 ? (
-                <StatusTag
-                  tone="neutral"
-                  label={t('m.committees.restricted', {
+                <Pill tone="grey" label={t('m.committees.restricted', {
                     roles: item.accessRoles.map((role) => t(`m.committees.role_${role}`)).join(', '),
                   })}
                 />
               ) : null}
-              <AppText step="body">{item.body}</AppText>
+              <Label size={14}>{item.body}</Label>
             </View>
           </Collapsible>
         </View>
       ))}
-    </SurfaceCard>
+    </Card>
   );
 }
 
 export function Empty({ text }: { text: string }) {
   return (
-    <AppText step="secondary" tone="muted">
+    <Label size={13} color={colors.textMuted}>
       {text}
-    </AppText>
+    </Label>
   );
 }
 
 const styles = figmaStyles({
-  list: { gap: spacing[3] },
-  card: { gap: spacing[2] },
-  minutes: { gap: spacing[1], borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: spacing[2] },
+  list: { gap: 12 },
+  card: { gap: 8, paddingHorizontal: 10, paddingVertical: 14 },
+  minutes: { gap: 4, borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: 8 },
   document: { borderBottomWidth: 1, borderBottomColor: colors.divider },
-  documentBody: { gap: spacing[2], paddingBottom: spacing[3] },
+  documentBody: { gap: 8, paddingBottom: 12, alignItems: 'flex-start' },
 });
