@@ -9,6 +9,7 @@ import { colors, identityColors } from '@my-people/design-tokens/mobile';
 import { figmaStyles, px, useApiQuery, useLanguage, useReloadOnFocus } from '@my-people/mobile-ui';
 
 import { FigmaSearch } from '@/components/FigmaSearch';
+import { FilterChip } from '@/components/FilterChip';
 import { QueryView } from '@/components/QueryView';
 import { HeaderTile, StepScreen } from '@/components/StepScreen';
 import { Card, Divider, Label } from '@/features/identity/parts';
@@ -150,9 +151,9 @@ export default function ActivityScreen() {
       action={<HeaderTile icon="search" label={t('m.profile.searchActivity')} onPress={() => setSearching(!searching)} dot={query !== ''} />}>
       {searching ? <FigmaSearch value={search} onChangeText={setSearch} onSubmit={() => setQuery(search)} placeholder={t('m.profile.searchActivity')} /> : null}
       <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t('m.profile.myActivity')}>
-        <Chip label={t('m.profile.filterAll')} selected={filter === 'all'} onPress={() => setFilter('all')} />
-        <Chip label={t('m.profile.filterReports')} selected={filter === 'reports'} onPress={() => setFilter('reports')} />
-        <Chip label={t('m.profile.filterEvents')} selected={filter === 'events'} onPress={() => setFilter('events')} />
+        <FilterChip label={t('m.profile.filterAll')} selected={filter === 'all'} onPress={() => setFilter('all')} />
+        <FilterChip label={t('m.profile.filterReports')} selected={filter === 'reports'} onPress={() => setFilter('reports')} />
+        <FilterChip label={t('m.profile.filterEvents')} selected={filter === 'events'} onPress={() => setFilter('events')} />
       </View>
       <QueryView query={activity}>
         {(items) => {
@@ -226,28 +227,10 @@ function ActivityRow({ item, day }: { item: ActivityItem; day: string }) {
   );
 }
 
-/** P04's 42 px filter chip, as on G01: white with a grey edge, red with white words when chosen. */
-function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      aria-checked={selected}
-      style={({ pressed }) => [styles.chip, selected && styles.chipOn, pressed && styles.pressed]}>
-      <Label size={15} weight={600} color={selected ? colors.onPrimary : identityColors.black}>
-        {label}
-      </Label>
-    </Pressable>
-  );
-}
-
 const styles = figmaStyles({
   flex: { flex: 1 },
   pressed: { opacity: 0.8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 8 },
-  chip: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 14.5, borderWidth: 1, borderColor: identityColors.chipEdge, backgroundColor: colors.card },
-  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary, paddingHorizontal: 24 },
   month: { gap: 14 },
   list: { paddingHorizontal: 10, paddingVertical: 10, gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 55 },

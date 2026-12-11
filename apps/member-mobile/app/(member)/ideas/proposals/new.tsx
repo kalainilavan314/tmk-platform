@@ -5,9 +5,11 @@ import { ActivityIndicator, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
-import { confirmAction, Notice, Screen, useApiQuery, useMember, figmaStyles } from '@my-people/mobile-ui';
+import { confirmAction, useApiQuery, useMember, figmaStyles } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { StepScreen } from '@/components/StepScreen';
+import { Panel } from '@/features/identity/parts';
 import {
   chosenArea,
   fieldsFrom,
@@ -28,11 +30,12 @@ import { useDeviceDraft } from '@/lib/deviceDraft';
  */
 export default function NewProposalScreen() {
   const { revise } = useLocalSearchParams<{ revise?: string }>();
-  return (
-    <Screen edges={['bottom']} maxContentWidth={720}>
-      {revise ? <Revision id={revise} /> : <NewProposal />}
-    </Screen>
-  );
+  return revise ? <Revision id={revise} /> : <NewProposal />;
+}
+
+function close() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/ideas/proposals');
 }
 
 function NewProposal() {
@@ -42,9 +45,11 @@ function NewProposal() {
 
   if (!draft) {
     return (
-      <View style={styles.loading} accessibilityRole="progressbar" accessibilityLabel={t('m.common.loading')}>
-        <ActivityIndicator color={colors.primary} />
-      </View>
+      <StepScreen title={t('m.proposals.newTitle')} steps={3} current={1} onBack={close}>
+        <View style={styles.loading} accessibilityRole="progressbar" accessibilityLabel={t('m.common.loading')}>
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      </StepScreen>
     );
   }
 
@@ -84,6 +89,8 @@ function NewProposal() {
       onChange={(change) => update((current) => ({ ...current, ...change(current) }))}
       withArea
       kept
+      title={t('m.proposals.newTitle')}
+      onClose={close}
       onDiscard={started ? () => void discard() : undefined}
       sendLabel={t('m.proposals.send')}
       send={send}
@@ -100,7 +107,9 @@ function Revision({ id }: { id: string }) {
         data.mine && data.stage === 'rejected' ? (
           <RevisionForm proposal={data} />
         ) : (
-          <Notice tone="warning">{t('m.proposals.cannotRevise')}</Notice>
+          <StepScreen title={t('m.proposals.revise')} steps={0} current={0} onBack={close}>
+            <Panel tone="amber">{t('m.proposals.cannotRevise')}</Panel>
+          </StepScreen>
         )
       }
     </FeatureQueryView>
@@ -124,21 +133,17 @@ function RevisionForm({ proposal }: { proposal: ProposalDetail }) {
     else router.replace({ pathname: '/ideas/proposals/[id]', params: { id: proposal.id } });
   };
   return (
-    <>
-      {proposal.stageReason ? (
-        <Notice tone="warning" title={t('m.proposals.moderatorReason')}>
-          {proposal.stageReason}
-        </Notice>
-      ) : null}
-      <ProposalForm
-        fields={fields}
-        onChange={(change) => setFields(change)}
-        withArea={false}
-        kept={false}
-        sendLabel={t('m.proposals.sendRevision')}
-        send={send}
-      />
-    </>
+    <ProposalForm
+      fields={fields}
+      onChange={(change) => setFields(change)}
+      withArea={false}
+      kept={false}
+      title={t('m.proposals.revise')}
+      notice={proposal.stageReason}
+      onClose={close}
+      sendLabel={t('m.proposals.sendRevision')}
+      send={send}
+    />
   );
 }
 

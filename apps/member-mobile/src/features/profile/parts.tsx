@@ -222,11 +222,16 @@ export function FigmaSelect<K extends string>({
   options,
   selected,
   onSelect,
+  placeholder,
+  error,
 }: {
   label: string;
   options: readonly { key: K; label: string }[];
-  selected: K;
+  /** Null until something is chosen; the placeholder shows in grey meanwhile. */
+  selected: K | null;
   onSelect: (key: K) => void;
+  placeholder?: string;
+  error?: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const current = options.find((option) => option.key === selected);
@@ -238,11 +243,11 @@ export function FigmaSelect<K extends string>({
       <Pressable
         onPress={() => setOpen(!open)}
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${current?.label ?? ''}`}
+        accessibilityLabel={`${label}: ${current?.label ?? placeholder ?? ''}`}
         accessibilityState={{ expanded: open }}
-        style={[styles.box, open && styles.boxFocused]}>
-        <Label size={15} weight={500} style={styles.input}>
-          {current?.label ?? ''}
+        style={[styles.box, (open || Boolean(error)) && styles.boxFocused]}>
+        <Label size={15} weight={500} color={current ? colors.text : colors.border} style={styles.input}>
+          {current?.label ?? placeholder ?? ''}
         </Label>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={px(22)} color={identityColors.black} accessible={false} />
       </Pressable>
@@ -270,6 +275,11 @@ export function FigmaSelect<K extends string>({
             ))}
           </View>
         </Card>
+      ) : null}
+      {error ? (
+        <Label size={13} weight={500} color={colors.error}>
+          {error}
+        </Label>
       ) : null}
     </View>
   );

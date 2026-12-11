@@ -1,12 +1,12 @@
 import type { ProposalStage } from '@my-people/api-client';
 import { useTranslation } from 'react-i18next';
 
-import { StatusTag } from '@my-people/mobile-ui';
+import { Pill } from '@/features/identity/parts';
 
-import { STAGE_TONES } from './labels';
+import { STAGE_PILL } from './labels';
 
-/** A proposal's stage in words and colour, the same words as in My Activity. */
+/** A proposal's stage as M15's pill, in the same words as My Activity. */
 export function StageTag({ stage }: { stage: ProposalStage }) {
   const { t } = useTranslation();
-  return <StatusTag tone={STAGE_TONES[stage]} label={t(`m.profile.activityState_proposal_${stage}`)} />;
+  return <Pill tone={STAGE_PILL[stage]} label={t(`m.profile.activityState_proposal_${stage}`)} />;
 }

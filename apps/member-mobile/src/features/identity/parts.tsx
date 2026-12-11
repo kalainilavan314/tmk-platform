@@ -45,6 +45,7 @@ const PILL = {
   amber: { background: identityColors.amberPanel, text: identityColors.amberText },
   red: { background: identityColors.dangerPanel, text: identityColors.replyText },
   grey: { background: identityColors.tagGrey, text: colors.text },
+  blue: { background: identityColors.infoPanel, text: identityColors.infoText },
 } as const;
 
 export type PillTone = keyof typeof PILL;

@@ -1,5 +1,5 @@
 import type { ProposalCategory, ProposalStage } from '@my-people/api-client';
-import type { Tone } from '@my-people/mobile-ui';
+import type { PillTone } from '@/features/identity/parts';
 
 /** The 13 categories (BRD M16), in the order the form lists them; words are m.proposals.category_<key>. */
 export const PROPOSAL_CATEGORIES: readonly ProposalCategory[] = [
@@ -18,16 +18,31 @@ export const PROPOSAL_CATEGORIES: readonly ProposalCategory[] = [
   'other',
 ];
 
-/** The stage pill's colour; the words are My Activity's (m.profile.activityState_proposal_*). */
-export const STAGE_TONES: Record<ProposalStage, Tone> = {
-  pending_moderation: 'pending',
-  rejected: 'error',
-  review: 'pending',
-  approved_for_planning: 'verified',
-  funding_identified: 'verified',
-  implementation: 'verified',
-  not_taken_forward: 'neutral',
-  withdrawn: 'neutral',
+/** The stage pill's colour (M15, M17); the words are My Activity's (m.profile.activityState_proposal_*). */
+export const STAGE_PILL: Record<ProposalStage, PillTone> = {
+  pending_moderation: 'amber',
+  rejected: 'red',
+  review: 'blue',
+  approved_for_planning: 'green',
+  funding_identified: 'green',
+  implementation: 'green',
+  not_taken_forward: 'grey',
+  withdrawn: 'grey',
+};
+
+/**
+ * How many of M15's five bars are red: sent, reviewed, approved, funded, being built. A proposal that
+ * stopped (returned, not taken forward, withdrawn) shows none.
+ */
+export const STAGE_STEP: Record<ProposalStage, number> = {
+  pending_moderation: 1,
+  review: 2,
+  approved_for_planning: 3,
+  funding_identified: 4,
+  implementation: 5,
+  rejected: 0,
+  not_taken_forward: 0,
+  withdrawn: 0,
 };
 
 /** Stages the author may withdraw from (the API's AUTHOR_MAY_WITHDRAW). */

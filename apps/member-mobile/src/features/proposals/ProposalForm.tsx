@@ -2,22 +2,15 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  Notice,
-  SelectField,
-  SurfaceCard,
-  TextField,
-  useApiAction,
-  useLanguage,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, useApiAction, useLanguage } from '@my-people/mobile-ui';
 
-import { DetailRow } from '@/components/DetailRow';
+import { HeaderButton } from '@/components/HeaderButton';
+import { StepScreen } from '@/components/StepScreen';
 import { AreaFields } from '@/features/area/AreaFields';
 import { useAreaName } from '@/features/area/useAreaName';
+import { Card, Divider, Label, Panel, PlainButton, RedButton } from '@/features/identity/parts';
+import { FigmaField, FigmaSelect } from '@/features/profile/parts';
 import { errorMessage, noAnswer } from '@/lib/errors';
 
 import { chosenArea, proposalProblems, type ProposalField, type ProposalFields } from './draft';
@@ -28,162 +21,168 @@ type Props = {
   onChange: (change: (current: ProposalFields) => ProposalFields) => void;
   /** A new proposal names its area; a revision keeps the area it had. */
   withArea: boolean;
-  /** "Draft kept on this phone" and "Discard draft" belong to a new proposal only. */
+  /** A new proposal is kept on this phone as it is written; "Save draft" just leaves it there. */
   kept: boolean;
   onDiscard?: () => void;
+  /** Leaves the form (the close tile, and "Save draft" for a kept draft). */
+  onClose: () => void;
+  title: string;
+  /** M17's moderator reason, above a revision. */
+  notice?: string | null;
   sendLabel: string;
   send: (fields: ProposalFields) => Promise<void>;
 };
 
+const STEP_FIELDS: readonly ProposalField[][] = [
+  ['title', 'category', 'area'],
+  ['problem', 'solution', 'benefit'],
+];
+
 /**
- * M16 the proposal form, then a review of every field before sending. Each field shows what is
- * missing beside it; the API checks everything again.
+ * M16 New proposal in Figma's three steps: what and where, then the problem, solution, who benefits,
+ * cost and evidence, then a review of every field before sending. Each field shows what is missing
+ * beside it; the API checks everything again. Figma's photo and file attachments are not offered:
+ * evidence is written text (a link or a description).
  */
-export function ProposalForm({ fields, onChange, withArea, kept, onDiscard, sendLabel, send }: Props) {
+export function ProposalForm({ fields, onChange, withArea, kept, onDiscard, onClose, title, notice, sendLabel, send }: Props) {
   const { t } = useTranslation();
-  const [reviewing, setReviewing] = useState(false);
+  const [step, setStep] = useState(0);
   const [showErrors, setShowErrors] = useState(false);
   const sending = useApiAction(send);
   const problems = proposalProblems(fields, withArea);
-  const set = <K extends keyof ProposalFields>(key: K) => (value: ProposalFields[K]) =>
-    onChange((current) => ({ ...current, [key]: value }));
+  const set = <K extends keyof ProposalFields>(key: K) => (value: ProposalFields[K]) => onChange((current) => ({ ...current, [key]: value }));
   const error = (field: ProposalField, words: string) => (showErrors && problems.includes(field) ? words : null);
+  const stepNames = [t('m.proposals.stepAbout'), t('m.proposals.stepEvidence'), t('m.proposals.stepReview')];
+  const offline = sending.error !== null && noAnswer(sending.error);
 
-  if (reviewing) {
-    const offline = sending.error !== null && noAnswer(sending.error);
-    return (
-      <View style={styles.form}>
-        <AppText step="body" tone="secondary">
-          {t('m.proposals.reviewIntro')}
-        </AppText>
-        <ProposalSummary fields={fields} withArea={withArea} />
-        {sending.error ? (
-          <Notice tone={offline ? 'warning' : 'error'}>
-            {offline ? t('m.proposals.notSentOffline') : errorMessage(t, sending.error, 'proposals')}
-          </Notice>
-        ) : null}
-        <Button label={sendLabel} icon="send-outline" busy={sending.busy} onPress={() => void sending.run(fields)} />
-        <Button
-          label={t('m.proposals.edit')}
-          variant="secondary"
-          icon="create-outline"
-          disabled={sending.busy}
-          onPress={() => setReviewing(false)}
-        />
-      </View>
-    );
-  }
-
-  const review = () => {
-    if (problems.length > 0) {
+  const next = () => {
+    if (problems.some((field) => STEP_FIELDS[step]?.includes(field))) {
       setShowErrors(true);
       return;
     }
+    setShowErrors(false);
     sending.clearError();
-    setReviewing(true);
+    setStep(step + 1);
   };
+  const back = () => (step > 0 ? setStep(step - 1) : onClose());
+
+  let footer = <RedButton label={step === 0 ? t('m.proposals.nextDetails') : t('m.proposals.nextReview')} onPress={next} />;
+  if (step === 2) footer = <RedButton label={sendLabel} icon="send-outline" busy={sending.busy} busyLabel={t('m.common.saving')} onPress={() => void sending.run(fields)} />;
 
   return (
-    <View style={styles.form}>
-      <AppText step="body" tone="secondary">
-        {t('m.proposals.formIntro')}
-      </AppText>
-
-      <SurfaceCard style={styles.card}>
-        <TextField
-          label={t('m.proposals.titleLabel')}
-          hint={t('m.proposals.titleHint', { max: LIMITS.titleMax })}
-          value={fields.title}
-          maxLength={LIMITS.titleMax}
-          onChangeText={set('title')}
-          error={error('title', t('m.proposals.titleError', { min: LIMITS.titleMin }))}
-        />
-        <SelectField
-          label={t('m.proposals.category')}
-          placeholder={t('m.proposals.chooseCategory')}
-          value={fields.category}
-          options={PROPOSAL_CATEGORIES.map((key) => ({ value: key, label: t(`m.proposals.category_${key}`) }))}
-          onChange={(value) => set('category')(PROPOSAL_CATEGORIES.find((key) => key === value) ?? null)}
-          error={error('category', t('m.proposals.categoryError'))}
-        />
-      </SurfaceCard>
-
-      {withArea ? (
-        <SurfaceCard style={styles.card}>
-          <AppText step="section" accessibilityRole="header">
-            {t('m.proposals.area')}
-          </AppText>
-          <AppText step="secondary" tone="muted">
-            {t('m.proposals.areaHint')}
-          </AppText>
-          <AreaFields value={fields.area} onChange={set('area')} error={error('area', t('m.proposals.areaError'))} />
-        </SurfaceCard>
+    <StepScreen
+      title={title}
+      subtitle={t('m.proposals.stepOf', { step: step + 1, name: stepNames[step] })}
+      steps={3}
+      current={step + 1}
+      panelTop={45}
+      gap={16}
+      onBack={back}
+      action={kept ? <HeaderButton label={t('m.proposals.saveDraft')} onPress={onClose} /> : undefined}
+      footer={footer}>
+      {notice ? <Panel tone="amber">{`${t('m.proposals.moderatorReason')}: ${notice}`}</Panel> : null}
+      {step === 0 ? (
+        <>
+          <FigmaField
+            label={t('m.proposals.titleLabel')}
+            value={fields.title}
+            onChangeText={set('title')}
+            placeholder={t('m.proposals.titleHint', { max: LIMITS.titleMax })}
+            maxLength={LIMITS.titleMax}
+            error={error('title', t('m.proposals.titleError', { min: LIMITS.titleMin }))}
+          />
+          <FigmaSelect
+            label={t('m.proposals.category')}
+            placeholder={t('m.proposals.chooseCategory')}
+            selected={fields.category}
+            onSelect={set('category')}
+            options={PROPOSAL_CATEGORIES.map((key) => ({ key, label: t(`m.proposals.category_${key}`) }))}
+            error={error('category', t('m.proposals.categoryError'))}
+          />
+          {withArea ? (
+            <View style={styles.field}>
+              <Label size={15} weight={700} color={identityColors.sectionLabel}>
+                {t('m.proposals.area')}
+              </Label>
+              <Label size={13} color={colors.textMuted}>
+                {t('m.proposals.areaHint')}
+              </Label>
+              <AreaFields value={fields.area} onChange={set('area')} error={error('area', t('m.proposals.areaError'))} />
+            </View>
+          ) : null}
+        </>
       ) : null}
 
-      <SurfaceCard style={styles.card}>
-        <TextField
-          label={t('m.proposals.problemLabel')}
-          hint={t('m.proposals.problemHint', { min: LIMITS.problemMin })}
-          value={fields.problem}
-          multiline
-          textAlignVertical="top"
-          maxLength={LIMITS.problemMax}
-          onChangeText={set('problem')}
-          error={error('problem', t('m.proposals.atLeast', { min: LIMITS.problemMin }))}
-        />
-        <TextField
-          label={t('m.proposals.solutionLabel')}
-          hint={t('m.proposals.solutionHint', { min: LIMITS.solutionMin })}
-          value={fields.solution}
-          multiline
-          textAlignVertical="top"
-          maxLength={LIMITS.solutionMax}
-          onChangeText={set('solution')}
-          error={error('solution', t('m.proposals.atLeast', { min: LIMITS.solutionMin }))}
-        />
-        <TextField
-          label={t('m.proposals.benefitLabel')}
-          hint={t('m.proposals.benefitHint', { min: LIMITS.benefitMin })}
-          value={fields.benefit}
-          multiline
-          textAlignVertical="top"
-          maxLength={LIMITS.benefitMax}
-          onChangeText={set('benefit')}
-          error={error('benefit', t('m.proposals.atLeast', { min: LIMITS.benefitMin }))}
-        />
-      </SurfaceCard>
+      {step === 1 ? (
+        <>
+          <FigmaField
+            label={t('m.proposals.problemLabel')}
+            value={fields.problem}
+            onChangeText={set('problem')}
+            placeholder={t('m.proposals.problemHint', { min: LIMITS.problemMin })}
+            maxLength={LIMITS.problemMax}
+            multiline
+            error={error('problem', t('m.proposals.atLeast', { min: LIMITS.problemMin }))}
+          />
+          <FigmaField
+            label={t('m.proposals.solutionLabel')}
+            value={fields.solution}
+            onChangeText={set('solution')}
+            placeholder={t('m.proposals.solutionHint', { min: LIMITS.solutionMin })}
+            maxLength={LIMITS.solutionMax}
+            multiline
+            error={error('solution', t('m.proposals.atLeast', { min: LIMITS.solutionMin }))}
+          />
+          <FigmaField
+            label={t('m.proposals.whoBenefits')}
+            value={fields.benefit}
+            onChangeText={set('benefit')}
+            placeholder={t('m.proposals.benefitHint', { min: LIMITS.benefitMin })}
+            maxLength={LIMITS.benefitMax}
+            multiline
+            error={error('benefit', t('m.proposals.atLeast', { min: LIMITS.benefitMin }))}
+          />
+          <FigmaField
+            label={t('m.proposals.costOptional')}
+            value={fields.cost}
+            onChangeText={(value) => set('cost')(value.replace(/\D/g, ''))}
+            placeholder="LKR"
+            keyboardType="number-pad"
+            maxLength={LIMITS.costDigits}
+          />
+          <FigmaField
+            label={t('m.proposals.evidenceLabel')}
+            value={fields.evidence}
+            onChangeText={set('evidence')}
+            placeholder={t('m.proposals.evidenceHint')}
+            maxLength={LIMITS.evidenceMax}
+            multiline
+          />
+        </>
+      ) : null}
 
-      <SurfaceCard style={styles.card}>
-        <TextField
-          label={t('m.proposals.costLabel')}
-          hint={t('m.proposals.costHint')}
-          optional
-          value={fields.cost}
-          keyboardType="number-pad"
-          maxLength={LIMITS.costDigits}
-          onChangeText={(value) => set('cost')(value.replace(/\D/g, ''))}
-        />
-        <TextField
-          label={t('m.proposals.evidenceLabel')}
-          hint={t('m.proposals.evidenceHint')}
-          optional
-          value={fields.evidence}
-          multiline
-          textAlignVertical="top"
-          maxLength={LIMITS.evidenceMax}
-          onChangeText={set('evidence')}
-        />
-      </SurfaceCard>
+      {step === 2 ? (
+        <>
+          <Label size={13} color={colors.textMuted}>
+            {t('m.proposals.reviewIntro')}
+          </Label>
+          <ProposalSummary fields={fields} withArea={withArea} />
+          {sending.error ? <Panel tone={offline ? 'amber' : 'grey'}>{offline ? t('m.proposals.notSentOffline') : errorMessage(t, sending.error, 'proposals')}</Panel> : null}
+        </>
+      ) : null}
 
-      {showErrors && problems.length > 0 ? <Notice tone="error">{t('m.proposals.fixErrors')}</Notice> : null}
+      {showErrors && step < 2 ? (
+        <Label size={13} weight={500} color={colors.error}>
+          {t('m.proposals.fixErrors')}
+        </Label>
+      ) : null}
       {kept ? (
-        <AppText step="caption" tone="muted">
+        <Label size={13} color={colors.textMuted}>
           {t('m.proposals.draftKept')}
-        </AppText>
+        </Label>
       ) : null}
-      <Button label={t('m.proposals.review')} icon="arrow-forward" iconAfter onPress={review} />
-      {onDiscard ? <Button label={t('m.proposals.discardDraft')} variant="quiet" onPress={onDiscard} /> : null}
-    </View>
+      {onDiscard && step === 0 ? <PlainButton label={t('m.proposals.discardDraft')} color={colors.primary} onPage onPress={onDiscard} /> : null}
+    </StepScreen>
   );
 }
 
@@ -193,21 +192,35 @@ function ProposalSummary({ fields, withArea }: { fields: ProposalFields; withAre
   const language = useLanguage();
   const area = chosenArea(fields.area);
   const areaName = useAreaName(withArea && area ? `${area.level}:${area.code}` : null);
+  const rows: [string, string][] = [
+    [t('m.proposals.titleLabel'), fields.title.trim()],
+    [t('m.proposals.category'), fields.category ? t(`m.proposals.category_${fields.category}`) : ''],
+    ...(areaName ? ([[t('m.proposals.area'), areaName]] as [string, string][]) : []),
+    [t('m.proposals.problemLabel'), fields.problem.trim()],
+    [t('m.proposals.solutionLabel'), fields.solution.trim()],
+    [t('m.proposals.whoBenefits'), fields.benefit.trim()],
+    [t('m.proposals.costLabel'), fields.cost ? rupees(fields.cost, language) : t('m.proposals.notGiven')],
+    [t('m.proposals.evidenceLabel'), fields.evidence.trim() || t('m.proposals.notGiven')],
+  ];
   return (
-    <SurfaceCard style={styles.card}>
-      <DetailRow label={t('m.proposals.titleLabel')} value={fields.title.trim()} />
-      <DetailRow label={t('m.proposals.category')} value={fields.category ? t(`m.proposals.category_${fields.category}`) : ''} />
-      {areaName ? <DetailRow label={t('m.proposals.area')} value={areaName} /> : null}
-      <DetailRow label={t('m.proposals.problemLabel')} value={fields.problem.trim()} />
-      <DetailRow label={t('m.proposals.solutionLabel')} value={fields.solution.trim()} />
-      <DetailRow label={t('m.proposals.benefitLabel')} value={fields.benefit.trim()} />
-      <DetailRow label={t('m.proposals.costLabel')} value={fields.cost ? rupees(fields.cost, language) : t('m.proposals.notGiven')} />
-      <DetailRow label={t('m.proposals.evidenceLabel')} value={fields.evidence.trim() || t('m.proposals.notGiven')} />
-    </SurfaceCard>
+    <Card style={styles.summary}>
+      {rows.map(([label, value], index) => (
+        <View key={label} style={styles.row}>
+          {index > 0 ? <Divider /> : null}
+          <Label size={13} color={colors.textMuted}>
+            {label}
+          </Label>
+          <Label size={15} weight={500} color={identityColors.black}>
+            {value}
+          </Label>
+        </View>
+      ))}
+    </Card>
   );
 }
 
 const styles = figmaStyles({
-  form: { gap: spacing[4] },
-  card: { gap: spacing[3] },
+  field: { gap: 8 },
+  summary: { paddingHorizontal: 12, paddingVertical: 8 },
+  row: { gap: 4, paddingVertical: 4 },
 });
