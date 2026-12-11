@@ -1,225 +1,204 @@
-import { Alert, Platform, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { HouseholdInvitation } from '@my-people/api-client';
+import { router } from 'expo-router';
+import { Fragment, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  Notice,
-  Screen,
-  SurfaceCard,
-  useApiAction,
-  useApiQuery,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { confirmAction, figmaStyles, formatDate, px, useApiAction, useApiQuery, useLanguage } from '@my-people/mobile-ui';
 
 import { QueryView } from '@/components/QueryView';
+import { StepScreen } from '@/components/StepScreen';
+import { Card, Divider, Label, PlainButton, RedButton, TickRow } from '@/features/identity/parts';
+import { SectionTitle } from '@/features/profile/parts';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
 /**
  * Screen M09: Household invitation response
  * BRD v1.1 SC-22, FR-HH-006, BR-099; MP-FEA-002 §4.1.
- * The adult accepts or declines; they join, with the relationship, only after accepting.
- * Accepting needs a verified identity (M06). The head sees and can withdraw what they sent.
+ * The adult accepts or declines; they join, with the relationship, only after accepting, and accepting
+ * shares their name and relationship with the household's adults, which they tick first. Accepting
+ * needs a verified identity (M06). The head sees and can withdraw what they sent.
  */
 export default function HouseholdInvitationsScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
   const invitationsQuery = useApiQuery(() => api().getMyInvitations());
-
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/household'));
   const respond = useApiAction(async (invitationId: string, action: 'accept' | 'decline') => {
     await api().respondInvitation(invitationId, { action });
-    if (action === 'accept') {
-      router.replace('/household');
-    } else {
-      void invitationsQuery.reload();
-    }
+    if (action === 'accept') router.replace('/household');
+    else void invitationsQuery.reload();
   });
-
   const revoke = useApiAction(async (invitationId: string) => {
     await api().revokeInvitation(invitationId);
     void invitationsQuery.reload();
   });
-
-  const confirmRevoke = (invitationId: string) => {
-    const title = t('m.household.revoke');
-    const message = t('m.household.revokeConfirm');
-    const run = () => void revoke.run(invitationId);
-    if (Platform.OS === 'web') {
-      if (globalThis.confirm(`${title}\n\n${message}`)) run();
-      return;
-    }
-    Alert.alert(title, message, [
-      { text: t('m.common.cancel'), style: 'cancel' },
-      { text: title, style: 'destructive', onPress: run },
-    ]);
+  const confirmRevoke = async (invitationId: string) => {
+    const ok = await confirmAction({
+      title: t('m.household.revoke'),
+      message: t('m.household.revokeConfirm'),
+      confirmLabel: t('m.household.revoke'),
+      cancelLabel: t('m.common.cancel'),
+      destructive: true,
+    });
+    if (ok) void revoke.run(invitationId);
   };
 
   return (
-    <Screen
-      edges={['bottom']}
-      maxContentWidth={720}
+    <StepScreen
+      title={t('m.household.pendingInvitations')}
+      steps={0}
+      current={0}
+      panelTop={30}
+      gap={18}
+      onBack={back}
       onRefresh={invitationsQuery.reload}
       refreshing={invitationsQuery.loading && invitationsQuery.data !== undefined}>
       <QueryView query={invitationsQuery}>
-        {(data) => {
-          const hasReceived = data.received.length > 0;
-          const hasSent = data.sent.length > 0;
-
-          if (!hasReceived && !hasSent) {
-            return (
-              <SurfaceCard>
-                <AppText step="body" style={styles.emptyText}>
-                  {t('m.household.noInvitations')}
-                </AppText>
-              </SurfaceCard>
-            );
-          }
-
-          return (
-            <View style={styles.container}>
-              {/* Received Invitations */}
-              {hasReceived && (
-                <View style={styles.section}>
-                  <AppText step="section" accessibilityRole="header">
-                    {t('m.household.receivedInvitations')} ({data.received.length})
-                  </AppText>
-
-                  {respond.error ? (
-                    <View style={styles.topMargin}>
-                      <Notice tone="error">
-                        {errorMessage(t, respond.error)}
-                      </Notice>
-                    </View>
-                  ) : null}
-
-                  {data.received.map((inv) => (
-                    <SurfaceCard key={inv.id} style={styles.inviteCard}>
-                      <View style={styles.cardHeader}>
-                        <AppText step="body" style={styles.householdName}>
-                          {inv.householdName || t('m.household.title')}
-                        </AppText>
-                        <AppText step="caption" style={styles.inviterName}>
-                          {inv.inviterName}
-                        </AppText>
-                      </View>
-
-                      <AppText step="caption" style={styles.metaText}>
-                        {t(`m.household.relationships.${inv.relationship}` as const, inv.relationship)}
-                      </AppText>
-
-                      <View style={styles.buttonRow}>
-                        <View style={styles.flexOne}>
-                          <Button
-                            label={t('m.household.decline')}
-                            variant="secondary"
-                            busy={respond.busy}
-                            onPress={() => void respond.run(inv.id, 'decline')}
-                          />
-                        </View>
-                        <View style={styles.flexOne}>
-                          <Button
-                            label={t('m.household.accept')}
-                            busy={respond.busy}
-                            onPress={() => void respond.run(inv.id, 'accept')}
-                          />
-                        </View>
-                      </View>
-                    </SurfaceCard>
+        {(data) => (
+          <>
+            {data.received.length === 0 && data.sent.length === 0 ? (
+              <Label size={15} color={colors.textMuted}>
+                {t('m.household.noInvitations')}
+              </Label>
+            ) : null}
+            {data.received.map((invitation) => (
+              <Received
+                key={invitation.id}
+                invitation={invitation}
+                busy={respond.busy}
+                onAnswer={(action) => void respond.run(invitation.id, action)}
+              />
+            ))}
+            {respond.error ? (
+              <Label size={13} weight={500} color={colors.error}>
+                {errorMessage(t, respond.error)}
+              </Label>
+            ) : null}
+            {data.sent.length > 0 ? (
+              <>
+                <SectionTitle>{t('m.household.sentInvitations')}</SectionTitle>
+                <Card style={styles.sent}>
+                  {data.sent.map((invitation, index) => (
+                    <Fragment key={invitation.id}>
+                      {index > 0 ? <Divider /> : null}
+                      <Sent invitation={invitation} busy={revoke.busy} onRevoke={() => void confirmRevoke(invitation.id)} />
+                    </Fragment>
                   ))}
-                </View>
-              )}
-
-              {/* Sent Invitations */}
-              {hasSent && (
-                <View style={styles.section}>
-                  <AppText step="section" accessibilityRole="header">
-                    {t('m.household.sentInvitations')} ({data.sent.length})
-                  </AppText>
-
-                  {revoke.error ? (
-                    <View style={styles.topMargin}>
-                      <Notice tone="error">
-                        {errorMessage(t, revoke.error)}
-                      </Notice>
-                    </View>
-                  ) : null}
-
-                  {data.sent.map((inv) => (
-                    <SurfaceCard key={inv.id} style={styles.inviteCard}>
-                      {/* M08: the member code the head typed; never the invitee's name before they accept. */}
-                      <View style={styles.cardHeader}>
-                        <AppText step="body" style={styles.householdName} mono>
-                          {inv.inviteeCode || ''}
-                        </AppText>
-                      </View>
-
-                      <AppText step="caption" style={styles.metaText}>
-                        {t(`m.household.relationships.${inv.relationship}` as const, inv.relationship)}
-                      </AppText>
-
-                      <View style={styles.topMargin}>
-                        <Button
-                          label={t('m.household.revoke')}
-                          variant="danger"
-                          busy={revoke.busy}
-                          onPress={() => confirmRevoke(inv.id)}
-                        />
-                      </View>
-                    </SurfaceCard>
-                  ))}
-                </View>
-              )}
-            </View>
-          );
-        }}
+                </Card>
+                {revoke.error ? (
+                  <Label size={13} weight={500} color={colors.error}>
+                    {errorMessage(t, revoke.error)}
+                  </Label>
+                ) : null}
+              </>
+            ) : null}
+          </>
+        )}
       </QueryView>
-    </Screen>
+    </StepScreen>
+  );
+}
+
+/** M09's invitation: the gold people mark, "Join a household?", who invited you as what, and the answer. */
+function Received({ invitation, busy, onAnswer }: { invitation: HouseholdInvitation; busy: boolean; onAnswer: (action: 'accept' | 'decline') => void }) {
+  const { t } = useTranslation();
+  const language = useLanguage();
+  const [share, setShare] = useState(false);
+  const relationship = t(`m.household.relationships.${invitation.relationship}`, invitation.relationship);
+  return (
+    <View style={styles.received}>
+      <View style={styles.mark} accessible={false}>
+        <Ionicons name="people-outline" size={px(40)} color={identityColors.amberText} />
+      </View>
+      <Label size={26} weight={700} align="center" header>
+        {t('m.household.joinQuestion')}
+      </Label>
+      <Label size={15} color={colors.textMuted} align="center">
+        {t('m.household.invitedYouAs', { name: invitation.inviterName, relationship })}
+      </Label>
+      <Card style={styles.facts}>
+        <Fact label={t('m.household.householdLabel')} value={invitation.householdName || t('m.household.title')} />
+        <Divider />
+        <Fact label={t('m.household.invitationEnds')} value={formatDate(invitation.expiresAt, language)} />
+      </Card>
+      <TickRow checked={share} onChange={setShare} label={t('m.household.shareNameConsent')} />
+      <Label size={13} color={colors.textMuted} align="center">
+        {t('m.household.leaveAnyTime')}
+      </Label>
+      <RedButton label={t('m.household.accept')} busy={busy} disabled={!share} onPress={() => onAnswer('accept')} />
+      <PlainButton label={t('m.household.decline')} color={colors.text} onPress={() => onAnswer('decline')} />
+    </View>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.fact}>
+      <Label size={15} color={colors.textMuted} style={styles.flex}>
+        {label}
+      </Label>
+      <Label size={13} weight={700} color={identityColors.black}>
+        {value}
+      </Label>
+    </View>
+  );
+}
+
+/** An invitation the head sent: the member code typed (never the invitee's name before they accept). */
+function Sent({ invitation, busy, onRevoke }: { invitation: HouseholdInvitation; busy: boolean; onRevoke: () => void }) {
+  const { t } = useTranslation();
+  const language = useLanguage();
+  return (
+    <View style={styles.sentRow}>
+      <View style={styles.flex}>
+        <Label size={15} weight={700}>
+          {invitation.inviteeCode ?? t('m.household.invitedAdult')}
+        </Label>
+        <Label size={13} color={colors.textMuted}>
+          {`${t(`m.household.relationships.${invitation.relationship}`, invitation.relationship)} · ${t('m.household.endsOn', { date: formatDate(invitation.expiresAt, language) })}`}
+        </Label>
+      </View>
+      <Pressable
+        onPress={onRevoke}
+        disabled={busy}
+        accessibilityRole="button"
+        accessibilityLabel={`${t('m.household.revoke')}: ${invitation.inviteeCode ?? ''}`}
+        style={({ pressed }) => [styles.revoke, (pressed || busy) && styles.pressed]}>
+        <Label size={13} weight={700} color={colors.primary}>
+          {t('m.household.revoke')}
+        </Label>
+      </Pressable>
+    </View>
   );
 }
 
 const styles = figmaStyles({
-  container: {
-    gap: spacing[6],
-  },
-  section: {
-    gap: spacing[2],
-  },
-  emptyText: {
-    color: colors.textSecondary,
-    textAlign: 'center',
-    paddingVertical: spacing[4],
-  },
-  inviteCard: {
-    gap: spacing[1],
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  flex: { flex: 1 },
+  pressed: { opacity: 0.6 },
+  received: { gap: 14 },
+  mark: {
+    width: 89,
+    height: 89,
+    borderRadius: 45,
+    alignSelf: 'center',
     alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: identityColors.cameraGuide,
+    backgroundColor: identityColors.amberPanel,
+    shadowColor: identityColors.cameraGuide,
+    shadowOpacity: 0.45,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 4,
+    marginBottom: 6,
   },
-  householdName: {
-    fontWeight: '700',
-  },
-  inviterName: {
-    color: colors.primary,
-    fontWeight: '600',
-  },
-  metaText: {
-    color: colors.textSecondary,
-    marginBottom: spacing[1],
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    gap: spacing[2],
-    marginTop: spacing[1],
-  },
-  flexOne: {
-    flex: 1,
-  },
-  topMargin: {
-    marginTop: spacing[2],
-  },
+  facts: { paddingHorizontal: 10, paddingVertical: 4 },
+  fact: { flexDirection: 'row', alignItems: 'center', minHeight: 50, gap: 10 },
+  sent: { paddingHorizontal: 10, paddingVertical: 4 },
+  sentRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60 },
+  revoke: { minHeight: 39, paddingHorizontal: 12, borderRadius: 15, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
 });

@@ -1,81 +1,81 @@
 import type { HouseholdMember } from '@my-people/api-client';
 import { useState } from 'react';
-import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, ChipRow, Notice, SurfaceCard, useApiAction, figmaStyles } from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, useApiAction } from '@my-people/mobile-ui';
 
 import { AGE_BANDS, OCCUPATIONS, type AgeBand, type Occupation } from '@/features/household/labels';
+import { Card, Label, RedButton } from '@/features/identity/parts';
+import { FigmaSelect } from '@/features/profile/parts';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
+/** "Not given" is the empty choice, so either detail can be cleared. */
+const NONE = 'none';
+
 /**
- * M07 / OD-30: an adult's own age band and occupation category. Only the adult sets them;
- * both are optional and can be cleared.
+ * M10 "Correct a detail" / OD-30: an adult's own age band and occupation category. Only the adult sets
+ * them; both are optional and can be cleared.
  */
 export function MyDetailsCard({ me, onSaved }: { me: HouseholdMember; onSaved: () => void }) {
   const { t } = useTranslation();
-  const [ageBand, setAgeBand] = useState<AgeBand | null>(me.ageBand ?? null);
-  const [occupation, setOccupation] = useState<Occupation | null>(me.occupationCategory ?? null);
+  const [ageBand, setAgeBand] = useState<AgeBand | typeof NONE>(me.ageBand ?? NONE);
+  const [occupation, setOccupation] = useState<Occupation | typeof NONE>(me.occupationCategory ?? NONE);
   const [saved, setSaved] = useState(false);
 
   const save = useApiAction(async () => {
     setSaved(false);
-    await api().updateMyHouseholdDetails({ ageBand, occupationCategory: occupation });
+    await api().updateMyHouseholdDetails({
+      ageBand: ageBand === NONE ? null : ageBand,
+      occupationCategory: occupation === NONE ? null : occupation,
+    });
     setSaved(true);
     onSaved();
   });
+  const none = { key: NONE, label: t('m.household.notGiven') } as const;
 
   return (
-    <SurfaceCard style={styles.card}>
-      <AppText step="section" accessibilityRole="header">
+    <Card style={styles.card}>
+      <Label size={15} weight={700} header>
         {t('m.household.myDetails')}
-      </AppText>
-      <AppText step="secondary" tone="secondary">
+      </Label>
+      <Label size={13} color={colors.textMuted}>
         {t('m.household.myDetailsIntro')}
-      </AppText>
-
-      <View style={styles.field}>
-        <AppText step="label">{t('m.household.ageBand')}</AppText>
-        <ChipRow<AgeBand>
-          label={t('m.household.ageBand')}
-          selected={ageBand}
-          onSelect={(next) => {
-            setSaved(false);
-            setAgeBand(next);
-          }}
-          options={AGE_BANDS.map((key) => ({ key, label: t(`m.household.ageBands.${key}`) }))}
-        />
-        {ageBand ? (
-          <Button label={t('m.household.clearDetail')} variant="quiet" onPress={() => setAgeBand(null)} />
-        ) : null}
-      </View>
-
-      <View style={styles.field}>
-        <AppText step="label">{t('m.household.occupation')}</AppText>
-        <ChipRow<Occupation>
-          label={t('m.household.occupation')}
-          selected={occupation}
-          onSelect={(next) => {
-            setSaved(false);
-            setOccupation(next);
-          }}
-          options={OCCUPATIONS.map((key) => ({ key, label: t(`m.household.occupations.${key}`) }))}
-        />
-        {occupation ? (
-          <Button label={t('m.household.clearDetail')} variant="quiet" onPress={() => setOccupation(null)} />
-        ) : null}
-      </View>
-
-      {save.error ? <Notice tone="error">{errorMessage(t, save.error)}</Notice> : null}
-      {saved ? <Notice tone="success">{t('m.household.detailsSaved')}</Notice> : null}
-      <Button label={t('m.household.saveDetails')} busy={save.busy} onPress={() => void save.run()} />
-    </SurfaceCard>
+      </Label>
+      <FigmaSelect<AgeBand | typeof NONE>
+        label={t('m.household.ageBand')}
+        selected={ageBand}
+        onSelect={(next) => {
+          setSaved(false);
+          setAgeBand(next);
+        }}
+        options={[none, ...AGE_BANDS.map((key) => ({ key, label: t(`m.household.ageBands.${key}`) }))]}
+      />
+      <FigmaSelect<Occupation | typeof NONE>
+        label={t('m.household.occupation')}
+        selected={occupation}
+        onSelect={(next) => {
+          setSaved(false);
+          setOccupation(next);
+        }}
+        options={[none, ...OCCUPATIONS.map((key) => ({ key, label: t(`m.household.occupations.${key}`) }))]}
+      />
+      {save.error ? (
+        <Label size={13} weight={500} color={colors.error}>
+          {errorMessage(t, save.error)}
+        </Label>
+      ) : null}
+      {saved ? (
+        <Label size={13} weight={500} color={colors.successText}>
+          {t('m.household.detailsSaved')}
+        </Label>
+      ) : null}
+      <RedButton label={t('m.household.saveDetails')} busy={save.busy} busyLabel={t('m.common.saving')} onPress={() => void save.run()} />
+    </Card>
   );
 }
 
 const styles = figmaStyles({
-  card: { gap: spacing[2] },
-  field: { gap: spacing[1], marginTop: spacing[2] },
+  card: { gap: 12, paddingHorizontal: 12, paddingVertical: 14 },
 });

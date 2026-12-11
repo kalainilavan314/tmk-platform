@@ -139,6 +139,9 @@ export function FigmaField({
   locked = false,
   action,
   maxLength,
+  keyboardType,
+  autoCapitalize,
+  error,
 }: {
   label: string;
   value: string;
@@ -147,6 +150,9 @@ export function FigmaField({
   locked?: boolean;
   action?: { label: string; onPress: () => void };
   maxLength?: number;
+  keyboardType?: 'default' | 'number-pad';
+  autoCapitalize?: 'none' | 'words' | 'characters';
+  error?: string | null;
 }) {
   const language = useLanguage();
   const [focused, setFocused] = useState(false);
@@ -158,7 +164,7 @@ export function FigmaField({
       <Label size={15} weight={700} color={identityColors.sectionLabel}>
         {label}
       </Label>
-      <View style={[styles.box, locked && styles.boxLocked, focused && styles.boxFocused]}>
+      <View style={[styles.box, locked && styles.boxLocked, (focused || Boolean(error)) && styles.boxFocused]}>
         {editable ? (
           <TextInput
             value={value}
@@ -167,6 +173,8 @@ export function FigmaField({
             placeholderTextColor={colors.border}
             accessibilityLabel={label}
             maxLength={maxLength}
+            keyboardType={keyboardType}
+            autoCapitalize={autoCapitalize}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             style={[styles.input, font, { color: colors.text }]}
@@ -185,6 +193,73 @@ export function FigmaField({
         ) : null}
         {locked ? <Ionicons name="lock-closed-outline" size={px(20)} color={colors.textMuted} accessible={false} /> : null}
       </View>
+      {error ? (
+        <Label size={13} weight={500} color={colors.error}>
+          {error}
+        </Label>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * M07 and M08's drop-down: the field box with a chevron; tapping it lists the choices under it, and a
+ * choice closes the list. Each choice is a radio for screen readers.
+ */
+export function FigmaSelect<K extends string>({
+  label,
+  options,
+  selected,
+  onSelect,
+}: {
+  label: string;
+  options: readonly { key: K; label: string }[];
+  selected: K;
+  onSelect: (key: K) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const current = options.find((option) => option.key === selected);
+  return (
+    <View style={styles.field}>
+      <Label size={15} weight={700} color={identityColors.sectionLabel}>
+        {label}
+      </Label>
+      <Pressable
+        onPress={() => setOpen(!open)}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${current?.label ?? ''}`}
+        accessibilityState={{ expanded: open }}
+        style={[styles.box, open && styles.boxFocused]}>
+        <Label size={15} weight={500} style={styles.input}>
+          {current?.label ?? ''}
+        </Label>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={px(22)} color={identityColors.black} accessible={false} />
+      </Pressable>
+      {open ? (
+        <Card style={styles.card}>
+          <View accessibilityRole="radiogroup" accessibilityLabel={label}>
+            {options.map((option, index) => (
+              <Fragment key={option.key}>
+                {index > 0 ? <Divider /> : null}
+                <Pressable
+                  onPress={() => {
+                    onSelect(option.key);
+                    setOpen(false);
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: option.key === selected }}
+                  aria-checked={option.key === selected}
+                  style={({ pressed }) => [styles.option, pressed && styles.pressed]}>
+                  <Label size={15} weight={option.key === selected ? 700 : 500} color={option.key === selected ? colors.primary : colors.text} style={styles.flex}>
+                    {option.label}
+                  </Label>
+                  {option.key === selected ? <Ionicons name="checkmark" size={px(18)} color={colors.primary} accessible={false} /> : null}
+                </Pressable>
+              </Fragment>
+            ))}
+          </View>
+        </Card>
+      ) : null}
     </View>
   );
 }
@@ -222,6 +297,7 @@ const styles = figmaStyles({
     paddingRight: 17,
   },
   boxLocked: { backgroundColor: colors.surfaceVariant },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: 12 },
   boxFocused: { borderColor: colors.primary },
   input: { flex: 1, paddingVertical: 0 },
 });

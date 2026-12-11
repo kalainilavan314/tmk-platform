@@ -1,7 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { IdentityReview, ProfileView } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
-import { Fragment } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -10,10 +9,11 @@ import { figmaStyles, formatDate, formatDateTime, px, useApiQuery, useLanguage }
 
 import { QueryView } from '@/components/QueryView';
 import { StepScreen } from '@/components/StepScreen';
+import { TickTimeline, type TimelineStep } from '@/components/TickTimeline';
 import { Card, Divider, Label, PlainButton } from '@/features/identity/parts';
 import { api } from '@/lib/api';
 
-type Step = { title: string; detail: string; done: boolean };
+type Step = TimelineStep;
 
 /** P03's detail rows: grey label left, bold value right. */
 function Line({ label, value }: { label: string; value: string }) {
@@ -43,34 +43,6 @@ function Head({ verified, title, detail }: { verified: boolean; title: string; d
         {detail}
       </Label>
     </View>
-  );
-}
-
-/** P03's review history: green ticks joined by a green line for decisions taken, a gold dot for what is waiting. */
-function History({ steps }: { steps: Step[] }) {
-  return (
-    <Card style={styles.history}>
-      {steps.map((step, index) => (
-        <Fragment key={`${step.title}-${index}`}>
-          <View style={styles.step}>
-            <View style={styles.rail} accessible={false}>
-              <View style={[styles.tick, !step.done && styles.tickWait]}>
-                {step.done ? <Ionicons name="checkmark" size={px(15)} color={colors.onPrimary} /> : null}
-              </View>
-              {index < steps.length - 1 ? <View style={styles.joint} /> : null}
-            </View>
-            <View style={[styles.flex, styles.stepText]}>
-              <Label size={15} weight={700}>
-                {step.title}
-              </Label>
-              <Label size={13} color={colors.textMuted}>
-                {step.detail}
-              </Label>
-            </View>
-          </View>
-        </Fragment>
-      ))}
-    </Card>
   );
 }
 
@@ -151,7 +123,7 @@ function ReviewDetails({ data }: { data: IdentityReview }) {
       <Label size={15} weight={700} header>
         {t('m.verify.reviewHistory')}
       </Label>
-      <History steps={steps} />
+      <TickTimeline steps={steps} />
     </>
   );
 }
@@ -195,12 +167,5 @@ const styles = figmaStyles({
   tileWait: { backgroundColor: identityColors.amberPanel },
   card: { paddingHorizontal: 10, paddingVertical: 14, gap: 13 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  history: { paddingHorizontal: 10, paddingVertical: 14, borderWidth: 0 },
-  step: { flexDirection: 'row', gap: 10 },
-  rail: { width: 24, alignItems: 'center' },
-  tick: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.successText, marginTop: 6 },
-  tickWait: { backgroundColor: identityColors.progressGold },
-  joint: { flex: 1, width: 2, backgroundColor: colors.successText, minHeight: 14 },
-  stepText: { paddingBottom: 14 },
   footerButton: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, overflow: 'hidden' },
 });

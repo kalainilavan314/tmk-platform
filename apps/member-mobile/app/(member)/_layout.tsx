@@ -64,11 +64,11 @@ export default function MemberLayout() {
       <Stack.Screen name="profile/consents" options={{ title: t('m.profile.privacyNotice') }} />
       <Stack.Screen name="profile/data" options={{ title: t('m.profile.whatWeKeep') }} />
       <Stack.Screen name="profile/recovery-number" options={{ title: t('m.profile.recoveryNumber') }} />
-      <Stack.Screen name="household/index" options={{ title: t('m.household.title') }} />
-      <Stack.Screen name="household/add" options={{ title: t('m.household.addMember') }} />
-      <Stack.Screen name="household/invite" options={{ title: t('m.household.inviteAdult') }} />
-      <Stack.Screen name="household/invitations" options={{ title: t('m.household.pendingInvitations') }} />
-      <Stack.Screen name="household/privacy" options={{ title: t('m.household.privacyConsent') }} />
+      <Stack.Screen name="household/index" options={{ title: t('m.household.title'), headerShown: false }} />
+      <Stack.Screen name="household/add" options={{ title: t('m.household.addMember'), headerShown: false }} />
+      <Stack.Screen name="household/invite" options={{ title: t('m.household.inviteAdult'), headerShown: false }} />
+      <Stack.Screen name="household/invitations" options={{ title: t('m.household.pendingInvitations'), headerShown: false }} />
+      <Stack.Screen name="household/privacy" options={{ title: t('m.household.privacyConsent'), headerShown: false }} />
       {/* The fund screens draw their own header, as in the payment design. */}
       <Stack.Screen name="fund/index" options={{ title: t('m.fund.title'), headerShown: false }} />
       <Stack.Screen name="fund/receipt/[id]" options={{ title: t('m.fund.receiptTitle'), headerShown: false }} />
