@@ -81,6 +81,7 @@ export default function MemberLayout() {
       <Stack.Screen name="volunteer/[id]" options={{ title: t('m.volunteer.briefingTitle'), headerShown: false }} />
       <Stack.Screen name="volunteer/skills" options={{ title: t('m.volunteer.mySkills'), headerShown: false }} />
       <Stack.Screen name="volunteer/assignments" options={{ title: t('m.volunteer.myAssignments') }} />
+      <Stack.Screen name="volunteer/roster" options={{ title: t('m.election.dutyRoster'), headerShown: false }} />
       <Stack.Screen name="volunteer/assignment/[id]" options={{ title: t('m.volunteer.myAssignments'), headerShown: false }} />
       <Stack.Screen name="ideas/index" options={{ title: t('m.ideas.title'), headerShown: false }} />
       <Stack.Screen name="ideas/proposals" options={{ title: t('m.ideas.tabProposals'), headerShown: false }} />
@@ -124,7 +125,7 @@ export default function MemberLayout() {
       <Stack.Screen name="official/check" options={{ title: t('m.official.resultTitle') }} />
       <Stack.Screen name="official/updates/index" options={{ title: t('m.official.updatesTitle') }} />
       <Stack.Screen name="official/updates/[id]" options={{ title: t('m.official.updatesDetailTitle') }} />
-      <Stack.Screen name="election" options={{ title: t('m.election.infoTitle') }} />
+      <Stack.Screen name="election" options={{ title: t('m.election.infoTitle'), headerShown: false }} />
       <Stack.Screen name="committees/index" options={{ title: t('m.committees.title') }} />
       <Stack.Screen name="committees/[id]/index" options={{ title: t('m.committees.detailTitle') }} />
       <Stack.Screen name="committees/[id]/thread/[threadId]" options={{ title: t('m.committees.threadTitle') }} />

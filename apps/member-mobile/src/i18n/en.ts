@@ -3706,6 +3706,17 @@ export const en = {
     neverAsks: 'TMK never records how anyone votes or intends to vote, and never asks for proof of voting.',
     linkFailed: 'The link could not open. Visit {{url}} in your browser.',
     bannerHint: 'Opens election information',
+    dutyRoster: 'My duty roster',
+    dutyRosterLine: 'Volunteer election duties',
+    shiftCount_one: '{{count}} shift',
+    shiftCount_other: '{{count}} shifts',
+    reference: 'Reference',
+    nextShift: 'Next shift',
+    cannotAttend: 'I cannot attend',
+    checkInShift: 'Check in for this shift',
+    noShifts: 'No shifts are waiting for you.',
+    followLaw: 'Follow election law: no campaigning near polling stations.',
+    pastShifts: 'Earlier shifts',
   },
   // Check or report a statement (M48) and official updates (M47).
   official: {

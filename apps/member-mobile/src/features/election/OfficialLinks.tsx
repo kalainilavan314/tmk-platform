@@ -1,48 +1,44 @@
 import type { ElectionOfficialLinks } from '@my-people/api-client';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import {  } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, iconSize, spacing } from '@my-people/design-tokens/mobile';
-import { AppText, MenuRow, StatusTag, SurfaceCard, useLocalized, figmaStyles, px } from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { useLocalized } from '@my-people/mobile-ui';
+
+import { Label, Pill } from '@/features/identity/parts';
+import { SettingsCard } from '@/features/profile/parts';
 
 import { openOfficialLink } from './openOfficialLink';
 
 /**
- * FR-ELX-002, 003: the Election Commission's own services, opened in the browser. The app collects no
- * voter-registration data and has no polling-station locator of its own until an authorised dataset
- * exists (OD-37); the Commission's site shows the polling station instead.
+ * FR-ELX-002, 003: the Election Commission's own services as M29's rows, opened in the browser. The
+ * app collects no voter-registration data and has no polling-station locator of its own until an
+ * authorised dataset exists (OD-37); the Commission's site shows the polling station instead.
  */
 export function OfficialLinks({ links }: { links: ElectionOfficialLinks }) {
   const { t } = useTranslation();
   const localized = useLocalized();
+  const iconOf = (key: string) => {
+    if (key === 'polling_station') return 'location-outline' as const;
+    if (key === 'voter_registration') return 'search-outline' as const;
+    return 'document-text-outline' as const;
+  };
   return (
-    <SurfaceCard style={styles.card}>
-      <AppText step="section" accessibilityRole="header">
-        {t('m.election.officialLinks')}
-      </AppText>
-      <StatusTag tone="neutral" label={localized(links.labelEn, links.labelTa)} />
-      <AppText step="secondary" tone="secondary">
-        {t('m.election.officialLinksIntro')}
-      </AppText>
-      {links.links.map((link, index) => (
-        <MenuRow
-          key={link.key}
-          first={index === 0}
-          icon={link.key === 'polling_station' ? 'location-outline' : link.key === 'voter_registration' ? 'search-outline' : 'document-text-outline'}
-          label={localized(link.labelEn, link.labelTa)}
-          hint={localized(link.descriptionEn, link.descriptionTa)}
-          trailing={<Ionicons name="open-outline" size={px(iconSize.chevron)} color={colors.controlBorder} />}
-          onPress={() => openOfficialLink(t, link.url)}
-        />
-      ))}
+    <>
+      <Pill tone="grey" label={localized(links.labelEn, links.labelTa)} />
+      <SettingsCard
+        rows={links.links.map((link) => ({
+          title: localized(link.labelEn, link.labelTa),
+          detail: localized(link.descriptionEn, link.descriptionTa),
+          icon: iconOf(link.key),
+          tile: { background: identityColors.infoPanel, color: identityColors.infoText },
+          onPress: () => openOfficialLink(t, link.url),
+        }))}
+      />
       {!links.pollingStationLocator ? (
-        <AppText step="caption" tone="muted">
+        <Label size={13} color={colors.textMuted}>
           {t('m.election.locatorHidden')}
-        </AppText>
+        </Label>
       ) : null}
-    </SurfaceCard>
+    </>
   );
 }
-
-const styles = figmaStyles({ card: { gap: spacing[3] } });

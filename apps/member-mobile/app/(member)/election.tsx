@@ -1,12 +1,15 @@
-import { View } from 'react-native';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Notice, Screen, SurfaceCard, useApiQuery, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { StepScreen } from '@/components/StepScreen';
 import { ElectionCard } from '@/features/election/ElectionCard';
 import { OfficialLinks } from '@/features/election/OfficialLinks';
+import { Card, Label, Panel } from '@/features/identity/parts';
+import { SectionTitle } from '@/features/profile/parts';
 import { api } from '@/lib/api';
 
 /**
@@ -27,46 +30,46 @@ export default function ElectionInformationScreen() {
     return { elections, links };
   });
   useReloadOnFocus(information.reload);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
-    <Screen
-      edges={['bottom']}
-      maxContentWidth={720}
+    <StepScreen
+      title={t('m.election.infoTitle')}
+      steps={0}
+      current={0}
+      panelTop={56}
+      gap={16}
+      onBack={back}
       onRefresh={information.reload}
       refreshing={information.loading && information.data !== undefined}>
       <FeatureQueryView feature="election.info" query={information}>
         {({ elections, links }) => (
           <>
-            <Notice tone="info" title={t('m.election.sourcesLabel')}>
-              {t('m.election.sourcesBody')}
-            </Notice>
+            <Panel tone="info" icon="shield-checkmark-outline">{`${t('m.election.sourcesLabel')} ${t('m.election.sourcesBody')}`}</Panel>
             {elections.length === 0 ? (
-              <SurfaceCard style={styles.card}>
-                <AppText step="section" accessibilityRole="header">
+              <Card style={styles.none}>
+                <Label size={15} weight={700}>
                   {t('m.election.noElection')}
-                </AppText>
-                <AppText step="secondary" tone="secondary">
+                </Label>
+                <Label size={14} color={colors.textMuted}>
                   {t('m.election.noElectionBody')}
-                </AppText>
-              </SurfaceCard>
+                </Label>
+              </Card>
             ) : (
-              <View style={styles.list}>
-                {elections.map((election) => (
-                  <ElectionCard key={election.periodRef} election={election} />
-                ))}
-              </View>
+              elections.map((election) => <ElectionCard key={election.periodRef} election={election} />)
             )}
+            <SectionTitle>{t('m.election.officialLinks')}</SectionTitle>
+            <Label size={13} color={colors.textMuted}>
+              {t('m.election.officialLinksIntro')}
+            </Label>
             <OfficialLinks links={links} />
-            <AppText step="caption" tone="muted">
+            <Label size={13} color={colors.textMuted}>
               {t('m.election.neverAsks')}
-            </AppText>
+            </Label>
           </>
         )}
       </FeatureQueryView>
-    </Screen>
+    </StepScreen>
   );
 }
 
-const styles = figmaStyles({
-  card: { gap: spacing[2] },
-  list: { gap: spacing[5] },
-});
+const styles = figmaStyles({ none: { paddingHorizontal: 14, paddingVertical: 14, gap: 6 } });
