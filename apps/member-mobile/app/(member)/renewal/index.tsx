@@ -1,40 +1,20 @@
-import type { MyRenewal, RenewalPhase } from '@my-people/api-client';
+import type { MyRenewal } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  Checkbox,
-  formatDate,
-  MenuRow,
-  Notice,
-  Screen,
-  StatusTag,
-  SurfaceCard,
-  type Tone,
-  useApiAction,
-  useApiQuery,
-  useLanguage,
-  useReloadOnFocus,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, formatDate, useApiAction, useApiQuery, useLanguage, useMember, useReloadOnFocus } from '@my-people/mobile-ui';
 
-import { DetailRow } from '@/components/DetailRow';
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { StepScreen } from '@/components/StepScreen';
+import { Card, Divider, Label, Panel, Pill, RedButton, TickRow } from '@/features/identity/parts';
+import { FigmaField, SettingsCard } from '@/features/profile/parts';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
-const PHASE_TONE: Record<RenewalPhase, Tone> = {
-  upcoming: 'neutral',
-  due: 'pending',
-  grace: 'pending',
-  lapsed: 'error',
-  confirmed: 'verified',
-};
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * M33 Membership renewal (FR-RNW-001 to 003, 009, BR-136, OD-43): once a year the member confirms
@@ -45,190 +25,212 @@ const PHASE_TONE: Record<RenewalPhase, Tone> = {
  */
 export default function RenewalScreen() {
   const { t } = useTranslation();
+  const member = useMember();
+  const language = useLanguage();
   const renewal = useApiQuery(() => api().getMyRenewal());
   useReloadOnFocus(renewal.reload);
+  const [done, setDone] = useState<'confirmed' | 'reactivated' | null>(null);
+  const [contact, setContact] = useState(false);
+  const [area, setArea] = useState(false);
+  const confirm = useApiAction(async () => {
+    const data = renewal.data;
+    if (!data) return;
+    await api().confirmRenewal(contact, area);
+    setDone(data.reactivation ? 'reactivated' : 'confirmed');
+    renewal.reload();
+  });
+
+  const data = renewal.data;
+  const ready = Boolean(data?.canConfirm && data.contactOnRecord && contact && (area || data.areaChangeOpen));
+  const footer = data?.canConfirm ? (
+    <RedButton
+      label={data.reactivation ? t('m.renewal.reactivate') : t('m.renewal.renewNowShort')}
+      busy={confirm.busy}
+      busyLabel={t('m.common.sending')}
+      disabled={!ready}
+      onPress={() => void confirm.run()}
+    />
+  ) : undefined;
+
   return (
-    <Screen
-      edges={['bottom']}
-      maxContentWidth={720}
+    <StepScreen
+      title={t('m.renewal.renewTitle')}
+      subtitle={member.memberCode}
+      steps={0}
+      current={0}
+      panelTop={56}
+      gap={16}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      footer={footer}
       onRefresh={renewal.reload}
       refreshing={renewal.loading && renewal.data !== undefined}>
-      <AppText step="body" tone="secondary">
-        {t('m.renewal.intro')}
-      </AppText>
       <FeatureQueryView feature="renewal" query={renewal}>
-        {(data) => <RenewalBody data={data} onChanged={renewal.reload} />}
+        {(loaded) => (
+          <>
+            {done ? (
+              <Panel tone="info" icon="checkmark-circle-outline">
+                <Label size={13} color={identityColors.infoText}>
+                  <Label size={13} weight={700} color={identityColors.infoText}>
+                    {done === 'reactivated' ? t('m.renewal.reactivatedTitle') : t('m.renewal.confirmedTitle')}
+                  </Label>
+                  {loaded.cycle ? `  ${t('m.renewal.confirmedBody', { date: formatDate(loaded.cycle.dueOn, language) })}` : ''}
+                </Label>
+              </Panel>
+            ) : null}
+            <RenewalBody data={loaded} contact={contact} area={area} onContact={setContact} onArea={setArea} />
+            {confirm.error ? <Panel tone="amber">{errorMessage(t, confirm.error, 'renewal')}</Panel> : null}
+            <SettingsCard
+              rows={[
+                {
+                  title: t('m.renewal.certificatesRow'),
+                  detail: t('m.renewal.certificatesHint'),
+                  icon: 'ribbon-outline',
+                  tile: { background: identityColors.amberPanel, color: identityColors.amberText },
+                  onPress: () => router.push('/renewal/certificates' as Href),
+                },
+              ]}
+            />
+          </>
+        )}
       </FeatureQueryView>
-      {renewal.data ? (
-        <SurfaceCard style={styles.rowCard}>
-          <MenuRow
-            first
-            icon="ribbon-outline"
-            label={t('m.renewal.certificatesRow')}
-            hint={t('m.renewal.certificatesHint')}
-            onPress={() => router.push('/renewal/certificates' as Href)}
-          />
-        </SurfaceCard>
-      ) : null}
-    </Screen>
+    </StepScreen>
   );
 }
 
-function RenewalBody({ data, onChanged }: { data: MyRenewal; onChanged: () => void }) {
+function RenewalBody({
+  data,
+  contact,
+  area,
+  onContact,
+  onArea,
+}: {
+  data: MyRenewal;
+  contact: boolean;
+  area: boolean;
+  onContact: (value: boolean) => void;
+  onArea: (value: boolean) => void;
+}) {
   const { t } = useTranslation();
   const language = useLanguage();
-  const [done, setDone] = useState<'confirmed' | 'reactivated' | null>(null);
-
   if (!data.applies || !data.cycle || !data.phase) {
-    return <Notice tone="info">{t(`m.renewal.notApplies_${data.reason ?? 'membership_pending'}`)}</Notice>;
+    return <Panel tone="info">{t(`m.renewal.notApplies_${data.reason ?? 'membership_pending'}`)}</Panel>;
   }
   const cycle = data.cycle;
-  const phase = data.phase;
   const date = (iso: string) => formatDate(iso, language);
+  const daysLeft = Math.max(0, Math.ceil((Date.parse(cycle.dueOn) - Date.now()) / DAY_MS));
+  const areaName = [data.gnName, data.dsName, data.districtName].filter(Boolean).join(', ') || t('m.renewal.notGiven');
 
   return (
     <>
-      {done ? (
-        <Notice tone="success" title={done === 'reactivated' ? t('m.renewal.reactivatedTitle') : t('m.renewal.confirmedTitle')}>
-          {t('m.renewal.confirmedBody', { date: date(cycle.dueOn) })}
-        </Notice>
-      ) : null}
-
-      <SurfaceCard>
-        <StatusTag tone={PHASE_TONE[phase]} label={t(`m.renewal.phase_${phase}`)} />
-        {phase !== 'lapsed' ? (
-          <AppText step="card">{t('m.renewal.dueOn', { date: date(cycle.dueOn) })}</AppText>
-        ) : null}
-        {phase === 'upcoming' ? (
-          <AppText step="secondary" tone="secondary">
-            {t('m.renewal.opensOn', { date: date(cycle.opensOn) })}
-          </AppText>
-        ) : null}
-        <AppText step="secondary" tone="muted">
-          {t('m.renewal.noDocuments')}
-        </AppText>
-      </SurfaceCard>
-
-      {phase === 'due' ? <Notice tone="info">{t('m.renewal.dueBanner', { date: date(cycle.dueOn) })}</Notice> : null}
-      {phase === 'grace' ? (
-        <Notice tone="warning" title={t('m.renewal.phase_grace')}>
-          {t('m.renewal.graceBanner', { due: date(cycle.dueOn), end: date(cycle.graceEndsOn) })}
-        </Notice>
-      ) : null}
-      {phase === 'lapsed' ? (
-        <Notice tone="error" title={t('m.renewal.phase_lapsed')}>
-          {t('m.renewal.lapsedBanner')}
-        </Notice>
-      ) : null}
+      <PhasePanel data={data} daysLeft={daysLeft} date={date} />
 
       {data.canConfirm ? (
-        <ConfirmForm
-          data={data}
-          onConfirmed={() => {
-            setDone(data.reactivation ? 'reactivated' : 'confirmed');
-            onChanged();
-          }}
-        />
+        <>
+          <Label size={22} weight={700} header>
+            {t('m.renewal.confirmDetails')}
+          </Label>
+          {data.contactOnRecord && data.mobileMasked ? (
+            <FigmaField
+              label={t('m.renewal.mobileLabel')}
+              value={data.mobileMasked}
+              trailing={contact ? <Pill tone="green" tick label={t('m.renewal.same')} /> : null}
+              action={{ label: t('m.renewal.change'), onPress: () => router.push('/profile/recovery-number') }}
+            />
+          ) : (
+            <>
+              <Panel tone="amber">{t('m.renewal.contactMissing')}</Panel>
+              <FigmaField
+                label={t('m.renewal.mobileLabel')}
+                value=""
+                placeholder={t('m.renewal.notGiven')}
+                action={{ label: t('m.renewal.confirmNumber'), onPress: () => router.push('/profile/recovery-number') }}
+              />
+            </>
+          )}
+          <FigmaField
+            label={t('m.renewal.areaLabel')}
+            value={areaName}
+            action={data.areaChangeOpen ? undefined : { label: t('m.renewal.iMoved'), onPress: () => router.push('/profile/area') }}
+          />
+          {data.areaChangeOpen ? <Panel tone="info">{t('m.renewal.areaChangeOpen')}</Panel> : null}
+          {data.contactOnRecord ? <TickRow checked={contact} onChange={onContact} label={t('m.renewal.contactStill')} /> : null}
+          {data.areaChangeOpen ? null : <TickRow checked={area} onChange={onArea} label={t('m.renewal.areaStill')} />}
+          <Card style={styles.facts}>
+            <FactRow label={t('m.renewal.newValidity')} value={t('m.renewal.twelveMonths')} />
+          </Card>
+          <Label size={13} color={colors.textMuted}>
+            {t('m.renewal.noDocuments')}
+          </Label>
+        </>
       ) : null}
 
       {data.history.length > 0 ? (
-        <SurfaceCard>
-          <AppText step="section" accessibilityRole="header">
+        <Card style={styles.facts}>
+          <Label size={15} weight={700} header>
             {t('m.renewal.history')}
-          </AppText>
+          </Label>
           {data.history.map((past) => (
-            <AppText key={past.id} step="secondary" tone="secondary">
-              {past.state === 'confirmed' && past.confirmedAt
+            <Fragment key={past.id}>
+              <Divider />
+              <Label size={13} color={colors.textMuted}>
+                {past.state === 'confirmed' && past.confirmedAt
                 ? t('m.renewal.history_confirmed', { date: date(past.confirmedAt) })
                 : past.lapsedAt
                   ? t('m.renewal.history_lapsed', { date: date(past.lapsedAt) })
                   : t('m.renewal.dueOn', { date: date(past.dueOn) })}
-            </AppText>
+              </Label>
+            </Fragment>
           ))}
-        </SurfaceCard>
+        </Card>
       ) : null}
     </>
   );
 }
 
-/** FR-RNW-001: the mobile number and the area, and nothing else. */
-function ConfirmForm({ data, onConfirmed }: { data: MyRenewal; onConfirmed: () => void }) {
+/** The strip at the top: when the renewal opens, how many days are left, the grace period or the lapse. */
+function PhasePanel({ data, daysLeft, date }: { data: MyRenewal; daysLeft: number; date: (iso: string) => string }) {
   const { t } = useTranslation();
-  const [contact, setContact] = useState(false);
-  const [area, setArea] = useState(false);
-  const confirm = useApiAction(async () => {
-    await api().confirmRenewal(contact, area);
-    onConfirmed();
-  });
-  const areaAnswered = area || data.areaChangeOpen;
-  const ready = data.contactOnRecord && contact && areaAnswered;
+  const cycle = data.cycle;
+  if (!cycle) return null;
+  switch (data.phase) {
+    case 'upcoming':
+      return <Panel tone="info">{t('m.renewal.opensOn', { date: date(cycle.opensOn) })}</Panel>;
+    case 'due':
+      return (
+        <Panel tone="amber" icon="information-circle-outline">
+          <Label size={13} color={identityColors.amberText}>
+            <Label size={13} weight={700} color={identityColors.amberText}>
+              {t('m.renewal.daysLeft', { count: daysLeft })}
+            </Label>
+            {`  ${t('m.renewal.validTo', { date: date(cycle.dueOn) })}`}
+          </Label>
+        </Panel>
+      );
+    case 'grace':
+      return <Panel tone="amber">{t('m.renewal.graceBanner', { due: date(cycle.dueOn), end: date(cycle.graceEndsOn) })}</Panel>;
+    case 'lapsed':
+      return <Panel tone="amber">{t('m.renewal.lapsedBanner')}</Panel>;
+    case 'confirmed':
+      return <Panel tone="info" icon="checkmark-circle-outline">{t('m.renewal.confirmedBody', { date: date(cycle.dueOn) })}</Panel>;
+    default:
+      return null;
+  }
+}
 
+function FactRow({ label, value }: { label: string; value: string }) {
   return (
-    <>
-      <SurfaceCard>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.renewal.contactTitle')}
-        </AppText>
-        {data.contactOnRecord && data.mobileMasked ? (
-          <>
-            <AppText step="page" mono>
-              {data.mobileMasked}
-            </AppText>
-            <Checkbox label={t('m.renewal.contactStill')} checked={contact} onChange={setContact} />
-            <Button
-              label={t('m.renewal.changeNumber')}
-              variant="quiet"
-              icon="call-outline"
-              accessibilityHint={t('m.renewal.changeNumberHint')}
-              onPress={() => router.push('/profile/recovery-number')}
-            />
-          </>
-        ) : (
-          <>
-            <Notice tone="warning">{t('m.renewal.contactMissing')}</Notice>
-            <Button label={t('m.renewal.confirmNumber')} icon="call-outline" onPress={() => router.push('/profile/recovery-number')} />
-          </>
-        )}
-      </SurfaceCard>
-
-      <SurfaceCard>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.renewal.areaTitle')}
-        </AppText>
-        <View style={styles.details}>
-          <DetailRow label={t('m.renewal.district')} value={data.districtName ?? t('m.renewal.notGiven')} />
-          <DetailRow label={t('m.renewal.ds')} value={data.dsName ?? t('m.renewal.notGiven')} />
-          <DetailRow label={t('m.renewal.gn')} value={data.gnName ?? t('m.renewal.notGiven')} />
-        </View>
-        {data.areaChangeOpen ? (
-          <Notice tone="info">{t('m.renewal.areaChangeOpen')}</Notice>
-        ) : (
-          <>
-            <Checkbox label={t('m.renewal.areaStill')} checked={area} onChange={setArea} />
-            <Button
-              label={t('m.renewal.changeArea')}
-              variant="quiet"
-              icon="location-outline"
-              onPress={() => router.push('/profile/area')}
-            />
-          </>
-        )}
-      </SurfaceCard>
-
-      {confirm.error ? <Notice tone="error">{errorMessage(t, confirm.error, 'renewal')}</Notice> : null}
-      <Button
-        label={data.reactivation ? t('m.renewal.reactivate') : t('m.renewal.confirm')}
-        icon="checkmark-circle-outline"
-        busy={confirm.busy}
-        busyLabel={t('m.common.sending')}
-        disabled={!ready}
-        onPress={() => void confirm.run()}
-      />
-    </>
+    <View style={styles.factRow}>
+      <Label size={15} color={colors.textMuted}>
+        {label}
+      </Label>
+      <Label size={15} weight={700}>
+        {value}
+      </Label>
+    </View>
   );
 }
 
 const styles = figmaStyles({
-  rowCard: { paddingVertical: 0 },
-  details: { gap: spacing[2] },
+  facts: { paddingHorizontal: 10, paddingVertical: 12, gap: 8 },
+  factRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
 });

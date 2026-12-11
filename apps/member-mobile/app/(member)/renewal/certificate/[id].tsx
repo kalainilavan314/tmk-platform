@@ -1,22 +1,25 @@
 import type { Certificate } from '@my-people/api-client';
 import * as Clipboard from 'expo-clipboard';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState, type ElementRef } from 'react';
 import { Platform, Share, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, Screen, SurfaceCard, useApiQuery, figmaStyles } from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, monoFontFamily, useApiQuery } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { StepScreen } from '@/components/StepScreen';
+import { Label, Panel, PlainButton, Pill, type PillTone } from '@/features/identity/parts';
 import { CertificateDocument } from '@/features/renewal/CertificateDocument';
-import { CertificateStatusTag } from '@/features/renewal/CertificateStatusTag';
 import { certificateText } from '@/features/renewal/certificateText';
 import { saveCertificatePdf } from '@/features/renewal/saveCertificate';
 import { api } from '@/lib/api';
 
 /** The widest the certificate is drawn on screen; the PDF picture is made larger from it. */
 const MAX_WIDTH = 420;
+
+const STATUS_PILL: Record<Certificate['status'], PillTone> = { valid: 'green', revoked: 'red', superseded: 'grey' };
 
 /**
  * M34: one certificate as a document with its verification QR (FR-RNW-004, BR-137), downloadable
@@ -29,14 +32,22 @@ export default function CertificateScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const mine = useApiQuery(() => api().getMyCertificates(), [id]);
   return (
-    <Screen edges={['bottom']} maxContentWidth={720} onRefresh={mine.reload} refreshing={mine.loading && mine.data !== undefined}>
+    <StepScreen
+      title={t('m.renewal.certificatesTitle')}
+      steps={0}
+      current={0}
+      panelTop={56}
+      gap={16}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/renewal/certificates'))}
+      onRefresh={mine.reload}
+      refreshing={mine.loading && mine.data !== undefined}>
       <FeatureQueryView feature="renewal" query={mine}>
         {(data) => {
           const certificate = data.certificates.find((item) => item.id === id);
-          return certificate ? <CertificateView certificate={certificate} /> : <Notice tone="warning">{t('m.renewal.notFound')}</Notice>;
+          return certificate ? <CertificateView certificate={certificate} /> : <Panel tone="amber">{t('m.renewal.notFound')}</Panel>;
         }}
       </FeatureQueryView>
-    </Screen>
+    </StepScreen>
   );
 }
 
@@ -78,13 +89,19 @@ function CertificateView({ certificate }: { certificate: Certificate }) {
 
   return (
     <>
-      <SurfaceCard>
-        <AppText step="card">{kind}</AppText>
-        <AppText step="secondary" tone="muted" mono>
-          {certificate.certificateRef}
-        </AppText>
-        <CertificateStatusTag certificate={certificate} />
-      </SurfaceCard>
+      <View style={styles.head}>
+        <View style={styles.flex}>
+          <Label size={15} weight={700}>
+            {kind}
+          </Label>
+          <Label size={13} color={colors.textMuted} style={styles.mono}>
+            {t('m.renewal.scanToVerify', { ref: certificate.certificateRef })}
+          </Label>
+        </View>
+        <Pill tone={STATUS_PILL[certificate.status]} tick={valid} label={t(`m.renewal.status_${certificate.status}`)} />
+      </View>
+      {certificate.supersededByRef ? <Panel tone="grey">{t('m.renewal.replacedBy', { ref: certificate.supersededByRef })}</Panel> : null}
+      {!valid && certificate.statusReason ? <Panel tone="grey">{t('m.renewal.statusReason', { reason: certificate.statusReason })}</Panel> : null}
 
       <View style={styles.slot} onLayout={(event) => setWidth(Math.min(event.nativeEvent.layout.width, MAX_WIDTH))}>
         {width > 0 ? (
@@ -96,26 +113,34 @@ function CertificateView({ certificate }: { certificate: Certificate }) {
 
       {valid ? (
         <>
-          {outcome === 'saved' ? <Notice tone="success">{t('m.renewal.downloaded')}</Notice> : null}
-          {outcome === 'failed' ? <Notice tone="error">{t('m.renewal.downloadFailed')}</Notice> : null}
-          {outcome === 'copied' ? <Notice tone="success">{t('m.renewal.linkCopied')}</Notice> : null}
-          <Button
-            label={t('m.renewal.download')}
-            icon="cloud-download-outline"
-            busy={busy}
-            busyLabel={t('m.renewal.downloading')}
-            disabled={!size}
-            onPress={() => void download()}
-          />
-          <Button label={t('m.renewal.shareLink')} icon="share-outline" variant="secondary" onPress={() => void shareLink()} />
+          <View style={styles.buttons}>
+            <View style={styles.flex}>
+              <PlainButton
+                label={busy ? t('m.renewal.downloading') : t('m.renewal.pdf')}
+                icon="download-outline"
+                color={colors.text}
+                onPress={() => void download()}
+              />
+            </View>
+            <View style={styles.flex}>
+              <PlainButton label={t('m.renewal.share')} icon="share-social-outline" color={colors.text} onPress={() => void shareLink()} />
+            </View>
+          </View>
+          {outcome === 'saved' ? <Panel tone="info" icon="checkmark-circle-outline">{t('m.renewal.downloaded')}</Panel> : null}
+          {outcome === 'failed' ? <Panel tone="amber">{t('m.renewal.downloadFailed')}</Panel> : null}
+          {outcome === 'copied' ? <Panel tone="info" icon="checkmark-circle-outline">{t('m.renewal.linkCopied')}</Panel> : null}
         </>
       ) : (
-        <Notice tone="warning">{t('m.renewal.notValidNote')}</Notice>
+        <Panel tone="amber">{t('m.renewal.notValidNote')}</Panel>
       )}
     </>
   );
 }
 
 const styles = figmaStyles({
-  slot: { width: '100%', alignItems: 'center', gap: spacing[2] },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  flex: { flex: 1 },
+  mono: { fontFamily: monoFontFamily },
+  slot: { width: '100%', alignItems: 'center' },
+  buttons: { flexDirection: 'row', gap: 26 },
 });

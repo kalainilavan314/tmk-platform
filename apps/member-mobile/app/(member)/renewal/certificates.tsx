@@ -1,28 +1,18 @@
 import type { Certificate, CertificateKind, MyCertificates } from '@my-people/api-client';
 import { router, type Href } from 'expo-router';
-import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  formatDate,
-  Notice,
-  Screen,
-  SurfaceCard,
-  useApiAction,
-  useApiQuery,
-  useLanguage,
-  useLocalized,
-  useReloadOnFocus,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { formatDate, useApiAction, useApiQuery, useLanguage, useLocalized, useReloadOnFocus } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
-import { CertificateStatusTag } from '@/features/renewal/CertificateStatusTag';
+import { StepScreen } from '@/components/StepScreen';
+import { Label, Panel } from '@/features/identity/parts';
+import { SectionTitle, SettingsCard, type SettingRowProps } from '@/features/profile/parts';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
+
+const HELD_TILE = { background: identityColors.amberPanel, color: identityColors.amberText };
 
 /**
  * M34 My certificates (FR-RNW-004 to 006): the membership certificate while the membership is
@@ -35,14 +25,22 @@ export default function CertificatesScreen() {
   const mine = useApiQuery(() => api().getMyCertificates());
   useReloadOnFocus(mine.reload);
   return (
-    <Screen edges={['bottom']} maxContentWidth={720} onRefresh={mine.reload} refreshing={mine.loading && mine.data !== undefined}>
-      <AppText step="body" tone="secondary">
+    <StepScreen
+      title={t('m.renewal.certificatesTitle')}
+      steps={0}
+      current={0}
+      panelTop={56}
+      gap={16}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      onRefresh={mine.reload}
+      refreshing={mine.loading && mine.data !== undefined}>
+      <Label size={13} color={colors.textMuted}>
         {t('m.renewal.certificatesIntro')}
-      </AppText>
+      </Label>
       <FeatureQueryView feature="renewal" query={mine}>
         {(data) => <CertificatesBody data={data} />}
       </FeatureQueryView>
-    </Screen>
+    </StepScreen>
   );
 }
 
@@ -57,118 +55,64 @@ function CertificatesBody({ data }: { data: MyCertificates }) {
   const request = useApiAction(async (kind: CertificateKind, eventId?: string) => {
     open(await api().requestCertificate(kind, eventId));
   });
+  const ask = (kind: CertificateKind, eventId?: string) => () => {
+    if (!request.busy) void request.run(kind, eventId);
+  };
+
+  const held: SettingRowProps[] = data.certificates.map((certificate) => ({
+    title: t(`m.renewal.kind_${certificate.kind}`),
+    detail:
+      certificate.status === 'valid'
+        ? t('m.renewal.heldLine', { ref: certificate.certificateRef, date: formatDate(certificate.issuedOn, language) })
+        : `${certificate.certificateRef} · ${t(`m.renewal.status_${certificate.status}`)}`,
+    icon: 'ribbon-outline',
+    tile: certificate.status === 'valid' ? HELD_TILE : undefined,
+    onPress: () => open(certificate),
+  }));
+
+  const available: SettingRowProps[] = [
+    {
+      title: t('m.renewal.membershipTitle'),
+      detail: data.membershipProblems.length === 0 ? t('m.renewal.getMembership') : t('m.renewal.membershipUnavailable'),
+      icon: 'id-card-outline',
+      onPress: data.membershipProblems.length === 0 ? ask('membership') : undefined,
+    },
+    ...data.events.map(
+      (event): SettingRowProps => ({
+        title: localized(event.titleEn, event.titleTa),
+        detail: `${formatDate(event.date, language)} · ${event.hasCertificate ? t('m.renewal.eventHasCertificate') : t('m.renewal.getEvent')}`,
+        icon: 'calendar-outline',
+        onPress: event.hasCertificate ? undefined : ask('event_participation', event.eventId),
+      }),
+    ),
+    {
+      title: t('m.renewal.volunteerTitle'),
+      detail: data.completedAssignments > 0 ? t('m.renewal.volunteerCount', { count: data.completedAssignments }) : t('m.renewal.noVolunteer'),
+      icon: 'hand-left-outline',
+      onPress: data.completedAssignments > 0 ? ask('volunteer_service') : undefined,
+    },
+  ];
 
   return (
     <>
-      <AppText step="section" accessibilityRole="header">
-        {t('m.renewal.getTitle')}
-      </AppText>
-      {request.error ? <Notice tone="error">{errorMessage(t, request.error, 'renewal')}</Notice> : null}
-
-      <SurfaceCard>
-        <AppText step="card">{t('m.renewal.membershipTitle')}</AppText>
-        {data.membershipProblems.length === 0 ? (
-          <Button
-            label={t('m.renewal.getMembership')}
-            icon="ribbon-outline"
-            busy={request.busy}
-            busyLabel={t('m.common.sending')}
-            onPress={() => void request.run('membership')}
-          />
-        ) : (
-          <AppText step="secondary" tone="muted">
-            {t('m.renewal.membershipUnavailable')}
-          </AppText>
-        )}
-      </SurfaceCard>
-
-      <SurfaceCard>
-        <AppText step="card">{t('m.renewal.eventsTitle')}</AppText>
-        {data.events.length === 0 ? (
-          <AppText step="secondary" tone="muted">
-            {t('m.renewal.noEvents')}
-          </AppText>
-        ) : (
-          data.events.map((event, index) => (
-            <View key={event.eventId} style={[styles.event, index > 0 && styles.divided]}>
-              <View style={styles.flex}>
-                <AppText step="label">{localized(event.titleEn, event.titleTa)}</AppText>
-                <AppText step="secondary" tone="muted">
-                  {formatDate(event.date, language)}
-                </AppText>
-              </View>
-              {event.hasCertificate ? (
-                <AppText step="secondary" tone="success">
-                  {t('m.renewal.eventHasCertificate')}
-                </AppText>
-              ) : (
-                <Button
-                  label={t('m.renewal.getEvent')}
-                  variant="secondary"
-                  disabled={request.busy}
-                  onPress={() => void request.run('event_participation', event.eventId)}
-                />
-              )}
-            </View>
-          ))
-        )}
-      </SurfaceCard>
-
-      <SurfaceCard>
-        <AppText step="card">{t('m.renewal.volunteerTitle')}</AppText>
-        {data.completedAssignments > 0 ? (
-          <>
-            <AppText step="secondary" tone="secondary">
-              {t('m.renewal.volunteerCount', { count: data.completedAssignments })}
-            </AppText>
-            <Button
-              label={t('m.renewal.getVolunteer')}
-              variant="secondary"
-              disabled={request.busy}
-              onPress={() => void request.run('volunteer_service')}
-            />
-          </>
-        ) : (
-          <AppText step="secondary" tone="muted">
-            {t('m.renewal.noVolunteer')}
-          </AppText>
-        )}
-      </SurfaceCard>
-
-      <AppText step="section" accessibilityRole="header">
-        {t('m.renewal.mineTitle')}
-      </AppText>
-      {data.certificates.length === 0 ? (
-        <AppText step="secondary" tone="muted">
+      <SectionTitle>{t('m.renewal.mineTitle')}</SectionTitle>
+      {held.length === 0 ? (
+        <Label size={13} color={colors.textMuted}>
           {t('m.renewal.none')}
-        </AppText>
+        </Label>
       ) : (
-        <View style={styles.list}>
-          {data.certificates.map((certificate) => (
-            <SurfaceCard
-              key={certificate.id}
-              onPress={() => open(certificate)}
-              accessibilityLabel={`${t(`m.renewal.kind_${certificate.kind}`)}, ${certificate.certificateRef}, ${t(`m.renewal.status_${certificate.status}`)}`}
-              accessibilityHint={t('m.renewal.open')}>
-              <AppText step="card">{t(`m.renewal.kind_${certificate.kind}`)}</AppText>
-              <AppText step="secondary" tone="muted" mono>
-                {certificate.certificateRef}
-              </AppText>
-              <AppText step="secondary" tone="secondary">
-                {t('m.renewal.issuedOn', { date: formatDate(certificate.issuedOn, language) })}
-              </AppText>
-              <CertificateStatusTag certificate={certificate} />
-            </SurfaceCard>
-          ))}
-        </View>
+        <SettingsCard rows={held} />
       )}
+
+      <SectionTitle>{t('m.renewal.getTitle')}</SectionTitle>
+      {request.busy ? <Panel tone="grey">{t('m.common.sending')}</Panel> : null}
+      {request.error ? <Panel tone="amber">{errorMessage(t, request.error, 'renewal')}</Panel> : null}
+      <SettingsCard rows={available} />
+      {data.events.length === 0 ? (
+        <Label size={13} color={colors.textMuted}>
+          {t('m.renewal.noEvents')}
+        </Label>
+      ) : null}
     </>
   );
 }
-
-const styles = figmaStyles({
-  event: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: spacing[2], flexWrap: 'wrap' },
-  divided: { borderTopWidth: 1, borderTopColor: colors.divider },
-  flex: { flex: 1, minWidth: 160 },
-  list: { gap: spacing[3] },
-});

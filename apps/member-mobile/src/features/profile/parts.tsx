@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Fragment, useState, type ComponentProps } from 'react';
+import { Fragment, useState, type ComponentProps, type ReactNode } from 'react';
 import { Platform, Pressable, TextInput, View } from 'react-native';
 
 import { colors, identityColors } from '@my-people/design-tokens/mobile';
@@ -149,6 +149,7 @@ export function FigmaField({
   autoCapitalize,
   error,
   multiline = false,
+  trailing,
 }: {
   label: string;
   value: string;
@@ -162,6 +163,8 @@ export function FigmaField({
   error?: string | null;
   /** M12 and M14's 88 px box for a few lines of text. */
   multiline?: boolean;
+  /** M33's green "✓ same" pill at the right of the box. */
+  trailing?: ReactNode;
 }) {
   const language = useLanguage();
   const [focused, setFocused] = useState(false);
@@ -195,6 +198,7 @@ export function FigmaField({
             {value || placeholder || ''}
           </Label>
         )}
+        {trailing}
         {action ? (
           <Pressable onPress={action.onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${action.label}`} hitSlop={10}>
             <Label size={13} weight={700} color={colors.primary}>
