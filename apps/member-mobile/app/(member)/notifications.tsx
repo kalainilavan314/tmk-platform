@@ -42,7 +42,7 @@ function targetRoute(item: NotificationItem): Href | null {
     case 'privacy_request':
       return '/profile/privacy';
     case 'security_alert':
-      return '/profile/security';
+      return '/profile/security-alerts';
     case 'assistant_handover':
       return '/assistant/help';
     case 'removal_request':

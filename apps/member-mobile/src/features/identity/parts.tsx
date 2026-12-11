@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
-import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
 import { fontFamilyFor, useLanguage, figmaStyles, px, textPx } from '@my-people/mobile-ui';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -185,6 +185,57 @@ export function PlainButton({
   );
 }
 
+/** Figma's 50 px red button with white 18 px words: the main action at the foot of a screen. */
+export function RedButton({
+  label,
+  onPress,
+  disabled = false,
+  busy = false,
+  busyLabel,
+  icon,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  busy?: boolean;
+  busyLabel?: string;
+  icon?: IconName;
+}) {
+  const off = disabled || busy;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={off}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: off, busy }}
+      style={({ pressed }) => [styles.red, off && styles.redOff, pressed && styles.pressed]}>
+      {icon ? <Ionicons name={icon} size={px(20)} color={colors.onPrimary} accessible={false} /> : null}
+      <Label size={18} weight={700} color={colors.onPrimary}>
+        {busy && busyLabel ? busyLabel : label}
+      </Label>
+    </Pressable>
+  );
+}
+
+/** Figma's pale pink 50 px button with dark red words: "Share public card", "Sign out all other devices". */
+export function SoftButton({ label, onPress, icon, disabled = false }: { label: string; onPress: () => void; icon?: IconName; disabled?: boolean }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      style={({ pressed }) => [styles.soft, disabled && styles.redOff, pressed && styles.pressed]}>
+      {icon ? <Ionicons name={icon} size={px(22)} color={identityColors.replyText} accessible={false} /> : null}
+      <Label size={18} weight={700} color={identityColors.replyText}>
+        {label}
+      </Label>
+    </Pressable>
+  );
+}
+
 /** A07 and A12's round portrait mark: a soft red disc in a gold ring with a faint gold glow. */
 export function AvatarMark() {
   return (
@@ -209,6 +260,9 @@ const styles = figmaStyles({
   plainOnPage: { backgroundColor: 'transparent' },
   plain: { height: 50, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   plainPressed: { backgroundColor: colors.surfaceVariant },
+  red: { height: 50, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  redOff: { opacity: 0.5 },
+  soft: { height: 50, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: homeColors.updateTile },
   avatar: {
     width: 91,
     height: 89,

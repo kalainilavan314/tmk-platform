@@ -55,10 +55,12 @@ export default function MemberLayout() {
       <Stack.Screen name="profile/activity" options={{ title: t('m.profile.myActivity'), headerShown: false }} />
       <Stack.Screen name="profile/area" options={{ title: t('m.profile.myArea') }} />
       <Stack.Screen name="profile/settings" options={{ title: t('m.profile.settings'), headerShown: false }} />
-      <Stack.Screen name="profile/accessibility" options={{ title: t('m.accessibility.title') }} />
-      <Stack.Screen name="profile/security" options={{ title: t('m.profile.security') }} />
+      <Stack.Screen name="profile/accessibility" options={{ title: t('m.accessibility.title'), headerShown: false }} />
+      <Stack.Screen name="profile/security" options={{ title: t('m.profile.devicesSessions'), headerShown: false }} />
+      <Stack.Screen name="profile/security-alerts" options={{ title: t('m.profile.securityAlerts'), headerShown: false }} />
+      <Stack.Screen name="profile/password" options={{ title: t('m.profile.changePassword'), headerShown: false }} />
       <Stack.Screen name="profile/privacy" options={{ title: t('m.profile.privacy'), headerShown: false }} />
-      <Stack.Screen name="profile/notifications" options={{ title: t('m.profile.channelsTitle') }} />
+      <Stack.Screen name="profile/notifications" options={{ title: t('m.profile.channelsTitle'), headerShown: false }} />
       <Stack.Screen name="profile/consents" options={{ title: t('m.profile.privacyNotice') }} />
       <Stack.Screen name="profile/data" options={{ title: t('m.profile.whatWeKeep') }} />
       <Stack.Screen name="profile/recovery-number" options={{ title: t('m.profile.recoveryNumber') }} />

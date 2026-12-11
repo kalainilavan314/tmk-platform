@@ -51,8 +51,9 @@ export default function SettingsScreen() {
       <SectionTitle>{t('m.profile.securityHeading')}</SectionTitle>
       <SettingsCard
         rows={[
-          { title: t('m.profile.changePassword'), onPress: () => router.push('/profile/security') },
+          { title: t('m.profile.changePassword'), onPress: () => router.push('/profile/password') },
           { title: t('m.profile.devicesSessions'), onPress: () => router.push('/profile/security') },
+          { title: t('m.profile.securityAlerts'), onPress: () => router.push('/profile/security-alerts') },
         ]}
       />
 
