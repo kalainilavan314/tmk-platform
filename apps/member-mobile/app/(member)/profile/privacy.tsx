@@ -1,245 +1,111 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import type { PrivacyRequest } from '@my-people/api-client';
+import type { EffectiveGovernancePolicy } from '@my-people/api-client';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, iconSize, radius, spacing } from '@my-people/design-tokens/mobile';
+import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, useApiAction, useApiQuery, useLanguage } from '@my-people/mobile-ui';
 
-import {
-  AppText,
-  Button,
-  formatDate,
-  Notice,
-  Screen,
-  StatusTag,
-  SurfaceCard,
-  TextField,
-  useApiAction,
-  useApiQuery,
-  useLanguage,
-  useLocalized,
-  figmaStyles,
-  px,
-} from '@my-people/mobile-ui';
-
-import { QueryView } from '@/components/QueryView';
+import { StepScreen } from '@/components/StepScreen';
+import { Label, PlainButton } from '@/features/identity/parts';
+import { SectionTitle, SettingsCard } from '@/features/profile/parts';
+import { ClosureRequest } from '@/features/profile/requests';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
-const DATA_ICONS = ['id-card-outline', 'key-outline', 'shield-checkmark-outline', 'people-outline'] as const;
+/** "volunteer_contact" → "Volunteer contact": a consent's key as a title when it has no other name. */
+function keyTitle(key: string): string {
+  const words = key.replace(/[_-]+/g, ' ').trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
 
 /**
- * P06: the identity data we keep and why (FR-PROF-010), and data-subject
- * requests with receipts: a copy of one's data, or closing the account with
- * the password and a code, reviewed by the DPO and never deleted at once.
+ * P06 Privacy and account: a switch for each optional consent the team has published (such as volunteer
+ * contact or event photos), what we keep and why, and the request to close the account. Closing is a
+ * request reviewed by the data protection officer, confirmed with a code and the password, never immediate.
  */
 export default function PrivacyScreen() {
   const { t } = useTranslation();
-  const localized = useLocalized();
-  const notice = useApiQuery(() => api().getIdentityDataNotice());
-  const requests = useApiQuery(() => api().listMyPrivacyRequests());
-
-  return (
-    <Screen
-      edges={['bottom']}
-      maxContentWidth={720}
-      onRefresh={requests.reload}
-      refreshing={requests.loading && requests.data !== undefined}>
-      <AppText step="section" accessibilityRole="header" style={styles.sectionTitle}>
-        {t('m.profile.identityData')}
-      </AppText>
-      <QueryView query={notice}>
-        {(items) => (
-          <SurfaceCard style={styles.dataCard}>
-            {items.map((item, index) => (
-              <View key={item.dataEn} style={[styles.item, index > 0 && styles.itemDivider]}>
-                <View style={styles.itemIcon}>
-                  <Ionicons
-                    name={DATA_ICONS[index] ?? 'document-text-outline'}
-                    size={px(iconSize.action)}
-                    color={colors.primary}
-                    accessibilityElementsHidden
-                    importantForAccessibility="no"
-                  />
-                </View>
-                <View style={styles.itemCopy}>
-                  <AppText step="label" style={styles.itemTitle}>{localized(item.dataEn, item.dataTa)}</AppText>
-                  <AppText step="secondary" tone="secondary" style={styles.itemBody}>
-                    {localized(item.purposeEn, item.purposeTa)}
-                  </AppText>
-                  <AppText step="secondary" tone="muted" style={styles.itemBody}>
-                    {localized(item.retentionEn, item.retentionTa)}
-                  </AppText>
-                </View>
-              </View>
-            ))}
-          </SurfaceCard>
-        )}
-      </QueryView>
-
-      <AppText step="section" accessibilityRole="header" style={styles.sectionTitle}>
-        {t('m.profile.privacyActions')}
-      </AppText>
-      <View style={styles.actions}>
-        <CopyRequest onSent={requests.reload} />
-        <ClosureRequest onSent={requests.reload} />
-      </View>
-
-      <AppText step="section" accessibilityRole="header" style={styles.sectionTitle}>
-        {t('m.profile.requests')}
-      </AppText>
-      <QueryView query={requests}>
-        {(list) =>
-          list.length === 0 ? (
-            <SurfaceCard style={styles.emptyState}>
-              <View style={styles.itemIcon}>
-                <Ionicons name="document-text-outline" size={px(iconSize.action)} color={colors.primary} />
-              </View>
-              <AppText step="secondary" tone="secondary" style={styles.flex}>
-                {t('m.common.empty')}
-              </AppText>
-            </SurfaceCard>
-          ) : (
-            list.map((request) => <RequestCard key={request.id} request={request} />)
-          )
-        }
-      </QueryView>
-    </Screen>
-  );
-}
-
-function RequestCard({ request }: { request: PrivacyRequest }) {
-  const { t } = useTranslation();
   const language = useLanguage();
+  const policies = useApiQuery(() => api().listMyGovernancePolicies(), [language]);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
+  const [closing, setClosing] = useState(false);
+
+  const optional = (policies.data ?? []).filter((policy) => policy.policyType === 'optional_consent');
+
   return (
-    <SurfaceCard style={styles.requestCard}>
-      <View style={styles.requestHeader}>
-        <View style={styles.itemIcon}>
-          <Ionicons
-            name={request.kind === 'copy' ? 'download-outline' : 'close-circle-outline'}
-            size={px(iconSize.action)}
-            color={colors.primary}
-          />
-        </View>
-        <View style={styles.flex}>
-          <AppText step="card" style={styles.requestTitle}>{t(`m.profile.kind_${request.kind}`)}</AppText>
-          <AppText step="secondary" tone="muted" mono>
-            {request.requestRef}
-          </AppText>
-        </View>
-        <StatusTag
-          tone={request.state === 'open' ? 'pending' : request.state === 'completed' ? 'verified' : 'error'}
-          label={t(`m.profile.requestState_${request.state}`)}
-        />
-      </View>
-      <AppText step="secondary" tone="secondary">{`${formatDate(request.createdAt, language)} → ${formatDate(request.dueAt, language)}`}</AppText>
-      {request.outcomeNote ? (
-        <AppText step="secondary" tone="secondary">
-          {request.outcomeNote}
-        </AppText>
+    <StepScreen title={t('m.profile.privacyAccount')} steps={0} current={0} panelTop={47} gap={14} onBack={back} onRefresh={policies.reload}>
+      {optional.length > 0 ? (
+        <>
+          <SectionTitle>{t('m.profile.yourChoices')}</SectionTitle>
+          <ConsentSwitches items={optional} reload={policies.reload} />
+        </>
       ) : null}
-    </SurfaceCard>
+
+      <SectionTitle>{t('m.profile.whatWeKeep')}</SectionTitle>
+      <SettingsCard
+        rows={[
+          { icon: 'time-outline', title: t('m.profile.retentionPeriods'), detail: t('m.profile.retentionHint'), onPress: () => router.push('/profile/data') },
+          { icon: 'download-outline', title: t('m.profile.requestCopy'), onPress: () => router.push('/profile/data') },
+          { icon: 'document-text-outline', title: t('m.profile.privacyNotice'), onPress: () => router.push('/profile/consents') },
+        ]}
+      />
+
+      <View style={styles.close}>
+        <Label size={15} weight={700} color={identityColors.sectionLabel} header>
+          {t('m.profile.closeAccount')}
+        </Label>
+        <Label size={13} color={colors.textMuted}>
+          {t('m.profile.closeAccountHint')}
+        </Label>
+        {closing ? (
+          <ClosureRequest startOpen onSent={() => undefined} onCancel={() => setClosing(false)} />
+        ) : (
+          <View style={styles.closeButton}>
+            <PlainButton label={t('m.profile.requestAccountClosure')} color={colors.text} onPress={() => setClosing(true)} />
+          </View>
+        )}
+      </View>
+    </StepScreen>
   );
 }
 
-function CopyRequest({ onSent }: { onSent: () => void }) {
+/** One switch per optional consent: on records "granted", off records "withdrawn" (FR-GOV consent history). */
+function ConsentSwitches({ items, reload }: { items: EffectiveGovernancePolicy[]; reload: () => void }) {
   const { t } = useTranslation();
-  const language = useLanguage();
-  const [receipt, setReceipt] = useState<PrivacyRequest | null>(null);
-  const send = useApiAction(async () => {
-    setReceipt(await api().makePrivacyRequest({ kind: 'copy', note: '' }));
-    onSent();
+  const record = useApiAction(async (policy: EffectiveGovernancePolicy, granted: boolean) => {
+    await api().recordGovernanceConsent(policy.id, { action: granted ? 'granted' : 'withdrawn', legalBasis: 'consent' });
+    reload();
   });
   return (
     <>
-      <Button label={t('m.profile.requestCopy')} variant="danger" icon="download-outline" busy={send.busy} onPress={() => void send.run()} />
-      {receipt ? <Notice tone="success">{t('m.profile.requestSent', { ref: receipt.requestRef, due: formatDate(receipt.dueAt, language) })}</Notice> : null}
-      {send.error ? <Notice tone="error">{errorMessage(t, send.error)}</Notice> : null}
+      <SettingsCard
+        rows={items.map((policy) => ({
+          title: keyTitle(policy.policyKey),
+          detail: t('m.profile.policyVersion', { version: policy.version }),
+          toggle: { value: policy.myAction === 'granted', onChange: (value: boolean) => void record.run(policy, value), disabled: record.busy },
+        }))}
+      />
+      {record.error ? (
+        <Label size={13} weight={500} color={colors.error}>
+          {errorMessage(t, record.error)}
+        </Label>
+      ) : null}
     </>
   );
 }
 
-function ClosureRequest({ onSent }: { onSent: () => void }) {
-  const { t } = useTranslation();
-  const language = useLanguage();
-  const [open, setOpen] = useState(false);
-  const [password, setPassword] = useState('');
-  const [code, setCode] = useState('');
-  const [devCode, setDevCode] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<PrivacyRequest | null>(null);
-  const sendCode = useApiAction(async () => {
-    const result = await api().sendClosureCode();
-    setDevCode(result.devCode ?? null);
-  });
-  const send = useApiAction(async () => {
-    setReceipt(await api().makePrivacyRequest({ kind: 'closure', note: '', password, code: code.trim() }));
-    setPassword('');
-    setCode('');
-    onSent();
-  });
-
-  if (receipt) {
-    return <Notice tone="success">{t('m.profile.requestSent', { ref: receipt.requestRef, due: formatDate(receipt.dueAt, language) })}</Notice>;
-  }
-  if (!open) {
-    return <Button label={t('m.profile.requestClosure')} variant="primary" icon="close-circle-outline" onPress={() => setOpen(true)} />;
-  }
-  const failed = sendCode.error ?? send.error;
-  return (
-    <SurfaceCard>
-      <AppText step="section" accessibilityRole="header">
-        {t('m.profile.requestClosure')}
-      </AppText>
-      <AppText step="secondary" tone="secondary">
-        {t('m.profile.closureHint')}
-      </AppText>
-      <Button label={t('m.profile.sendCode')} variant="secondary" busy={sendCode.busy} onPress={() => void sendCode.run()} />
-      {devCode ? <Notice tone="info">{t('m.profile.devCode', { code: devCode })}</Notice> : null}
-      <TextField label={t('m.profile.closureCode')} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6} />
-      <TextField label={t('m.profile.currentPassword')} value={password} onChangeText={setPassword} secret autoComplete="current-password" />
-      {failed ? <Notice tone="error">{errorMessage(t, failed)}</Notice> : null}
-      <Button
-        label={t('m.profile.requestClosure')}
-        variant="danger"
-        busy={send.busy}
-        busyLabel={t('m.common.sending')}
-        disabled={password === '' || code.trim().length < 4}
-        onPress={() => void send.run()}
-      />
-      <Button label={t('m.common.cancel')} variant="quiet" onPress={() => setOpen(false)} />
-    </SurfaceCard>
-  );
-}
-
 const styles = figmaStyles({
-  sectionTitle: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
-  dataCard: { padding: 0, gap: 0, overflow: 'hidden' },
-  item: {
-    position: 'relative',
-    minHeight: 112,
-    padding: spacing[3],
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing[3],
-    overflow: 'hidden',
+  close: {
+    marginTop: 4,
+    gap: 8,
+    padding: 11,
+    paddingTop: 16,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: identityColors.dropZoneSoftEdge,
+    backgroundColor: homeColors.updateTile,
   },
-  itemDivider: { borderTopWidth: 1, borderTopColor: colors.divider },
-  itemIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: radius.card,
-    backgroundColor: colors.primaryContainer,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  itemCopy: { flex: 1, gap: 1, paddingRight: spacing[3] },
-  itemTitle: { fontSize: 17, lineHeight: 24, fontWeight: '700' },
-  itemBody: { fontSize: 15, lineHeight: 22 },
-  actions: { gap: spacing[3] },
-  emptyState: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
-  requestCard: { gap: spacing[3] },
-  requestHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
-  requestTitle: { fontSize: 17, lineHeight: 24, fontWeight: '700' },
-  flex: { flex: 1 },
+  closeButton: { marginTop: 6, borderWidth: 1, borderColor: colors.border, borderRadius: 12, overflow: 'hidden' },
 });

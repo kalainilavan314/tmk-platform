@@ -1,9 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { Keyboard, Platform, Pressable, View } from 'react-native';
-import { useTranslation } from 'react-i18next';
 
 import { colors, homeColors } from '@my-people/design-tokens/mobile';
 
@@ -17,6 +15,7 @@ const ICONS: Record<string, IconName> = {
   index: 'home-outline',
   events: 'calendar-outline',
   gallery: 'image-outline',
+  profile: 'person-outline',
 };
 
 /** Tab routes that belong to Home and have no button of their own. */
@@ -40,10 +39,8 @@ function useKeyboardOpen(): boolean {
 /**
  * The Figma tab bar (H01): Home, Events, the raised red Card button in a white ring, Gallery and
  * Profile. The current tab is red with a short red bar above its icon; the others are near-black.
- * Profile opens the account screen on top of the tabs, as the top bar's account button did.
  */
 export function MemberTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
-  const { t } = useTranslation();
   const keyboardOpen = useKeyboardOpen();
   if (keyboardOpen) return null;
 
@@ -94,7 +91,6 @@ export function MemberTabBar({ state, descriptors, emitter, navigateToTab, inset
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, px(12)) }]} accessibilityRole="tablist">
       {items}
-      <TabItem label={t('nav.profile')} icon="person-outline" focused={false} onPress={() => router.push('/profile')} role="button" />
     </View>
   );
 }

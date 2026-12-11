@@ -30,6 +30,7 @@ export default function MemberLayout() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="verify" options={{ title: t('m.verify.title'), headerShown: false }} />
       <Stack.Screen name="verify/appeal" options={{ title: t('m.verify.appealTitle') }} />
+      <Stack.Screen name="verify/details" options={{ title: t('m.verify.detailsTitle'), headerShown: false }} />
       <Stack.Screen name="verify/assisted" options={{ title: t('m.verify.assistedTitle') }} />
       <Stack.Screen name="card/code" options={{ presentation: 'fullScreenModal', headerShown: false }} />
       <Stack.Screen name="card/progress" options={{ title: t('m.card.progressTitle'), headerShown: false }} />
@@ -50,14 +51,16 @@ export default function MemberLayout() {
       <Stack.Screen name="events/[id]/pass" options={{ title: t('m.events.passTitle'), headerShown: false }} />
       <Stack.Screen name="gallery/[id]" options={{ title: t('m.gallery.title'), headerShown: false }} />
       <Stack.Screen name="gallery/photo" options={{ title: t('m.gallery.title'), headerShown: false }} />
-      <Stack.Screen name="profile/index" options={{ title: t('m.profile.title') }} />
-      <Stack.Screen name="profile/edit" options={{ title: t('m.profile.editProfile') }} />
-      <Stack.Screen name="profile/activity" options={{ title: t('m.profile.myActivity') }} />
+      <Stack.Screen name="profile/edit" options={{ title: t('m.profile.editProfile'), headerShown: false }} />
+      <Stack.Screen name="profile/activity" options={{ title: t('m.profile.myActivity'), headerShown: false }} />
       <Stack.Screen name="profile/area" options={{ title: t('m.profile.myArea') }} />
-      <Stack.Screen name="profile/settings" options={{ title: t('m.profile.settings') }} />
+      <Stack.Screen name="profile/settings" options={{ title: t('m.profile.settings'), headerShown: false }} />
       <Stack.Screen name="profile/accessibility" options={{ title: t('m.accessibility.title') }} />
       <Stack.Screen name="profile/security" options={{ title: t('m.profile.security') }} />
-      <Stack.Screen name="profile/privacy" options={{ title: t('m.profile.privacy') }} />
+      <Stack.Screen name="profile/privacy" options={{ title: t('m.profile.privacy'), headerShown: false }} />
+      <Stack.Screen name="profile/notifications" options={{ title: t('m.profile.channelsTitle') }} />
+      <Stack.Screen name="profile/consents" options={{ title: t('m.profile.privacyNotice') }} />
+      <Stack.Screen name="profile/data" options={{ title: t('m.profile.whatWeKeep') }} />
       <Stack.Screen name="profile/recovery-number" options={{ title: t('m.profile.recoveryNumber') }} />
       <Stack.Screen name="household/index" options={{ title: t('m.household.title') }} />
       <Stack.Screen name="household/add" options={{ title: t('m.household.addMember') }} />

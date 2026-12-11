@@ -8,8 +8,7 @@ import { MemberTopBar } from '@/components/MemberTopBar';
 
 /**
  * The member tabs with the Figma tab bar (Home, Events, the raised Card button, Gallery, Profile).
- * Home draws its own red header (H01, H02); the other tabs keep the top bar until their Figma
- * sections are rebuilt.
+ * Each tab draws its own Figma header; Profile (P01) is a tab, as Figma draws it with the bar.
  */
 export default function TabLayout() {
   const { t, i18n } = useTranslation();
@@ -26,6 +25,7 @@ export default function TabLayout() {
       <Tabs.Screen name="events" options={{ title: t('nav.events'), headerShown: false }} />
       <Tabs.Screen name="card" options={{ title: t('nav.card'), headerShown: false }} />
       <Tabs.Screen name="gallery" options={{ title: t('nav.gallery'), headerShown: false }} />
+      <Tabs.Screen name="profile" options={{ title: t('nav.profile'), headerShown: false }} />
       {/* H04 sits inside Home: MemberTabBar gives it no button and keeps Home lit. */}
       <Tabs.Screen name="hub" options={{ title: t('m.home.hub'), headerShown: false }} />
     </Tabs>
