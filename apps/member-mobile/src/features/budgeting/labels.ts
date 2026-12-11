@@ -1,13 +1,13 @@
 import type { BudgetCyclePhase } from '@my-people/api-client';
-import type { Tone } from '@my-people/mobile-ui';
+import type { PillTone } from '@/features/identity/parts';
 
 /** The phase pill's colour; the words are m.budgeting.phase_<phase>. */
-export const PHASE_TONES: Record<BudgetCyclePhase, Tone> = {
-  upcoming: 'pending',
-  voting: 'verified',
-  counting: 'pending',
-  results: 'verified',
-  cancelled: 'neutral',
+export const PHASE_PILL: Record<BudgetCyclePhase, PillTone> = {
+  upcoming: 'amber',
+  voting: 'green',
+  counting: 'amber',
+  results: 'blue',
+  cancelled: 'grey',
 };
 
 /** The receipt code as the API writes it: four groups of four letters and digits. */

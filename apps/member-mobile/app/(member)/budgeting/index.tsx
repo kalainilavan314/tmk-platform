@@ -1,68 +1,63 @@
-import { View } from 'react-native';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Screen, useApiQuery, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { StepScreen } from '@/components/StepScreen';
 import { ConsultationNotice } from '@/features/budgeting/ConsultationNotice';
 import { CycleCard } from '@/features/budgeting/CycleCard';
+import { Label } from '@/features/identity/parts';
+import { SectionTitle } from '@/features/profile/parts';
 import { api } from '@/lib/api';
 
 /**
- * M24 Participatory budgeting: every published cycle, the member's own areas first. Open to
- * everyone; whether a member may vote is decided on the cycle and again at ballot time.
+ * Community budget cycles: every published cycle, the member's own areas first; each opens M24.
+ * Open to everyone; whether a member may vote is decided on the cycle and again at ballot time.
  */
 export default function BudgetingScreen() {
   const { t } = useTranslation();
   const cycles = useApiQuery(() => api().listBudgetCycles());
   useReloadOnFocus(cycles.reload);
-
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/hub'));
   return (
-    <Screen
-      edges={['bottom']}
-      maxContentWidth={720}
+    <StepScreen
+      title={t('m.budgeting.communityBudget')}
+      subtitle={t('m.budgeting.intro')}
+      steps={0}
+      current={0}
+      panelTop={45}
+      gap={14}
+      onBack={back}
       onRefresh={cycles.reload}
       refreshing={cycles.loading && cycles.data !== undefined}>
-      <AppText step="body" tone="secondary">
-        {t('m.budgeting.intro')}
-      </AppText>
       <ConsultationNotice />
       <FeatureQueryView feature="budgeting" query={cycles}>
         {(items) => {
           if (items.length === 0) {
             return (
-              <AppText step="secondary" tone="muted">
+              <Label size={14} color={colors.textMuted}>
                 {t('m.budgeting.none')}
-              </AppText>
+              </Label>
             );
           }
           const mine = items.filter((cycle) => cycle.inMyArea);
           const others = items.filter((cycle) => !cycle.inMyArea);
           return (
-            <View style={styles.list}>
-              {mine.length > 0 ? (
-                <AppText step="section" accessibilityRole="header">
-                  {t('m.budgeting.myArea')}
-                </AppText>
-              ) : null}
+            <>
+              {mine.length > 0 ? <SectionTitle>{t('m.budgeting.myArea')}</SectionTitle> : null}
               {mine.map((cycle) => (
                 <CycleCard key={cycle.id} cycle={cycle} />
               ))}
-              {others.length > 0 ? (
-                <AppText step="section" accessibilityRole="header">
-                  {t('m.budgeting.otherAreas')}
-                </AppText>
-              ) : null}
+              {others.length > 0 ? <SectionTitle>{t('m.budgeting.otherAreas')}</SectionTitle> : null}
               {others.map((cycle) => (
                 <CycleCard key={cycle.id} cycle={cycle} />
               ))}
-            </View>
+            </>
           );
         }}
       </FeatureQueryView>
-    </Screen>
+    </StepScreen>
   );
 }
-
-const styles = figmaStyles({ list: { gap: spacing[3] } });

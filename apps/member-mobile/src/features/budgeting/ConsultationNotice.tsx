@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Notice } from '@my-people/mobile-ui';
+import { Panel } from '@/features/identity/parts';
 
 /**
  * FR-PBG-009, BR-123: every cycle is labelled a party or community consultation, never a public
@@ -8,9 +8,5 @@ import { Notice } from '@my-people/mobile-ui';
  */
 export function ConsultationNotice() {
   const { t } = useTranslation();
-  return (
-    <Notice tone="info" title={t('m.budgeting.consultationTitle')}>
-      {t('m.budgeting.consultationBody')}
-    </Notice>
-  );
+  return <Panel tone="info">{`${t('m.budgeting.consultationTitle')}\n${t('m.budgeting.consultationBody')}`}</Panel>;
 }

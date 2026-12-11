@@ -116,11 +116,11 @@ export default function MemberLayout() {
       <Stack.Screen name="town-halls/questions" options={{ title: t('m.townHalls.questions'), headerShown: false }} />
       <Stack.Screen name="official/index" options={{ title: t('m.official.title') }} />
       <Stack.Screen name="official/report" options={{ title: t('m.official.reportTitle') }} />
-      <Stack.Screen name="budgeting/index" options={{ title: t('m.budgeting.title') }} />
-      <Stack.Screen name="budgeting/[id]" options={{ title: t('m.budgeting.cycleTitle') }} />
-      <Stack.Screen name="budgeting/[id]/ballot" options={{ title: t('m.budgeting.ballotTitle') }} />
-      <Stack.Screen name="budgeting/[id]/results" options={{ title: t('m.budgeting.resultsTitle') }} />
-      <Stack.Screen name="budgeting/projects/[id]" options={{ title: t('m.budgeting.projectTitle') }} />
+      <Stack.Screen name="budgeting/index" options={{ title: t('m.budgeting.title'), headerShown: false }} />
+      <Stack.Screen name="budgeting/[id]" options={{ title: t('m.budgeting.cycleTitle'), headerShown: false }} />
+      <Stack.Screen name="budgeting/[id]/ballot" options={{ title: t('m.budgeting.ballotTitle'), headerShown: false }} />
+      <Stack.Screen name="budgeting/[id]/results" options={{ title: t('m.budgeting.resultsTitle'), headerShown: false }} />
+      <Stack.Screen name="budgeting/projects/[id]" options={{ title: t('m.budgeting.projectTitle'), headerShown: false }} />
       <Stack.Screen name="official/check" options={{ title: t('m.official.resultTitle') }} />
       <Stack.Screen name="official/updates/index" options={{ title: t('m.official.updatesTitle') }} />
       <Stack.Screen name="official/updates/[id]" options={{ title: t('m.official.updatesDetailTitle') }} />

@@ -1,59 +1,86 @@
 import type { BudgetCycle } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Fragment, useEffect, useState } from 'react';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { spacing } from '@my-people/design-tokens/mobile';
+import { colors, homeColors, identityColors } from '@my-people/design-tokens/mobile';
 import {
-  AppText,
-  Button,
+  figmaStyles,
   formatDate,
   formatDateTime,
-  MenuRow,
-  Notice,
-  Screen,
-  StatusTag,
-  SurfaceCard,
+  monoFontFamily,
   useApiQuery,
   useLanguage,
   useLocalized,
   useMember,
   useReloadOnFocus,
-  figmaStyles,
 } from '@my-people/mobile-ui';
 
-import { DetailRow } from '@/components/DetailRow';
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { RedHeader } from '@/components/RedHeader';
+import { TickTimeline, type TimelineStep } from '@/components/TickTimeline';
 import { useAreaName } from '@/features/area/useAreaName';
 import { ConsultationNotice } from '@/features/budgeting/ConsultationNotice';
-import { PHASE_TONES } from '@/features/budgeting/labels';
+import { PHASE_PILL } from '@/features/budgeting/labels';
 import { ReceiptCheck } from '@/features/budgeting/ReceiptCheck';
 import { readReceipt } from '@/features/budgeting/receiptStore';
+import { Card, Divider, Label, Panel, Pill, RedButton } from '@/features/identity/parts';
+import { SectionTitle, SettingsCard } from '@/features/profile/parts';
 import { rupees } from '@/features/proposals/labels';
 import { api } from '@/lib/api';
 
 /**
- * M24 Budgeting cycle overview: the budget, fund source, dates and eligibility rules published
- * before voting opens, the consultation label (FR-PBG-009), the projects on the ballot, and what
- * this member can do now: vote, see that they took part (never their choice), or see the results.
+ * M24 Community budget: the cycle's budget in the red header, the three phases (projects, voting,
+ * certified results), the consultation label (FR-PBG-009), what this member can do now (vote, see
+ * that they took part but never their choice, check a receipt, or see the results), the rules
+ * published before voting, and the projects on the ballot.
  */
 export default function BudgetCycleScreen() {
+  const { t } = useTranslation();
+  const language = useLanguage();
+  const localized = useLocalized();
   const { id } = useLocalSearchParams<{ id: string }>();
   const cycle = useApiQuery(() => api().getBudgetCycle(id), [id]);
   useReloadOnFocus(cycle.reload);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/budgeting'));
+  const data = cycle.data;
+
+  let footer = null;
+  if (data && !data.participatedOn && data.phase === 'voting' && data.canVote) {
+    footer = <RedButton label={t('m.budgeting.goToBallot')} icon="file-tray-outline" onPress={() => router.push({ pathname: '/budgeting/[id]/ballot', params: { id } })} />;
+  } else if (data?.phase === 'results') {
+    footer = <RedButton label={t('m.budgeting.seeResults')} icon="stats-chart-outline" onPress={() => router.push({ pathname: '/budgeting/[id]/results', params: { id } })} />;
+  }
+
   return (
-    <Screen
-      edges={['bottom']}
-      maxContentWidth={720}
-      onRefresh={cycle.reload}
-      refreshing={cycle.loading && cycle.data !== undefined}>
-      <FeatureQueryView feature="budgeting" query={cycle}>
-        {(data) => <CycleBody cycle={data} />}
-      </FeatureQueryView>
-    </Screen>
+    <View style={styles.page}>
+      <RedHeader
+        title={data ? localized(data.titleEn, data.titleTa) : t('m.budgeting.communityBudget')}
+        headline={data ? rupees(data.budget, language) : undefined}
+        subtitle={t('m.budgeting.youHelpDecide')}
+        onBack={back}
+      />
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.body}
+        refreshControl={<RefreshControl refreshing={cycle.loading && data !== undefined} onRefresh={cycle.reload} />}>
+        <FeatureQueryView feature="budgeting" query={cycle}>
+          {(found) => <CycleBody cycle={found} />}
+        </FeatureQueryView>
+      </ScrollView>
+      {footer ? (
+        <SafeAreaView edges={['bottom']} style={styles.footer}>
+          {footer}
+        </SafeAreaView>
+      ) : null}
+    </View>
   );
 }
+
+/** Which of the three phases a cycle has finished (Figma's Proposals, Voting, Certified results). */
+const REACHED: Record<BudgetCycle['phase'], number> = { upcoming: 1, voting: 1, counting: 2, results: 3, cancelled: 1 };
 
 function CycleBody({ cycle }: { cycle: BudgetCycle }) {
   const { t } = useTranslation();
@@ -61,87 +88,79 @@ function CycleBody({ cycle }: { cycle: BudgetCycle }) {
   const localized = useLocalized();
   const areaName = useAreaName(cycle.areaKey);
   const rules = cycle.rules;
+  const reached = REACHED[cycle.phase];
+  const step = (index: number, title: string, detail?: string): TimelineStep => {
+    if (index < reached) return { title, detail, done: true };
+    if (index === reached && cycle.phase !== 'upcoming' && cycle.phase !== 'cancelled') return { title, detail, done: false, mark: 'current' };
+    return { title, detail, done: false, mark: 'upcoming' };
+  };
+  const steps = [
+    step(0, t('m.budgeting.stepProjects'), rules.rulesPublishedAt ? t('m.budgeting.publishedOn', { date: formatDate(rules.rulesPublishedAt, language) }) : undefined),
+    step(1, t('m.budgeting.stepVoting'), `${formatDate(cycle.votingOpensAt, language)} – ${formatDate(cycle.votingClosesAt, language)}`),
+    step(2, t('m.budgeting.stepResults')),
+  ];
+  const facts: [string, string][] = [
+    [t('m.budgeting.fundSource'), `${t(`m.budgeting.fund_${cycle.fundKind}`)} · ${localized(rules.fundSourceEn, rules.fundSourceTa)}`],
+    ...(areaName ? ([[t('m.budgeting.area'), areaName]] as [string, string][]) : []),
+    [t('m.budgeting.votingOpens'), formatDateTime(cycle.votingOpensAt, language)],
+    [t('m.budgeting.votingCloses'), formatDateTime(cycle.votingClosesAt, language)],
+    [t('m.budgeting.eligibility'), localized(rules.eligibilityEn, rules.eligibilityTa)],
+    [t('m.budgeting.choices'), String(rules.maxChoices)],
+    [t('m.budgeting.method'), t('m.budgeting.methodBody')],
+    [t('m.budgeting.reference'), cycle.cycleRef],
+  ];
 
   return (
     <>
-      <View style={styles.header}>
-        <View style={styles.tags}>
-          <StatusTag label={t(`m.budgeting.phase_${cycle.phase}`)} tone={PHASE_TONES[cycle.phase]} />
-        </View>
-        <AppText step="page" accessibilityRole="header">
-          {localized(cycle.titleEn, cycle.titleTa)}
-        </AppText>
-        <AppText step="secondary" tone="muted" mono>
-          {cycle.cycleRef}
-        </AppText>
-        {areaName ? (
-          <AppText step="secondary" tone="secondary">
-            {areaName}
-          </AppText>
-        ) : null}
-        <AppText step="body" tone="secondary">
-          {localized(rules.descriptionEn, rules.descriptionTa)}
-        </AppText>
+      <View style={styles.pills}>
+        <Pill tone={PHASE_PILL[cycle.phase]} label={t(`m.budgeting.phase_${cycle.phase}`)} />
       </View>
-
+      {cycle.phase === 'cancelled' ? (
+        <Panel tone="amber">{rules.statusReason ? `${t('m.budgeting.cancelledReason')}: ${rules.statusReason}` : t('m.budgeting.phase_cancelled')}</Panel>
+      ) : (
+        <TickTimeline steps={steps} />
+      )}
       <ConsultationNotice />
       <WhatYouCanDo cycle={cycle} />
-
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.budgeting.budget')}
-        </AppText>
-        <DetailRow label={t('m.budgeting.budget')} value={rupees(cycle.budget, language)} />
-        <DetailRow
-          label={t('m.budgeting.fundSource')}
-          value={`${t(`m.budgeting.fund_${cycle.fundKind}`)} · ${localized(rules.fundSourceEn, rules.fundSourceTa)}`}
-        />
-        <DetailRow label={t('m.budgeting.votingOpens')} value={formatDateTime(cycle.votingOpensAt, language)} />
-        <DetailRow label={t('m.budgeting.votingCloses')} value={formatDateTime(cycle.votingClosesAt, language)} />
-      </SurfaceCard>
-
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.budgeting.rulesTitle')}
-        </AppText>
-        <DetailRow label={t('m.budgeting.eligibility')} value={localized(rules.eligibilityEn, rules.eligibilityTa)} />
-        <DetailRow label={t('m.budgeting.choices')} value={String(rules.maxChoices)} />
-        <DetailRow label={t('m.budgeting.method')} value={t('m.budgeting.methodBody')} />
-        {rules.statusReason ? <DetailRow label={t('m.budgeting.cancelledReason')} value={rules.statusReason} /> : null}
-        {rules.rulesPublishedAt ? (
-          <AppText step="caption" tone="muted">
-            {t('m.budgeting.publishedOn', { date: formatDate(rules.rulesPublishedAt, language) })}
-          </AppText>
-        ) : null}
-      </SurfaceCard>
-
-      <AppText step="section" accessibilityRole="header">
-        {t('m.budgeting.projectsTitle')}
-      </AppText>
+      <Label size={14} color={colors.textMuted}>
+        {localized(rules.descriptionEn, rules.descriptionTa)}
+      </Label>
+      <Card style={styles.facts}>
+        {facts.map(([label, value], index) => (
+          <Fragment key={label}>
+            {index > 0 ? <Divider /> : null}
+            <View style={styles.fact}>
+              <Label size={13} color={colors.textMuted}>
+                {label}
+              </Label>
+              <Label size={14} weight={700} color={identityColors.black}>
+                {value}
+              </Label>
+            </View>
+          </Fragment>
+        ))}
+      </Card>
+      <SectionTitle>{t('m.budgeting.projectsOnBallot')}</SectionTitle>
       {cycle.projects.length === 0 ? (
-        <AppText step="secondary" tone="muted">
+        <Label size={14} color={colors.textMuted}>
           {t('m.budgeting.noProjects')}
-        </AppText>
+        </Label>
       ) : (
-        <SurfaceCard style={styles.rows}>
-          {cycle.projects.map((project, index) => (
-            <MenuRow
-              key={project.id}
-              first={index === 0}
-              icon="document-text-outline"
-              tint="brand"
-              label={localized(project.titleEn, project.titleTa)}
-              hint={`${t('m.budgeting.cost')}: ${rupees(project.estimatedCost, language)}`}
-              onPress={() => router.push({ pathname: '/budgeting/projects/[id]', params: { id: project.id } })}
-            />
-          ))}
-        </SurfaceCard>
+        <SettingsCard
+          rows={cycle.projects.map((project) => ({
+            title: localized(project.titleEn, project.titleTa),
+            detail: rupees(project.estimatedCost, language),
+            icon: 'document-text-outline' as const,
+            tile: { background: homeColors.updateTile, color: colors.primary },
+            onPress: () => router.push({ pathname: '/budgeting/projects/[id]', params: { id: project.id } }),
+          }))}
+        />
       )}
     </>
   );
 }
 
-/** The one thing this member can do in this cycle now, or why they cannot. */
+/** What this member can do in this cycle now, or why they cannot. The ballot itself is the footer button. */
 function WhatYouCanDo({ cycle }: { cycle: BudgetCycle }) {
   const { t } = useTranslation();
   const language = useLanguage();
@@ -154,81 +173,63 @@ function WhatYouCanDo({ cycle }: { cycle: BudgetCycle }) {
       live = false;
     };
   }, [cycle.id, cycle.participatedOn, member.id]);
-
-  const reason = cycle.ineligibleReason ? (
-    <Notice tone="warning" title={t('m.budgeting.ineligibleTitle')}>
-      {t(`m.budgeting.refusals.${cycle.ineligibleReason}`)}
-    </Notice>
-  ) : null;
+  const reason = cycle.ineligibleReason ? <Panel tone="amber">{`${t('m.budgeting.ineligibleTitle')}\n${t(`m.budgeting.refusals.${cycle.ineligibleReason}`)}`}</Panel> : null;
 
   if (cycle.participatedOn) {
     return (
       <>
-        <Notice tone="success" title={t('m.budgeting.tookPartTitle')}>
-          {t('m.budgeting.tookPartBody', { date: formatDate(cycle.participatedOn, language) })}
-        </Notice>
-        <SurfaceCard style={styles.card}>
+        <Panel tone="info" icon="checkmark-circle-outline">{`${t('m.budgeting.tookPartTitle')}\n${t('m.budgeting.tookPartBody', { date: formatDate(cycle.participatedOn, language) })}`}</Panel>
+        <Card style={styles.receipt}>
           {receipt ? (
-            <DetailRow label={t('m.budgeting.receiptOnDevice')} value={receipt} mono />
+            <>
+              <Label size={13} color={colors.textMuted}>
+                {t('m.budgeting.receiptOnDevice')}
+              </Label>
+              <Label size={16} weight={700} style={styles.mono}>
+                {receipt}
+              </Label>
+            </>
           ) : (
-            <AppText step="secondary" tone="secondary">
+            <Label size={13} color={colors.textMuted}>
               {t('m.budgeting.receiptNotOnDevice')}
-            </AppText>
+            </Label>
           )}
-        </SurfaceCard>
+        </Card>
         <ReceiptCheck key={receipt ?? 'none'} cycleId={cycle.id} initialCode={receipt} />
-        {cycle.phase === 'results' ? <ResultsButton cycleId={cycle.id} /> : null}
       </>
     );
   }
   switch (cycle.phase) {
     case 'voting':
       return cycle.canVote ? (
-        <View style={styles.action}>
-          <Button
-            label={t('m.budgeting.castBallot')}
-            icon="checkmark-circle-outline"
-            onPress={() => router.push({ pathname: '/budgeting/[id]/ballot', params: { id: cycle.id } })}
-          />
-          <AppText step="caption" tone="muted">
-            {t('m.budgeting.castHint')}
-          </AppText>
-        </View>
+        <Label size={13} color={colors.textMuted}>
+          {t('m.budgeting.castHint')}
+        </Label>
       ) : (
         reason
       );
     case 'upcoming':
       return (
         <>
-          <Notice tone="info">{t('m.budgeting.votingNotYet', { date: formatDateTime(cycle.votingOpensAt, language) })}</Notice>
+          <Panel tone="info">{t('m.budgeting.votingNotYet', { date: formatDateTime(cycle.votingOpensAt, language) })}</Panel>
           {reason}
         </>
       );
     case 'counting':
-      return <Notice tone="info">{t('m.budgeting.countingBody')}</Notice>;
-    case 'results':
-      return <ResultsButton cycleId={cycle.id} />;
+      return <Panel tone="info">{t('m.budgeting.countingBody')}</Panel>;
     default:
       return null;
   }
 }
 
-function ResultsButton({ cycleId }: { cycleId: string }) {
-  const { t } = useTranslation();
-  return (
-    <Button
-      label={t('m.budgeting.seeResults')}
-      variant="secondary"
-      icon="stats-chart-outline"
-      onPress={() => router.push({ pathname: '/budgeting/[id]/results', params: { id: cycleId } })}
-    />
-  );
-}
-
 const styles = figmaStyles({
-  header: { gap: spacing[2] },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
-  card: { gap: spacing[3] },
-  rows: { paddingVertical: 0 },
-  action: { gap: spacing[2] },
+  page: { flex: 1, backgroundColor: colors.page },
+  scroll: { flex: 1 },
+  body: { paddingHorizontal: 29, paddingTop: 48, paddingBottom: 40, gap: 16 },
+  footer: { backgroundColor: colors.card, paddingHorizontal: 29, paddingTop: 34, paddingBottom: 30, borderTopWidth: 1, borderTopColor: colors.border },
+  pills: { flexDirection: 'row' },
+  facts: { paddingHorizontal: 12, paddingVertical: 6 },
+  fact: { gap: 2, paddingVertical: 6 },
+  receipt: { gap: 4, paddingHorizontal: 14, paddingVertical: 12 },
+  mono: { fontFamily: monoFontFamily },
 });

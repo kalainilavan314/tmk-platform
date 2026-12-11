@@ -1,48 +1,69 @@
 import type { BudgetProject } from '@my-people/api-client';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Fragment } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { colors, spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  formatDate,
-  Screen,
-  StatusTag,
-  SurfaceCard,
-  useApiQuery,
-  useLanguage,
-  useLocalized,
-  useReloadOnFocus,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, formatDate, useApiQuery, useLanguage, useLocalized, useReloadOnFocus } from '@my-people/mobile-ui';
 
-import { DetailRow } from '@/components/DetailRow';
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { StepScreen } from '@/components/StepScreen';
 import { useAreaName } from '@/features/area/useAreaName';
+import { Card, Divider, Label, Pill } from '@/features/identity/parts';
+import { SectionTitle, SettingsCard } from '@/features/profile/parts';
 import { rupees } from '@/features/proposals/labels';
 import { api } from '@/lib/api';
 
 /**
- * M25 Budget project detail: a development proposal approved for planning, its estimated cost and
- * the recorded financial and legal reviews (FR-PBG-002). Once certified and funded, its allocation,
- * every spending entry with its evidence and the completion evidence (FR-PBG-008).
+ * M25 Project: a development proposal approved for planning, with its category, title, summary, the
+ * facts card (estimated cost, area, votes, rank), the recorded financial and legal reviews
+ * (FR-PBG-002), the proposal it came from, and once certified and funded its allocation, every
+ * spending entry with its evidence and the completion evidence (FR-PBG-008). Figma's households
+ * served, time to build, upkeep, feasibility file and "Add to my ballot" are not built: projects do not
+ * carry them, and choices are made on the ballot (M26).
  */
 export default function BudgetProjectScreen() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const project = useApiQuery(() => api().getBudgetProject(id), [id]);
   useReloadOnFocus(project.reload);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/budgeting'));
+  const ref = project.data?.proposalRef;
   return (
-    <Screen
-      edges={['bottom']}
-      maxContentWidth={720}
+    <StepScreen
+      title={ref ? t('m.budgeting.projectWithRef', { ref }) : t('m.budgeting.projectTitle')}
+      steps={0}
+      current={0}
+      panelTop={32}
+      gap={14}
+      onBack={back}
       onRefresh={project.reload}
       refreshing={project.loading && project.data !== undefined}>
       <FeatureQueryView feature="budgeting" query={project}>
         {(data) => <ProjectBody project={data} />}
       </FeatureQueryView>
-    </Screen>
+    </StepScreen>
+  );
+}
+
+function Facts({ rows }: { rows: [string, string][] }) {
+  return (
+    <Card style={styles.facts}>
+      {rows.map(([label, value], index) => (
+        <Fragment key={label}>
+          {index > 0 ? <Divider /> : null}
+          <View style={styles.fact} accessible accessibilityLabel={`${label}: ${value}`}>
+            <Label size={14} color={colors.textMuted}>
+              {label}
+            </Label>
+            <Label size={14} weight={700} color={identityColors.black} style={styles.value}>
+              {value}
+            </Label>
+          </View>
+        </Fragment>
+      ))}
+    </Card>
   );
 }
 
@@ -51,84 +72,85 @@ function ProjectBody({ project }: { project: BudgetProject }) {
   const language = useLanguage();
   const localized = useLocalized();
   const areaName = useAreaName(project.areaKey);
+  const certified = project.funded !== null && project.funded !== undefined;
   const reviews = [
     { key: 'financial', label: t('m.budgeting.financialReview'), review: project.financialReview },
     { key: 'legal', label: t('m.budgeting.legalReview'), review: project.legalReview },
-  ];
-  const certified = project.funded !== null && project.funded !== undefined;
+  ].filter((item) => item.review);
+  const facts: [string, string][] = [[t('m.budgeting.estimatedCost'), rupees(project.estimatedCost, language)]];
+  if (areaName) facts.push([t('m.budgeting.area'), areaName]);
+  if (project.votes !== null && project.votes !== undefined) facts.push([t('m.budgeting.votes'), String(project.votes)]);
+  if (project.rank) facts.push([t('m.budgeting.rankLabel'), String(project.rank)]);
 
   return (
     <>
-      <View style={styles.header}>
-        {certified ? (
-          <View style={styles.tags}>
-            <StatusTag
-              label={project.funded ? t('m.budgeting.funded') : t('m.budgeting.notFunded')}
-              tone={project.funded ? 'verified' : 'neutral'}
-            />
-            {project.rank ? <StatusTag label={t('m.budgeting.rank', { rank: project.rank })} tone="neutral" /> : null}
-          </View>
-        ) : null}
-        <AppText step="page" accessibilityRole="header">
-          {localized(project.titleEn, project.titleTa)}
-        </AppText>
-        <AppText step="secondary" tone="muted" mono>
-          {project.proposalRef}
-        </AppText>
-        {areaName ? (
-          <AppText step="secondary" tone="secondary">
-            {areaName}
-          </AppText>
-        ) : null}
-        <AppText step="body" tone="secondary">
-          {localized(project.summaryEn, project.summaryTa)}
-        </AppText>
+      <View style={styles.media}>
+        <Pill tone="blue" label={t(`m.proposals.category_${project.category}`)} />
+        {certified ? <Pill tone={project.funded ? 'green' : 'grey'} label={project.funded ? t('m.budgeting.funded') : t('m.budgeting.notFunded')} /> : null}
       </View>
+      <Label size={26} weight={700} header>
+        {localized(project.titleEn, project.titleTa)}
+      </Label>
+      <Label size={14} color={colors.textMuted}>
+        {localized(project.summaryEn, project.summaryTa)}
+      </Label>
+      <Facts rows={facts} />
+      <SettingsCard
+        rows={[
+          {
+            title: localized(project.cycleTitleEn, project.cycleTitleTa),
+            detail: t('m.budgeting.partOfCycle'),
+            icon: 'wallet-outline',
+            onPress: () => router.push({ pathname: '/budgeting/[id]', params: { id: project.cycleId } }),
+          },
+        ]}
+      />
 
-      <SurfaceCard style={styles.card}>
-        <DetailRow label={t('m.budgeting.cost')} value={rupees(project.estimatedCost, language)} />
-        <DetailRow label={t('m.budgeting.category')} value={t(`m.proposals.category_${project.category}`)} />
-        {project.votes !== null && project.votes !== undefined ? (
-          <DetailRow label={t('m.budgeting.votes')} value={String(project.votes)} />
-        ) : null}
-        <Button
-          label={localized(project.cycleTitleEn, project.cycleTitleTa)}
-          variant="quiet"
-          icon="wallet-outline"
-          onPress={() => router.push({ pathname: '/budgeting/[id]', params: { id: project.cycleId } })}
-        />
-      </SurfaceCard>
+      {reviews.length > 0 ? (
+        <>
+          <SectionTitle>{t('m.budgeting.reviewsTitle')}</SectionTitle>
+          <Card style={styles.list}>
+            {reviews.map(({ key, label, review }, index) =>
+              review ? (
+                <Fragment key={key}>
+                  {index > 0 ? <Divider /> : null}
+                  <View style={styles.entry}>
+                    <Label size={14} weight={700}>
+                      {label}
+                    </Label>
+                    <Label size={14}>{localized(review.noteEn, review.noteTa)}</Label>
+                    <Label size={12} color={colors.textMuted}>
+                      {t('m.budgeting.reviewRecorded', { ref: review.reference, date: formatDate(review.recordedAt, language) })}
+                    </Label>
+                  </View>
+                </Fragment>
+              ) : null,
+            )}
+          </Card>
+        </>
+      ) : null}
 
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.budgeting.reviewsTitle')}
-        </AppText>
-        {reviews.map(({ key, label, review }) =>
-          review ? (
-            <View key={key} style={styles.entry}>
-              <AppText step="label">{label}</AppText>
-              <AppText step="body" tone="secondary">
-                {localized(review.noteEn, review.noteTa)}
-              </AppText>
-              <AppText step="caption" tone="muted">
-                {t('m.budgeting.reviewRecorded', { ref: review.reference, date: formatDate(review.recordedAt, language) })}
-              </AppText>
+      <SectionTitle>{t('m.budgeting.proposal')}</SectionTitle>
+      <Label size={13} color={colors.textMuted}>
+        {`${t('m.budgeting.fromProposal')} · ${project.proposalRef}`}
+      </Label>
+      <Card style={styles.list}>
+        {[
+          [t('m.budgeting.problem'), project.problem],
+          [t('m.budgeting.solution'), project.solution],
+          [t('m.budgeting.benefit'), project.benefit],
+        ].map(([label, value], index) => (
+          <Fragment key={label}>
+            {index > 0 ? <Divider /> : null}
+            <View style={styles.entry}>
+              <Label size={13} color={colors.textMuted}>
+                {label}
+              </Label>
+              <Label size={14}>{value}</Label>
             </View>
-          ) : null,
-        )}
-      </SurfaceCard>
-
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
-          {t('m.budgeting.proposal')}
-        </AppText>
-        <AppText step="caption" tone="muted">
-          {t('m.budgeting.fromProposal')}
-        </AppText>
-        <DetailRow label={t('m.budgeting.problem')} value={project.problem} />
-        <DetailRow label={t('m.budgeting.solution')} value={project.solution} />
-        <DetailRow label={t('m.budgeting.benefit')} value={project.benefit} />
-      </SurfaceCard>
+          </Fragment>
+        ))}
+      </Card>
 
       {project.allocated ? <Funding project={project} /> : null}
     </>
@@ -141,60 +163,64 @@ function Funding({ project }: { project: BudgetProject }) {
   const language = useLanguage();
   const localized = useLocalized();
   return (
-    <SurfaceCard style={styles.card}>
-      <AppText step="section" accessibilityRole="header">
-        {t('m.budgeting.fundingTitle')}
-      </AppText>
-      <DetailRow label={t('m.budgeting.allocated')} value={rupees(project.allocated ?? 0, language)} />
-      <DetailRow label={t('m.budgeting.spent')} value={rupees(project.spent, language)} />
-      <View style={styles.tags}>
+    <>
+      <SectionTitle>{t('m.budgeting.fundingTitle')}</SectionTitle>
+      <View style={styles.pills}>
         {project.completion ? (
-          <StatusTag
-            label={t('m.budgeting.completedOn', { date: formatDate(project.completion.completedOn, language) })}
-            tone="verified"
-          />
+          <Pill tone="green" tick label={t('m.budgeting.completedOn', { date: formatDate(project.completion.completedOn, language) })} />
         ) : (
-          <StatusTag label={t('m.budgeting.inProgress')} tone="pending" />
+          <Pill tone="amber" label={t('m.budgeting.inProgress')} />
         )}
       </View>
+      <Facts
+        rows={[
+          [t('m.budgeting.allocated'), rupees(project.allocated ?? 0, language)],
+          [t('m.budgeting.spent'), rupees(project.spent, language)],
+        ]}
+      />
       {project.completion ? (
-        <View style={styles.entry}>
-          {project.completion.noteEn ? (
-            <AppText step="body" tone="secondary">
-              {localized(project.completion.noteEn, project.completion.noteTa ?? '')}
-            </AppText>
-          ) : null}
-          <AppText step="caption" tone="muted">
-            {t('m.budgeting.evidence', { ref: project.completion.evidenceRef })}
-          </AppText>
-        </View>
-      ) : null}
-      <AppText step="label">{t('m.budgeting.spending')}</AppText>
-      {project.expenditures.length === 0 ? (
-        <AppText step="secondary" tone="muted">
-          {t('m.budgeting.noSpending')}
-        </AppText>
-      ) : (
-        project.expenditures.map((item, index) => (
-          <View key={item.id} style={[styles.entry, index > 0 && styles.divider]}>
-            <AppText step="body">{`${rupees(item.amount, language)} · ${formatDate(item.spentOn, language)}`}</AppText>
-            <AppText step="secondary" tone="secondary">
-              {localized(item.descriptionEn, item.descriptionTa)}
-            </AppText>
-            <AppText step="caption" tone="muted">
-              {t('m.budgeting.evidence', { ref: item.evidenceRef })}
-            </AppText>
+        <Card style={styles.list}>
+          <View style={styles.entry}>
+            {project.completion.noteEn ? <Label size={14}>{localized(project.completion.noteEn, project.completion.noteTa ?? '')}</Label> : null}
+            <Label size={12} color={colors.textMuted}>
+              {t('m.budgeting.evidence', { ref: project.completion.evidenceRef })}
+            </Label>
           </View>
-        ))
+        </Card>
+      ) : null}
+      <Label size={15} weight={700} color={identityColors.sectionLabel}>
+        {t('m.budgeting.spending')}
+      </Label>
+      {project.expenditures.length === 0 ? (
+        <Label size={14} color={colors.textMuted}>
+          {t('m.budgeting.noSpending')}
+        </Label>
+      ) : (
+        <Card style={styles.list}>
+          {project.expenditures.map((item, index) => (
+            <Fragment key={item.id}>
+              {index > 0 ? <Divider /> : null}
+              <View style={styles.entry}>
+                <Label size={14} weight={700}>{`${rupees(item.amount, language)} · ${formatDate(item.spentOn, language)}`}</Label>
+                <Label size={14}>{localized(item.descriptionEn, item.descriptionTa)}</Label>
+                <Label size={12} color={colors.textMuted}>
+                  {t('m.budgeting.evidence', { ref: item.evidenceRef })}
+                </Label>
+              </View>
+            </Fragment>
+          ))}
+        </Card>
       )}
-    </SurfaceCard>
+    </>
   );
 }
 
 const styles = figmaStyles({
-  header: { gap: spacing[2] },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
-  card: { gap: spacing[3] },
-  entry: { gap: 2 },
-  divider: { borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: spacing[2] },
+  media: { height: 140, borderRadius: 15, backgroundColor: identityColors.dangerPanel, padding: 12, flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  pills: { flexDirection: 'row' },
+  facts: { paddingHorizontal: 10, paddingVertical: 4 },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46 },
+  value: { flex: 1, textAlign: 'right' },
+  list: { paddingHorizontal: 12, paddingVertical: 6 },
+  entry: { gap: 4, paddingVertical: 6 },
 });

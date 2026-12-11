@@ -1,13 +1,14 @@
 import type { BudgetReceiptCheck } from '@my-people/api-client';
 import { useState } from 'react';
-import {  } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, Notice, SurfaceCard, TextField, useApiAction, figmaStyles } from '@my-people/mobile-ui';
+import { figmaStyles, useApiAction } from '@my-people/mobile-ui';
 
-import { api } from '@/lib/api';
+import { Panel, PlainButton } from '@/features/identity/parts';
+import { FigmaField, SectionTitle } from '@/features/profile/parts';
 import { errorMessage } from '@/lib/errors';
+import { api } from '@/lib/api';
 
 /**
  * FR-PBG-005: a receipt code confirms a ballot is in the counted chain (and, later, that the
@@ -23,44 +24,32 @@ export function ReceiptCheck({ cycleId, initialCode }: { cycleId: string; initia
     setAnswer(found);
   });
   const cleaned = code.replace(/[^A-Za-z0-9]/g, '');
-
+  let result = t('m.budgeting.checkNotFound');
+  if (answer?.counted) result = t('m.budgeting.checkCounted');
+  if (answer?.certified) result = t('m.budgeting.checkCertified');
   return (
-    <SurfaceCard style={styles.card}>
-      <AppText step="section" accessibilityRole="header">
-        {t('m.budgeting.checkTitle')}
-      </AppText>
-      <TextField
+    <View style={styles.section}>
+      <SectionTitle>{t('m.budgeting.checkTitle')}</SectionTitle>
+      <FigmaField
         label={t('m.budgeting.checkLabel')}
-        hint={t('m.budgeting.checkHint')}
         value={code}
         onChangeText={(value) => {
           setCode(value);
           setAnswer(null);
         }}
+        placeholder={t('m.budgeting.checkHint')}
         autoCapitalize="characters"
-        autoCorrect={false}
         maxLength={40}
       />
-      {check.error ? <Notice tone="error">{errorMessage(t, check.error, 'budgeting')}</Notice> : null}
-      {answer ? (
-        <Notice tone={answer.counted ? 'success' : 'warning'}>
-          {answer.certified
-            ? t('m.budgeting.checkCertified')
-            : answer.counted
-              ? t('m.budgeting.checkCounted')
-              : t('m.budgeting.checkNotFound')}
-        </Notice>
-      ) : null}
-      <Button
-        label={t('m.budgeting.check')}
-        variant="secondary"
+      {check.error ? <Panel tone="amber">{errorMessage(t, check.error, 'budgeting')}</Panel> : null}
+      {answer ? <Panel tone={answer.counted ? 'info' : 'amber'}>{result}</Panel> : null}
+      <PlainButton
+        label={check.busy ? t('m.common.saving') : t('m.budgeting.check')}
         icon="shield-checkmark-outline"
-        busy={check.busy}
-        disabled={cleaned.length !== 16}
-        onPress={() => void check.run()}
+        onPress={() => (cleaned.length === 16 && !check.busy ? void check.run() : undefined)}
       />
-    </SurfaceCard>
+    </View>
   );
 }
 
-const styles = figmaStyles({ card: { gap: spacing[3] } });
+const styles = figmaStyles({ section: { gap: 12 } });
