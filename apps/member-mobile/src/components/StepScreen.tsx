@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps, ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { Keyboard, KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -55,6 +55,15 @@ export function StepScreen({ title, subtitle, steps, current, onBack, backIcon =
   const { t } = useTranslation();
   const language = useLanguage();
   const font = (weight: 400 | 700) => ({ fontFamily: fontFamilyFor(language, weight) });
+  // On a short phone a form that does not fit tightens the space above it and between its blocks,
+  // so it fits on one screen where it can (A03 has a NIC field Figma does not draw). Checked only
+  // with the keyboard closed, and never undone, so the form does not move while someone types.
+  const [compact, setCompact] = useState(false);
+  const sizes = useRef({ view: 0, content: 0 });
+  const checkFit = () => {
+    const { view, content } = sizes.current;
+    if (!compact && view > 0 && content > view + 1 && !Keyboard.isVisible()) setCompact(true);
+  };
 
   return (
     <View style={styles.page}>
@@ -73,13 +82,21 @@ export function StepScreen({ title, subtitle, steps, current, onBack, backIcon =
         {action}
       </SafeAreaView>
 
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', android: undefined })}>
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView
           style={styles.panel}
-          contentContainerStyle={[styles.panelContent, { paddingTop: panelTop }]}
+          contentContainerStyle={[styles.panelContent, { paddingTop: px(compact ? panelTop / 2 : panelTop) }]}
           keyboardShouldPersistTaps="handled"
+          onLayout={(event) => {
+            sizes.current.view = event.nativeEvent.layout.height;
+            checkFit();
+          }}
+          onContentSizeChange={(_, height) => {
+            sizes.current.content = height;
+            checkFit();
+          }}
           refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} /> : undefined}>
-          <View style={[styles.column, { gap }]}>
+          <View style={[styles.column, { gap: px(compact ? gap / 2 : gap) }]}>
             {steps > 0 ? (
               <View style={styles.progress} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 {Array.from({ length: steps }, (_, index) => (

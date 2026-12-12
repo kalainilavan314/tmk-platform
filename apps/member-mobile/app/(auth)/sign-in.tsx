@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -37,10 +37,10 @@ export default function SignInScreen() {
 
   const ready = id.number.trim().length > 0 && password.length > 0 && (id.route === 'nic' || id.country.length === 3);
 
-  // Android already resizes the window for the keyboard; 'height' here shrank it a second time,
-  // which on many phones closed the keyboard as soon as a field was tapped (nothing could be typed).
+  // Android runs edge to edge (Expo SDK 58), so the keyboard no longer shrinks the window: without
+  // padding it covered the lower fields and the button (10 Dec video). Padding works on both platforms.
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', android: undefined })}>
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <ScrollView style={styles.flex} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={styles.panel}>
           <View style={styles.column}>

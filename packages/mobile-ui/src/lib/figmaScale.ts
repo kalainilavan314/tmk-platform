@@ -1,4 +1,5 @@
 import { Dimensions, PixelRatio, StyleSheet } from 'react-native';
+import { initialWindowMetrics } from 'react-native-safe-area-context';
 
 /**
  * The owner's Figma screens are drawn on a 440 px wide frame. Phones are narrower (most Android
@@ -36,8 +37,19 @@ const FIGMA_CONTENT_HEIGHT = 900;
 /** Wider than this is a tablet or a computer's browser: no phone shape to fit. */
 const PHONE_MAX_WIDTH = 600;
 
+/**
+ * The height the app's own content has. Android draws edge to edge (Expo SDK 58), so its window
+ * height includes the status and navigation bars; on a 360 × 800 phone that made the design about
+ * 70 dp too tall and the welcome screen scrolled (10 Dec video).
+ */
+function contentHeight(height: number): number {
+  const insets = initialWindowMetrics?.insets;
+  return insets ? height - insets.top - insets.bottom : height;
+}
+
 function readFactor(): number {
-  const { width, height } = Dimensions.get('window');
+  const { width } = Dimensions.get('window');
+  const height = contentHeight(Dimensions.get('window').height);
   if (!width) return 1;
   const byWidth = width / FIGMA_FRAME_WIDTH;
   const byHeight = width < PHONE_MAX_WIDTH && height > 0 ? height / FIGMA_CONTENT_HEIGHT : byWidth;

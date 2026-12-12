@@ -1,7 +1,7 @@
 import type { IdentityReview } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { spacing } from '@my-people/design-tokens/mobile';
@@ -19,10 +19,10 @@ export default function AppealScreen() {
     return { review, enabled: features.enabled.includes('identity_appeals') };
   });
 
-  // Android already resizes the window for the keyboard; 'height' here shrank it a second time,
-  // which on many phones closed the keyboard as soon as a field was tapped (nothing could be typed).
+  // Android runs edge to edge (Expo SDK 58), so the keyboard no longer shrinks the window: without
+  // padding it covered the lower fields and the button (10 Dec video). Padding works on both platforms.
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.select({ ios: 'padding', android: undefined })}>
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <Screen edges={['bottom']} maxContentWidth={640} title={t('m.verify.appealTitle')} onRefresh={eligibility.reload}>
         <QueryView query={eligibility}>{({ review, enabled }) => (
           <AppealContent key={review?.reviewRef ?? 'none'} review={review} enabled={enabled} />

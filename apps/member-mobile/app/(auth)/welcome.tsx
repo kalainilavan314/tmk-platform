@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { Image, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, spacing } from '@my-people/design-tokens/mobile';
 import {
@@ -53,7 +53,20 @@ const FULL_LAYOUT_HEIGHT = 960;
 export default function WelcomeScreen() {
   const { t } = useTranslation();
   const window = useWindowDimensions();
-  const short = window.width < 600 && window.height < px(FULL_LAYOUT_HEIGHT);
+  const insets = useSafeAreaInsets();
+  // Android draws edge to edge, so its window height includes the navigation bar: leave it out.
+  // FULL_LAYOUT_HEIGHT already counts a status bar.
+  const guessShort = window.width < 600 && window.height - insets.bottom < px(FULL_LAYOUT_HEIGHT);
+  // A large font size set on the phone makes the text taller than any guess, so the screen also
+  // checks itself: if the full layout does not fit, it switches to the short one (never back, so it
+  // cannot flicker between the two).
+  const [overflowed, setOverflowed] = useState(false);
+  const short = guessShort || overflowed;
+  const sizes = useRef({ view: 0, content: 0 });
+  const checkFit = () => {
+    const { view, content } = sizes.current;
+    if (!short && view > 0 && content > view + 1) setOverflowed(true);
+  };
   const language = useLanguage();
   const { state, retry } = useSession();
   const [offlineCard, setOfflineCard] = useState<OfflineCardPreview | null>(null);
@@ -68,7 +81,17 @@ export default function WelcomeScreen() {
 
   return (
     <View style={styles.page}>
-      <ScrollView contentContainerStyle={styles.scroll} bounces={false}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        bounces={false}
+        onLayout={(event) => {
+          sizes.current.view = event.nativeEvent.layout.height;
+          checkFit();
+        }}
+        onContentSizeChange={(_, height) => {
+          sizes.current.content = height;
+          checkFit();
+        }}>
         <View style={styles.red}>
           <SafeAreaView edges={['top']}>
             <View style={styles.switchRow}>

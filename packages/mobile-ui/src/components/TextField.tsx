@@ -122,15 +122,18 @@ const styles = figmaStyles({
     backgroundColor: colors.card,
   },
   multiline: { minHeight: 112, alignItems: 'flex-start' },
-  // Figma's focused field: a red line with a soft pink glow (A03 password).
-  focused: {
-    borderColor: colors.focusRing,
-    shadowColor: '#FAACAF',
-    shadowOffset: { width: 2, height: 1 },
-    shadowOpacity: 1,
-    shadowRadius: 6,
-    elevation: 3,
-  },
+  // Figma's focused field: a red line with a soft pink glow (A03 password). On Android only the
+  // line changes: turning elevation on as a field took focus rebuilt the native input, so Android
+  // moved focus to the next field, which did the same, and no letter could be typed (10 Dec video).
+  focused: Platform.OS === 'android'
+    ? { borderColor: colors.focusRing }
+    : {
+        borderColor: colors.focusRing,
+        shadowColor: '#FAACAF',
+        shadowOffset: { width: 2, height: 1 },
+        shadowOpacity: 1,
+        shadowRadius: 6,
+      },
   invalid: { borderColor: colors.error },
   input: {
     flex: 1,
