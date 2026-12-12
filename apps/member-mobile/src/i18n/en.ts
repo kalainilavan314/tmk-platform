@@ -2950,6 +2950,17 @@ export const en = {
       already_started: 'This appointment has already started, so it can no longer be changed.',
       not_allowed_from: 'This appointment can no longer be changed.',
     },
+    listTitle: "Your representatives",
+    myArea: "My area",
+    all: "All",
+    profile: "Profile",
+    nextFreeLabel: "Next free time",
+    how: "How?",
+    day: "Day",
+    time: "Time",
+    chooseTimeError: "Choose a time.",
+    requestTime: "Request {{when}}",
+    manageBookings: "Manage my bookings",
   },
   // Learning (H15, H16).
   learning: {
@@ -3311,6 +3322,7 @@ export const en = {
     readAloud: 'Read aloud',
     stopReading: 'Stop reading',
     noVoice: 'This device has no voice for reading this language aloud.',
+    textSoFar: "Text so far · you can correct it",
   },
   // Promise Tracker (M18, M19).
   promises: {

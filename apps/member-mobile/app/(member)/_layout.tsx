@@ -134,9 +134,9 @@ export default function MemberLayout() {
       <Stack.Screen name="diaspora/register" options={{ title: t('m.diaspora.registerTitle') }} />
       <Stack.Screen name="livelihood/index" options={{ title: t('m.livelihood.title'), headerShown: false }} />
       <Stack.Screen name="livelihood/[id]" options={{ title: t('m.livelihood.entryTitle'), headerShown: false }} />
-      <Stack.Screen name="representatives/index" options={{ title: t('m.representatives.title') }} />
-      <Stack.Screen name="representatives/[id]" options={{ title: t('m.representatives.profileTitle') }} />
-      <Stack.Screen name="representatives/book" options={{ title: t('m.representatives.bookScreenTitle') }} />
+      <Stack.Screen name="representatives/index" options={{ title: t('m.representatives.title'), headerShown: false }} />
+      <Stack.Screen name="representatives/[id]" options={{ title: t('m.representatives.profileTitle'), headerShown: false }} />
+      <Stack.Screen name="representatives/book" options={{ title: t('m.representatives.bookScreenTitle'), headerShown: false }} />
       <Stack.Screen name="representatives/appointments/index" options={{ title: t('m.representatives.myAppointments') }} />
       <Stack.Screen name="representatives/appointments/[id]" options={{ title: t('m.representatives.appointmentTitle') }} />
       <Stack.Screen name="renewal/index" options={{ title: t('m.renewal.title'), headerShown: false }} />
