@@ -7,14 +7,25 @@ import { Label } from '@/features/identity/parts';
 
 /**
  * Figma's 42 px filter chip (G01, P04, M15): white with a grey edge, red with white words when chosen.
- * Put a row of them in a view with role radiogroup.
+ * Put a row of single-choice chips in a view with role radiogroup.
  */
-export function FilterChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+export function FilterChip({
+  label,
+  selected,
+  onPress,
+  multiple = false,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  /** One of several that can be on together (M46's ways to take part): a checkbox, not a radio. */
+  multiple?: boolean;
+}) {
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityRole={multiple ? 'checkbox' : 'radio'}
+      accessibilityState={multiple ? { checked: selected } : { selected }}
       aria-checked={selected}
       style={({ pressed }) => [styles.chip, selected && styles.chipOn, pressed && styles.pressed]}>
       <Label size={15} weight={600} color={selected ? colors.onPrimary : identityColors.black}>

@@ -1,26 +1,19 @@
 import type { DiasporaMe, DiasporaOptions, DiasporaTopic } from '@my-people/api-client';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import {
-  AppText,
-  Button,
-  Checkbox,
-  Notice,
-  Screen,
-  SelectField,
-  SurfaceCard,
-  useApiAction,
-  useApiQuery,
-  useLocalized,
-  figmaStyles,
-} from '@my-people/mobile-ui';
+import { colors } from '@my-people/design-tokens/mobile';
+import { figmaStyles, useApiAction, useApiQuery, useLocalized } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { FilterChip } from '@/components/FilterChip';
+import { RedHeader } from '@/components/RedHeader';
 import { zoneCity } from '@/features/diaspora/labels';
+import { Label, Panel, RedButton, TickRow } from '@/features/identity/parts';
+import { FigmaSelect } from '@/features/profile/parts';
 import { api } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 
@@ -32,20 +25,26 @@ type Loaded = { options: DiasporaOptions; me: DiasporaMe };
  * not verify identity, make anyone a member, or open any way to contribute (BR-147).
  */
 export default function DiasporaRegisterScreen() {
+  const { t } = useTranslation();
   const loaded = useApiQuery<Loaded>(async () => {
     const [options, me] = await Promise.all([api().getDiasporaOptions(), api().getMyDiaspora()]);
     return { options, me };
   }, []);
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/diaspora'));
+  if (loaded.data) return <RegisterForm options={loaded.data.options} me={loaded.data.me} onBack={back} />;
   return (
-    <Screen edges={['bottom']} maxContentWidth={720}>
-      <FeatureQueryView feature="diaspora" query={loaded}>
-        {(data) => <RegisterForm options={data.options} me={data.me} />}
-      </FeatureQueryView>
-    </Screen>
+    <View style={styles.page}>
+      <RedHeader title={t('m.diaspora.supporterTitle')} subtitle={t('m.diaspora.supporterLine')} onBack={back} />
+      <ScrollView style={styles.flex} contentContainerStyle={styles.body}>
+        <FeatureQueryView feature="diaspora" query={loaded}>
+          {() => null}
+        </FeatureQueryView>
+      </ScrollView>
+    </View>
   );
 }
 
-function RegisterForm({ options, me }: { options: DiasporaOptions; me: DiasporaMe }) {
+function RegisterForm({ options, me, onBack }: { options: DiasporaOptions; me: DiasporaMe; onBack: () => void }) {
   const { t } = useTranslation();
   const localized = useLocalized();
   const current = me.supporter;
@@ -59,93 +58,98 @@ function RegisterForm({ options, me }: { options: DiasporaOptions; me: DiasporaM
   const save = useApiAction(async () => {
     if (!country || !zone) return;
     await api().saveMyDiaspora({ countryCode: country, timeZone: zone, contactTopics: topics, skills, consent });
-    router.back();
+    onBack();
   });
 
-  const toggle = <T extends string>(list: T[], value: T, on: boolean): T[] =>
-    on ? [...new Set([...list, value])] : list.filter((item) => item !== value);
+  const toggle = <T extends string>(list: T[], value: T): T[] => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
   const countryName = (code: string) => t(`m.diaspora.country_${code}`, { defaultValue: code });
 
   return (
-    <>
-      <AppText step="body" tone="secondary">
-        {t('m.diaspora.registerIntro')}
-      </AppText>
-      <Notice tone="warning" title={t('m.diaspora.contributionsOffTitle')}>
-        {t('m.diaspora.contributionsOffBody')}
-      </Notice>
-
-      <SurfaceCard style={styles.card}>
-        <SelectField
+    <View style={styles.page}>
+      <RedHeader title={t('m.diaspora.supporterTitle')} subtitle={t('m.diaspora.supporterLine')} onBack={onBack} />
+      <ScrollView style={styles.flex} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <Label size={13} color={colors.textMuted}>
+          {t('m.diaspora.registerIntro')}
+        </Label>
+        <FigmaSelect
           label={t('m.diaspora.country')}
           placeholder={t('m.diaspora.chooseCountry')}
-          value={country}
-          onChange={(code) => {
+          selected={country}
+          onSelect={(code) => {
             setCountry(code);
             const first = options.countries.find((entry) => entry.code === code)?.timeZones ?? [];
             setZone(first.length === 1 ? first[0] : null);
           }}
           error={showErrors && !country ? t('m.diaspora.chooseCountry') : null}
           options={options.countries
-            .map((entry) => ({ value: entry.code, label: countryName(entry.code) }))
+            .map((entry) => ({ key: entry.code, label: countryName(entry.code) }))
             .sort((a, b) => a.label.localeCompare(b.label))}
         />
-        <AppText step="secondary" tone="muted">
+        <Label size={13} color={colors.textMuted}>
           {t('m.diaspora.countryMissing')}
-        </AppText>
-        <SelectField
-          label={t('m.diaspora.timeZone')}
-          placeholder={t('m.diaspora.chooseZone')}
-          value={zone}
-          onChange={setZone}
-          disabled={!country}
-          error={showErrors && !zone ? t('m.diaspora.chooseZone') : null}
-          options={zones.map((name) => ({ value: name, label: zoneCity(name) }))}
-        />
-      </SurfaceCard>
+        </Label>
 
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
+        <Label size={15} weight={700} header>
           {t('m.diaspora.contactTitle')}
-        </AppText>
-        <AppText step="secondary" tone="muted">
+        </Label>
+        <View style={styles.chips}>
+          {options.topics.map((topic) => (
+            <FilterChip
+              key={topic}
+              multiple
+              label={t(`m.diaspora.topic_${topic}`)}
+              selected={topics.includes(topic)}
+              onPress={() => setTopics(toggle(topics, topic))}
+            />
+          ))}
+        </View>
+        <Label size={13} color={colors.textMuted}>
           {t('m.diaspora.contactHint')}
-        </AppText>
-        {options.topics.map((topic) => (
-          <Checkbox
-            key={topic}
-            label={t(`m.diaspora.topic_${topic}`)}
-            checked={topics.includes(topic)}
-            onChange={(on) => setTopics(toggle(topics, topic, on))}
-          />
-        ))}
-      </SurfaceCard>
+        </Label>
 
-      <SurfaceCard style={styles.card}>
-        <AppText step="section" accessibilityRole="header">
+        <Label size={15} weight={700} header>
           {t('m.diaspora.skillsTitle')}
-        </AppText>
-        <AppText step="secondary" tone="muted">
+        </Label>
+        <View style={styles.chips}>
+          {options.skills.map((skill) => (
+            <FilterChip
+              key={skill.key}
+              multiple
+              label={localized(skill.nameEn, skill.nameTa)}
+              selected={skills.includes(skill.key)}
+              onPress={() => setSkills(toggle(skills, skill.key))}
+            />
+          ))}
+        </View>
+        <Label size={13} color={colors.textMuted}>
           {t('m.diaspora.skillsHint')}
-        </AppText>
-        {options.skills.map((skill) => (
-          <Checkbox
-            key={skill.key}
-            label={localized(skill.nameEn, skill.nameTa)}
-            checked={skills.includes(skill.key)}
-            onChange={(on) => setSkills(toggle(skills, skill.key, on))}
-          />
-        ))}
-      </SurfaceCard>
+        </Label>
 
-      <View style={styles.card}>
-        <Checkbox label={t('m.diaspora.consent')} checked={consent} onChange={setConsent} />
-        {showErrors && !consent ? <Notice tone="error">{t('m.diaspora.refusals.consent_required')}</Notice> : null}
-        {save.error ? <Notice tone="error">{errorMessage(t, save.error, 'diaspora')}</Notice> : null}
-        <Button
-          icon="checkmark-circle-outline"
-          label={current ? t('m.diaspora.saveChanges') : t('m.diaspora.register')}
+        {country ? (
+          <FigmaSelect
+            label={t('m.diaspora.timeZone')}
+            placeholder={t('m.diaspora.chooseZone')}
+            selected={zone}
+            onSelect={setZone}
+            error={showErrors && !zone ? t('m.diaspora.chooseZone') : null}
+            options={zones.map((name) => ({ key: name, label: zoneCity(name) }))}
+          />
+        ) : null}
+
+        <Panel tone="amber" icon="information-circle-outline">{`${t('m.diaspora.contributionsOffTitle')}. ${t('m.diaspora.contributionsOffBody')}`}</Panel>
+        <TickRow checked={consent} onChange={setConsent} label={t('m.diaspora.consent')} />
+        {showErrors && !consent ? (
+          <Label size={13} weight={500} color={colors.error}>
+            {t('m.diaspora.refusals.consent_required')}
+          </Label>
+        ) : null}
+        {save.error ? <Panel tone="amber">{errorMessage(t, save.error, 'diaspora')}</Panel> : null}
+      </ScrollView>
+      <SafeAreaView edges={['bottom']} style={styles.footer}>
+        <RedButton
+          label={current ? t('m.diaspora.saveChanges') : t('m.diaspora.saveProfile')}
           busy={save.busy}
+          busyLabel={t('m.common.saving')}
           onPress={() => {
             if (!country || !zone || !consent) {
               setShowErrors(true);
@@ -154,11 +158,15 @@ function RegisterForm({ options, me }: { options: DiasporaOptions; me: DiasporaM
             void save.run();
           }}
         />
-      </View>
-    </>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = figmaStyles({
-  card: { gap: spacing[3] },
+  page: { flex: 1, backgroundColor: colors.page },
+  flex: { flex: 1 },
+  body: { paddingHorizontal: 29, paddingTop: 48, paddingBottom: 40, gap: 16 },
+  footer: { backgroundColor: colors.card, paddingHorizontal: 29, paddingTop: 34, paddingBottom: 30, borderTopWidth: 1, borderTopColor: colors.border },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
 });

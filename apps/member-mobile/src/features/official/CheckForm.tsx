@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import {  } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, SurfaceCard, TextField, figmaStyles } from '@my-people/mobile-ui';
+import { Label, RedButton } from '@/features/identity/parts';
+import { FigmaField } from '@/features/profile/parts';
+import { colors } from '@my-people/design-tokens/mobile';
 
 // The API reads the code out of whatever is pasted (a code, with or without dashes, or a check link).
 const INPUT_MAX = 500;
@@ -23,28 +23,20 @@ export function CheckForm({ onCheck, initial = '' }: { onCheck: (code: string) =
   };
 
   return (
-    <SurfaceCard style={styles.card}>
-      <AppText step="section" accessibilityRole="header">
-        {t('m.official.checkTitle')}
-      </AppText>
-      <AppText step="secondary" tone="secondary">
+    <>
+      <Label size={13} color={colors.textMuted}>
         {t('m.official.checkIntro')}
-      </AppText>
-      <TextField
+      </Label>
+      <FigmaField
         label={t('m.official.checkLabel')}
-        hint={t('m.official.checkHint')}
+        placeholder={t('m.official.checkHint')}
         value={value}
         autoCapitalize="characters"
-        autoCorrect={false}
         maxLength={INPUT_MAX}
         onChangeText={setValue}
-        onSubmitEditing={submit}
-        returnKeyType="search"
         error={showError ? t('m.official.checkRequired') : null}
       />
-      <Button label={t('m.official.check')} icon="shield-checkmark-outline" onPress={submit} />
-    </SurfaceCard>
+      <RedButton label={t('m.official.check')} icon="search" onPress={submit} />
+    </>
   );
 }
-
-const styles = figmaStyles({ card: { gap: spacing[3] } });

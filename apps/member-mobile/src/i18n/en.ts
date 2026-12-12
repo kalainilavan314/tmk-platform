@@ -2328,6 +2328,9 @@ export const en = {
       unknown_topic: 'Choose from the topics shown.',
       unknown_skill: 'Choose from the skills shown.',
     },
+    supporterTitle: "Overseas supporter",
+    supporterLine: "Stay connected with your home area from abroad.",
+    saveProfile: "Save supporter profile",
   },
   surveys: {
     title: 'Surveys',
@@ -3891,6 +3894,13 @@ export const en = {
       already_appealed: 'This decision was already appealed.',
       too_many_requests: 'Too many checks from this connection. Wait a few minutes and try again.',
     },
+    isThisReal: "Is this real?",
+    sendForFactCheck: "Send for fact check",
+    seenSuspicious: "Seen something suspicious?",
+    all: "All",
+    correctionsFilter: "Corrections",
+    correction: "Correction",
+    referenceCode: "Reference {{code}}",
   },
 } as const;
 

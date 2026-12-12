@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { spacing } from '@my-people/design-tokens/mobile';
-import { AppText, Button, MenuRow, Screen, SurfaceCard, useApiQuery, useReloadOnFocus, figmaStyles } from '@my-people/mobile-ui';
+import { colors, identityColors } from '@my-people/design-tokens/mobile';
+import { useApiQuery, useReloadOnFocus } from '@my-people/mobile-ui';
 
 import { FeatureQueryView } from '@/components/FeatureQueryView';
+import { StepScreen } from '@/components/StepScreen';
+import { Label, PlainButton } from '@/features/identity/parts';
 import { CheckForm } from '@/features/official/CheckForm';
 import { MisinfoReportCard } from '@/features/official/MisinfoReportCard';
+import { SectionTitle, SettingsCard } from '@/features/profile/parts';
 import { api } from '@/lib/api';
 
 /**
@@ -22,53 +24,48 @@ export default function OfficialStatementsScreen() {
   const reports = useApiQuery(() => api().listMyMisinfoReports());
   useReloadOnFocus(reports.reload);
   return (
-    <Screen edges={['bottom']} maxContentWidth={720} onRefresh={reports.reload} refreshing={reports.loading && reports.data !== undefined}>
+    <StepScreen
+      title={t('m.official.isThisReal')}
+      steps={0}
+      current={0}
+      panelTop={42}
+      gap={16}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      footer={<PlainButton label={t('m.official.sendForFactCheck')} icon="flag-outline" color={colors.text} onPress={() => router.push('/official/report')} />}
+      onRefresh={reports.reload}
+      refreshing={reports.loading && reports.data !== undefined}>
       <CheckForm onCheck={(code) => router.push({ pathname: '/official/check', params: { code } })} />
-      <SurfaceCard style={styles.rows}>
-        <MenuRow
-          first
-          icon="document-text-outline"
-          tint="blue"
-          label={t('m.official.updatesTitle')}
-          hint={t('m.official.updatesHint')}
-          onPress={() => router.push('/official/updates')}
-        />
-      </SurfaceCard>
+
+      <SettingsCard
+        rows={[
+          {
+            title: t('m.official.updatesTitle'),
+            detail: t('m.official.updatesHint'),
+            icon: 'document-text-outline',
+            tile: { background: identityColors.infoPanel, color: identityColors.infoText },
+            onPress: () => router.push('/official/updates'),
+          },
+        ]}
+      />
+
+      <SectionTitle>{t('m.official.seenSuspicious')}</SectionTitle>
+      <Label size={13} color={colors.textMuted}>
+        {`${t('m.official.intro')} ${t('m.official.personChecks')}`}
+      </Label>
       <FeatureQueryView feature="official" query={reports}>
         {(items) => (
           <>
-            <SurfaceCard style={styles.card}>
-              <AppText step="body" tone="secondary">
-                {t('m.official.intro')}
-              </AppText>
-              <AppText step="secondary" tone="secondary">
-                {t('m.official.personChecks')}
-              </AppText>
-              <Button label={t('m.official.report')} icon="flag-outline" onPress={() => router.push('/official/report')} />
-            </SurfaceCard>
-            <AppText step="section" accessibilityRole="header">
-              {t('m.official.myReports')}
-            </AppText>
+            <SectionTitle>{t('m.official.myReports')}</SectionTitle>
             {items.length === 0 ? (
-              <AppText step="secondary" tone="muted">
+              <Label size={13} color={colors.textMuted}>
                 {t('m.official.none')}
-              </AppText>
+              </Label>
             ) : (
-              <View style={styles.list}>
-                {items.map((report) => (
-                  <MisinfoReportCard key={report.id} report={report} onChanged={reports.reload} />
-                ))}
-              </View>
+              items.map((report) => <MisinfoReportCard key={report.id} report={report} onChanged={reports.reload} />)
             )}
           </>
         )}
       </FeatureQueryView>
-    </Screen>
+    </StepScreen>
   );
 }
-
-const styles = figmaStyles({
-  card: { gap: spacing[3] },
-  list: { gap: spacing[3] },
-  rows: { paddingVertical: 0 },
-});
