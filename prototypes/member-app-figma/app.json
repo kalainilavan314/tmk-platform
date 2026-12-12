@@ -1,0 +1,73 @@
+{
+  "expo": {
+    "name": "My People",
+    "slug": "my-people",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/brand/emblem.png",
+    "scheme": "mypeople",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "lk.mypeople.member",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Used only when you take your NIC photo or selfie for verification.",
+        "NSFaceIDUsageDescription": "Use Face ID to open My People quickly.",
+        "CFBundleAllowMixedLocalizations": true
+      },
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#B80F16",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "lk.mypeople.member",
+      "blockedPermissions": [
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.READ_CONTACTS",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/brand/emblem.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#B80F16",
+          "image": "./assets/brand/emblem.png",
+          "imageWidth": 160
+        }
+      ],
+      "expo-secure-store",
+      "expo-localization",
+      "expo-sharing",
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Used only when you take your NIC photo or selfie for verification.",
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "locales": {
+      "ta": "./locales/ta.json",
+      "en": "./locales/en.json"
+    }
+  }
+}
